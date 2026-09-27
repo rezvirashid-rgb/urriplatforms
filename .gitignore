@@ -1,0 +1,14 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+*.swp
+
+# Dependencies (none required for this static site)
+node_modules/
+
+# Env / secrets — never commit hosting credentials
+.env
+.env.*

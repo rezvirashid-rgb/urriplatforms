@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#05060a" />
+  <title>Urri Platforms — Future-Ready Business & Tech Solutions</title>
+  <meta name="description" content="Urri Platforms builds intelligent tech products and business solutions for Travel, Retail, eCommerce, Fintech, Logistics, Healthcare and beyond. Ship faster with a future-ready engineering partner." />
+  <meta name="keywords" content="Urri Platforms, business solutions, tech products, travel technology, retail software, ecommerce platform, fintech, logistics, digital transformation" />
+  <meta name="author" content="Urri Platforms" />
+
+  <!-- Open Graph / social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Urri Platforms — Future-Ready Business & Tech Solutions" />
+  <meta property="og:description" content="Intelligent tech products and business solutions for Travel, Retail, eCommerce, Fintech and more." />
+  <meta property="og:site_name" content="Urri Platforms" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Animated background -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <header class="nav" id="nav">
+    <div class="container nav__inner">
+      <a href="#home" class="brand" aria-label="Urri Platforms home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <path d="M16 2 3 9v14l13 7 13-7V9L16 2Z" stroke="url(#g)" stroke-width="1.6"/>
+            <path d="M9.5 12.5v5.2c0 3.6 2.9 5.8 6.5 5.8s6.5-2.2 6.5-5.8V12.5" stroke="url(#g)" stroke-width="2" stroke-linecap="round"/>
+            <defs>
+              <linearGradient id="g" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38f0d0"/><stop offset="1" stop-color="#7b6bff"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand__text">Urri<span>Platforms</span></span>
+      </a>
+
+      <nav class="nav__links" id="nav-links" aria-label="Primary">
+        <a href="#industries">Industries</a>
+        <a href="#solutions">Solutions</a>
+        <a href="#process">Process</a>
+        <a href="#stats">Impact</a>
+        <a href="#contact" class="btn btn--ghost nav__cta">Get in touch</a>
+      </nav>
+
+      <button class="nav__toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="home">
+      <div class="container hero__inner">
+        <span class="pill reveal">◇ Future-ready product studio</span>
+        <h1 class="hero__title reveal">
+          We engineer the <span class="grad">tech products</span> that move industries forward.
+        </h1>
+        <p class="hero__sub reveal">
+          Urri Platforms designs, builds and scales intelligent business solutions for
+          Travel, Retail, eCommerce, Fintech, Logistics and beyond — turning ambitious
+          ideas into resilient, revenue-driving platforms.
+        </p>
+        <div class="hero__cta reveal">
+          <a href="#contact" class="btn btn--primary">Start a project <span aria-hidden="true">→</span></a>
+          <a href="#solutions" class="btn btn--ghost">Explore solutions</a>
+        </div>
+        <div class="hero__badges reveal" aria-label="Highlights">
+          <div><strong>12+</strong><span>Industries served</span></div>
+          <div><strong>99.9%</strong><span>Platform uptime</span></div>
+          <div><strong>3×</strong><span>Faster time-to-market</span></div>
+        </div>
+      </div>
+      <div class="hero__glow" aria-hidden="true"></div>
+    </section>
+
+    <!-- Trusted / marquee -->
+    <section class="marquee" aria-label="Capabilities">
+      <div class="marquee__track">
+        <span>Cloud Architecture</span><span>•</span>
+        <span>AI &amp; Automation</span><span>•</span>
+        <span>Data Platforms</span><span>•</span>
+        <span>Mobile Apps</span><span>•</span>
+        <span>Payments &amp; Fintech</span><span>•</span>
+        <span>Commerce Engines</span><span>•</span>
+        <span>DevOps</span><span>•</span>
+        <span>Cloud Architecture</span><span>•</span>
+        <span>AI &amp; Automation</span><span>•</span>
+        <span>Data Platforms</span><span>•</span>
+        <span>Mobile Apps</span><span>•</span>
+        <span>Payments &amp; Fintech</span><span>•</span>
+        <span>Commerce Engines</span><span>•</span>
+        <span>DevOps</span><span>•</span>
+      </div>
+    </section>
+
+    <!-- Industries -->
+    <section class="section" id="industries">
+      <div class="container">
+        <div class="section__head reveal">
+          <span class="eyebrow">Industries we power</span>
+          <h2>Deep expertise across the sectors that need tech most.</h2>
+          <p>Every industry has its own physics. We bring domain-aware engineering so your platform speaks the language of your market from day one.</p>
+        </div>
+
+        <div class="grid grid--cards">
+          <article class="card reveal">
+            <div class="card__icon">✈️</div>
+            <h3>Travel &amp; Hospitality</h3>
+            <p>Booking engines, dynamic pricing, itinerary intelligence and real-time inventory that keep travellers moving.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card__icon">🛍️</div>
+            <h3>Retail</h3>
+            <p>Unified commerce, smart POS, inventory sync and loyalty systems that connect every store and channel.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card__icon">🛒</div>
+            <h3>eCommerce</h3>
+            <p>High-conversion storefronts, headless commerce and checkout flows built to scale on peak days.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card__icon">💳</div>
+            <h3>Fintech &amp; Payments</h3>
+            <p>Secure wallets, payment orchestration and compliance-ready ledgers engineered for trust.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card__icon">🚚</div>
+            <h3>Logistics &amp; Supply Chain</h3>
+            <p>Fleet tracking, route optimisation and warehouse platforms that turn movement into margin.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card__icon">🩺</div>
+            <h3>Healthcare</h3>
+            <p>Patient portals, telehealth and data platforms designed around privacy and reliability.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card__icon">🏭</div>
+            <h3>Manufacturing</h3>
+            <p>IoT dashboards, predictive maintenance and digital twins for smarter production lines.</p>
+          </article>
+          <article class="card reveal">
+            <div class="card__icon">🎓</div>
+            <h3>EdTech &amp; More</h3>
+            <p>Learning platforms, marketplaces and SaaS products — if it runs on code, we can build it.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Solutions -->
+    <section class="section section--alt" id="solutions">
+      <div class="container">
+        <div class="section__head reveal">
+          <span class="eyebrow">What we build</span>
+          <h2>End-to-end business solutions, engineered to last.</h2>
+          <p>From first workshop to production scale, we own the full product lifecycle so your team can focus on growth.</p>
+        </div>
+
+        <div class="grid grid--solutions">
+          <article class="solution reveal">
+            <span class="solution__num">01</span>
+            <h3>Custom Product Engineering</h3>
+            <p>Bespoke web, mobile and cloud platforms built on modern, maintainable architecture tailored to your business model.</p>
+            <ul>
+              <li>Web &amp; mobile apps</li>
+              <li>APIs &amp; microservices</li>
+              <li>Scalable cloud infrastructure</li>
+            </ul>
+          </article>
+          <article class="solution reveal">
+            <span class="solution__num">02</span>
+            <h3>AI &amp; Data Intelligence</h3>
+            <p>Turn raw data into decisions with automation, predictive models and analytics built into your workflows.</p>
+            <ul>
+              <li>Machine learning &amp; LLMs</li>
+              <li>Dashboards &amp; BI</li>
+              <li>Process automation</li>
+            </ul>
+          </article>
+          <article class="solution reveal">
+            <span class="solution__num">03</span>
+            <h3>Digital Transformation</h3>
+            <p>Modernise legacy systems and migrate to the cloud without disrupting the business you run today.</p>
+            <ul>
+              <li>Legacy modernisation</li>
+              <li>Cloud migration</li>
+              <li>Systems integration</li>
+            </ul>
+          </article>
+          <article class="solution reveal">
+            <span class="solution__num">04</span>
+            <h3>Platform &amp; DevOps</h3>
+            <p>Reliable delivery pipelines, observability and security so your product ships safely and stays online.</p>
+            <ul>
+              <li>CI/CD automation</li>
+              <li>Monitoring &amp; security</li>
+              <li>24/7 reliability</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Process -->
+    <section class="section" id="process">
+      <div class="container">
+        <div class="section__head reveal">
+          <span class="eyebrow">How we work</span>
+          <h2>A clear path from idea to impact.</h2>
+        </div>
+        <div class="timeline">
+          <div class="timeline__step reveal">
+            <span class="timeline__dot"></span>
+            <h3>Discover</h3>
+            <p>We dig into your goals, users and market to define the right problem before writing a line of code.</p>
+          </div>
+          <div class="timeline__step reveal">
+            <span class="timeline__dot"></span>
+            <h3>Design</h3>
+            <p>Architecture, UX and roadmaps come together into a plan your whole team can rally behind.</p>
+          </div>
+          <div class="timeline__step reveal">
+            <span class="timeline__dot"></span>
+            <h3>Build</h3>
+            <p>Agile sprints, transparent progress and production-grade code delivered in continuous increments.</p>
+          </div>
+          <div class="timeline__step reveal">
+            <span class="timeline__dot"></span>
+            <h3>Scale</h3>
+            <p>We launch, monitor and optimise — evolving the platform as your business grows.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="section section--alt stats" id="stats">
+      <div class="container">
+        <div class="section__head reveal">
+          <span class="eyebrow">Proven impact</span>
+          <h2>Numbers that reflect the work.</h2>
+        </div>
+        <div class="grid grid--stats">
+          <div class="stat reveal"><strong data-count="150" data-suffix="+">0</strong><span>Products shipped</span></div>
+          <div class="stat reveal"><strong data-count="12" data-suffix="+">0</strong><span>Industries served</span></div>
+          <div class="stat reveal"><strong data-count="99" data-suffix="%">0</strong><span>Client retention</span></div>
+          <div class="stat reveal"><strong data-count="24" data-suffix="/7">0</strong><span>Support &amp; monitoring</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA / Contact -->
+    <section class="section contact" id="contact">
+      <div class="container contact__inner">
+        <div class="contact__copy reveal">
+          <span class="eyebrow">Let's build</span>
+          <h2>Have a product in mind? <span class="grad">Let's make it real.</span></h2>
+          <p>Tell us about your challenge and our team will get back within one business day with a plan to move forward.</p>
+          <ul class="contact__list">
+            <li>📧 <a href="mailto:hello@urriplatforms.com">hello@urriplatforms.com</a></li>
+            <li>🌐 urriplatforms.com</li>
+            <li>⚡ Response within 24 hours</li>
+          </ul>
+        </div>
+
+        <form class="contact__form reveal" id="contact-form" novalidate>
+          <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" placeholder="Your name" required />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="you@company.com" required />
+          </div>
+          <div class="field">
+            <label for="company">Company / Industry</label>
+            <input type="text" id="company" name="company" placeholder="e.g. Travel, Retail, eCommerce" />
+          </div>
+          <div class="field">
+            <label for="message">Project details</label>
+            <textarea id="message" name="message" rows="4" placeholder="Tell us what you'd like to build..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn--primary btn--block">Send message <span aria-hidden="true">→</span></button>
+          <p class="form__note" id="form-note" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a href="#home" class="brand">
+          <span class="brand__text">Urri<span>Platforms</span></span>
+        </a>
+        <p>Future-ready business &amp; technology solutions for the industries that build tomorrow.</p>
+      </div>
+      <div class="footer__cols">
+        <div>
+          <h4>Company</h4>
+          <a href="#industries">Industries</a>
+          <a href="#solutions">Solutions</a>
+          <a href="#process">Process</a>
+        </div>
+        <div>
+          <h4>Connect</h4>
+          <a href="#contact">Contact</a>
+          <a href="mailto:hello@urriplatforms.com">Email us</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© <span id="year">2026</span> Urri Platforms. All rights reserved.</span>
+      <span>Engineered for the future.</span>
+    </div>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>
