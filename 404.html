@@ -1,24 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
   <title>Page not found — Urri Platforms</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <script>
+    (function(){try{var t=localStorage.getItem("urri-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();
+  </script>
   <link rel="stylesheet" href="css/style.css" />
   <style>
-    .nf { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
-    .nf h1 { font-size: clamp(4rem, 18vw, 9rem); }
-    .nf p { color: var(--muted); margin: 10px 0 28px; font-size: 1.1rem; }
+    .nf { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; position: relative; z-index: 2; }
+    .nf h1 { font-size: clamp(4.5rem, 20vw, 10rem); font-family: var(--font-display); font-weight: 700; letter-spacing: -0.04em; }
+    .nf p { color: var(--text-dim); margin: 6px 0 28px; font-size: 1.1rem; }
   </style>
 </head>
 <body>
-  <div class="grid-overlay" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-noise" aria-hidden="true"></div>
   <div class="nf">
     <div>
       <h1 class="grad">404</h1>
       <p>This page drifted off into the future. Let's get you back.</p>
-      <a href="/" class="btn btn--primary">Back to home <span aria-hidden="true">→</span></a>
+      <a href="/" class="btn btn--primary btn--lg">Back to home <span class="btn__arrow" aria-hidden="true">→</span></a>
     </div>
   </div>
 </body>

@@ -1,0 +1,12 @@
+{
+  "name": "Urri Platforms",
+  "short_name": "Urri",
+  "description": "Future-ready tech products and business solutions for Travel, Retail, eCommerce, Fintech, Logistics and Healthcare.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07080f",
+  "theme_color": "#07080f",
+  "icons": [
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

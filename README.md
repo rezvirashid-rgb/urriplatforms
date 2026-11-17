@@ -10,25 +10,35 @@ push it straight to a hosting server (e.g. **Spaceship**) from GitHub.
 
 ## ✨ Features
 
-- Futuristic dark UI with animated particle background and neon gradient accents
-- Fully responsive (desktop, tablet, mobile) with a mobile menu
-- Sections: Hero, Industries, Solutions, Process, Impact stats, Contact
-- Scroll-reveal animations and animated counters
+- Futuristic, refined cyan→violet aesthetic — premium and easy on the eyes
+- **Light & dark themes** with a toggle (persists, respects system preference, no flash)
+- **Live WebGL gradient-mesh background** — hand-written GLSL shader, theme-aware, with a graceful CSS fallback (and disabled for reduced-motion)
+- **Advanced motion**: scroll-reveal with stagger, hero parallax, magnetic buttons, 3D card tilt, cursor glow, scroll-progress bar, animated counters
+- Sections: Hero, Industries (bento grid), Solutions, Process, Why Urri, Impact, Quote, Contact
+- Fully responsive (desktop, tablet, mobile) with an accessible mobile menu
+- Accessibility: skip link, visible focus states, reduced-motion support, semantic landmarks
 - Working contact form (opens the visitor's email client — no backend needed)
-- SEO-ready: meta tags, Open Graph, `robots.txt`, `sitemap.xml`, custom `404.html`
-- Production `.htaccess`: HTTPS redirect, gzip, caching, security headers
-- Zero external dependencies (only Google Fonts, loaded over CDN)
+- **Full SEO**: meta + Open Graph + Twitter tags, canonical, JSON-LD structured data
+  (Organization, ProfessionalService, FAQPage), generated OG share image, `robots.txt`,
+  `sitemap.xml`, custom `404.html`, PWA `site.webmanifest`
+- Performance: non-blocking fonts, deferred scripts, GPU-friendly animation
+- Production `.htaccess`: HTTPS redirect, HSTS, CSP, gzip, caching, security headers
+- Zero runtime dependencies (only Google Fonts, loaded non-blocking over CDN)
 
 ## 📁 Structure
 
 ```
 .
-├── index.html            # Main page
+├── index.html            # Main page (semantic, SEO + JSON-LD)
 ├── 404.html              # Custom not-found page
-├── css/style.css         # All styles
-├── js/main.js            # Interactions + particle background
-├── assets/favicon.svg    # Logo / favicon
-├── .htaccess             # Apache/LiteSpeed config (HTTPS, cache, headers)
+├── css/style.css         # Design system (light + dark themes)
+├── js/main.js            # Interactions (theme, motion, counters, form)
+├── js/webgl.js           # WebGL shader background (+ fallback)
+├── assets/favicon.svg    # Favicon
+├── assets/logo.svg       # Logo mark
+├── assets/og-image.png   # Social share image (1200×630)
+├── site.webmanifest      # PWA manifest
+├── .htaccess             # Apache/LiteSpeed config (HTTPS, HSTS, CSP, cache)
 ├── robots.txt            # SEO
 ├── sitemap.xml           # SEO
 └── .github/workflows/deploy.yml  # Optional auto-deploy (FTP)
