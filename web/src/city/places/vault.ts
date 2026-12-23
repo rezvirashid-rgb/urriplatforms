@@ -86,7 +86,7 @@ export function makeVault(mats: Materials, calm: boolean) {
   }
   const spot = new THREE.Vector3(), from = new THREE.Vector3();
   const above = (i: number) => spot.copy(postAt(i)).setY(4.9);
-  let busy = false;
+  let busy = false, face = 0;
 
   const api = {
     /** The claim arrives from the city. */
@@ -110,7 +110,8 @@ export function makeVault(mats: Materials, calm: boolean) {
     group, api,
     tick(t: number) {
       if (!busy && !calm) setOpen(Math.max(0, Math.sin(t * 0.42)) ** 2 * 0.75);
-      emblem.rotation.y = t * 0.7; emblem.position.y = 6.5 + openness * 2.6 + Math.sin(t * 1.2) * 0.15;
+      face += ((busy && openness > 0.5 ? 1 : 0) - face) * 0.04; // turns to the visitor once a decision is made
+      emblem.rotation.y = (1 - face) * ((t * 0.7) % (Math.PI * 2)) + face * Math.sin(t * 0.9) * 0.45; emblem.position.y = 6.5 + openness * 4.6 + Math.sin(t * 1.2) * 0.15;
       doc.rotation.y = Math.sin(t * 1.4) * 0.4 + 0.1; shieldMat.uniforms.uTime.value = t; shieldMat.uniforms.uGain.value = 1 - openness * 0.55;
     },
   };

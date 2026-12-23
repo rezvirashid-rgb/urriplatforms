@@ -105,11 +105,11 @@ const mail = (s: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(s)}`;
   </div>
   <div class="step" data-step="2" hidden>
     <p class="say">Your parcel is in the air.</p>
-    <ul class="ticks" id="track"><li>Left the warehouse</li><li>Past the airport</li><li>In your street</li><li>At the door</li></ul>
+    <ul class="ticks" id="track"><li>Left the warehouse</li><li>Over the city</li><li>In your street</li><li>At the door</li></ul>
     <button type="button" class="btn full" id="open" data-next disabled>Open the door</button>
   </div>
   <div class="step" data-step="3" hidden>
-    <div class="card"><b>Delivered</b><dl><div><dt>Parcel</dt><dd id="fwhat"></dd></div><div><dt>Arrived</dt><dd id="fspeed"></dd></div><div><dt>Paid at the door</dt><dd id="ftotal"></dd></div></dl></div>
+    <div class="card"><b>Delivered</b><dl><div><dt>Parcel</dt><dd id="fwhat"></dd></div><div><dt>Delivery</dt><dd id="fspeed"></dd></div><div><dt>Paid at the door</dt><dd id="ftotal"></dd></div></dl></div>
     <p class="say">This one is planned, not built. The drone is for fun; your own courier would carry it.</p>
     <div class="two"><a class="btn" href={mail('Online shop software')}>Talk to us</a><button type="button" class="btn ghost" data-again>Order again</button></div>
   </div>

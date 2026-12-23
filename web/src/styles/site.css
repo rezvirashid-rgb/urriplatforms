@@ -166,8 +166,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .slip { margin-bottom: 18px; } .quote.slip tfoot tr:nth-child(2) > * { border: 0; } .quote.slip tfoot tr:first-child td { color: var(--ink); }
 .levels { display: grid; gap: 12px; margin-bottom: 16px; } .levels li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; } .levels b { font-weight: 600; } .levels .low b { color: #b3262f; }
 .levels meter { grid-column: 1 / -1; width: 100%; height: 12px; border: 0; border-radius: 6px; background: #ece4fa; overflow: hidden; appearance: none; }
-.levels meter::-webkit-meter-inner-element { display: block; } .levels meter::-webkit-meter-bar { height: 12px; border: 0; border-radius: 6px; background: #ece4fa; }
-.levels meter::-webkit-meter-optimum-value { background: var(--purple); border-radius: 6px; transition: width .6s var(--ease); } .levels meter::-moz-meter-bar { background: var(--purple); border-radius: 6px; }
+.levels meter::-webkit-meter-inner-element { display: block; height: 100%; } .levels meter::-webkit-meter-bar { height: 100%; border: 0; border-radius: 6px; background: #ece4fa; }
+.levels meter::-webkit-meter-optimum-value { height: 100%; background: var(--purple); border-radius: 6px; transition: width .6s var(--ease); } .levels meter::-moz-meter-bar { background: var(--purple); border-radius: 6px; }
 .levels .low meter::-webkit-meter-optimum-value { background: var(--coral); } .levels .low meter::-moz-meter-bar { background: var(--coral); }
 .btn.gap { margin-top: 18px; } .cities.below { margin-top: 18px; } .cities.three { grid-template-columns: repeat(3, 1fr); } .cities.three span { padding-inline: 8px; text-align: center; }
 .note.up { margin: -8px 0 18px; }
@@ -184,7 +184,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .err { margin-top: 8px; font-size: 14px; color: #b3262f; }
 
 /* the main button stays in reach when a short screen makes the panel scroll */
-.step > .btn.full { position: sticky; bottom: 0; box-shadow: 0 0 0 10px #fff; }
+.step > .btn.full { position: sticky; bottom: 0; box-shadow: 0 0 0 10px #fff, 0 16px 0 10px #fff; }
+.step > .btn.full ~ .note { position: relative; z-index: 1; }
 .panel:has(.step:not([data-step="0"]):not([hidden])) .lead { display: none; }
 @media (max-height: 780px) and (min-aspect-ratio: 19/20) {
   .panel { top: 82px; max-height: calc(100% - 98px); padding: 10px 24px 18px; }

@@ -99,7 +99,7 @@ export function makeHospital(mats: Materials, calm: boolean) {
     fly(pick: number, done: () => void) {
       routes.forEach((r, i) => { r.mesh.visible = r.end.visible = i === pick; });
       act.run(1.4, (u) => { spin = 1.5 + u * 24; });
-      act.run(7, (u) => { const r = routes[pick].curve; r.getPointAt(Math.min(u, 0.985), heli.position); r.getPointAt(Math.min(u + 0.01, 1), ahead); const y = heli.position.y; heli.rotation.set(0, Math.atan2(-(ahead.z - heli.position.z), ahead.x - heli.position.x), -Math.sin(u * Math.PI) * 0.16); heli.position.y = y; }, { delay: 1.2, ease: 'power1.inOut', done });
+      act.run(7, (u) => { const r = routes[pick].curve; r.getPointAt(Math.min(u, 0.985), heli.position); r.getPointAt(Math.min(u + 0.01, 1), ahead); const y = heli.position.y; heli.rotation.set(0, Math.atan2(-(ahead.z - heli.position.z), ahead.x - heli.position.x), -Math.sin(u * Math.PI) * 0.16); heli.position.y = y; routes[pick].end.scale.setScalar(Math.max(0.001, 1.7 * Math.min(1, (0.94 - u) * 8))); }, { delay: 1.2, ease: 'power1.inOut', done });
     },
     reset() { act.stop(); pulse = 1; spin = 1.5; paint(-1); cross.scale.setScalar(1); heli.position.copy(PAD); heli.rotation.set(0, 0.5, 0); routes.forEach((r) => { r.mesh.visible = r.end.visible = false; }); },
   };

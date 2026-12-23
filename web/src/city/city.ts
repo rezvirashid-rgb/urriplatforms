@@ -142,7 +142,7 @@ export function createCity(opt: CityOptions) {
   function shotFor(name: string): Shot {
     const s = { ...SHOTS[name] };
     if (portrait()) {
-      s.r *= name === 'home' ? 1.3 : name === 'route' ? 1.35 : 1.12;
+      s.r *= name === 'home' ? 1.3 : name === 'route' ? 1.35 : name === 'travel' || name === 'quote' ? 1.12 : 1.2;
       if (name === 'home') { s.x = 3; s.y = 18; s.az = -0.3; s.el = 0.26; }
     } else if (W / H < 1.35) s.r *= 1.18;
     return s;
@@ -151,7 +151,7 @@ export function createCity(opt: CityOptions) {
     const css = getComputedStyle(stage);
     const px = (v: string) => parseFloat(css.getPropertyValue(v)) || 0;
     if (name === 'home') return portrait() ? { ox: 0, oy: -0.1 } : { ox: -0.175, oy: 0 };
-    return portrait() ? { ox: 0, oy: px('--sheet') / 2 / H } : { ox: px('--panel') / 2 / W, oy: 0 };
+    return portrait() ? { ox: 0, oy: (px('--sheet') - 66) / 2 / H } /* the space between the header and the sheet */ : { ox: px('--panel') / 2 / W, oy: 0 };
   }
   function go(name: string, seconds = 2.4, ease = 'power2.inOut') {
     shotNow = name;
