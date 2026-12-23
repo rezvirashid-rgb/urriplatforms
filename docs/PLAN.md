@@ -1,6 +1,6 @@
 # Urri Platforms: 3D business district plan
 
-Status, 23 December 2026: phase 1 is built. In phase 2, all six buildings and their demos are built; day and night is still to come. Phases 3 onwards have not started. eCommerce is shown as an idea because no product exists yet.
+Status, 23 December 2026: phases 1 and 2 are built: all six buildings with their demos, plus day, sunset and night. Phases 3 onwards have not started. eCommerce is shown as an idea because no product exists yet.
 
 ## The idea
 
@@ -40,7 +40,7 @@ Taken from the Urri Travels and Urri Group websites, replacing the teal and blue
 - Royal Purple `#4902BC`, Coral `#F97171` for buttons, Yellow for small highlights, Navy `#120B24` for the night sky.
 - Poppins for text, Anton for large headings (as on the Urri Group site), hosted by us.
 - The site is for Urri Platforms, not Urri Travels, so the travel wing mark is not used. A provisional Platforms mark (a U built from stacked bars) stands in until there is an official one.
-- Dark (dusk) and light (morning) modes: the same city with different lighting.
+- Day, sunset and night: the same city with different light. Sunset comes first; the visitor's choice is remembered.
 
 ## Technology
 

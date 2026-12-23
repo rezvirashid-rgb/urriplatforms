@@ -54,6 +54,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .brand span { font: 400 17px/1.02 var(--display); letter-spacing: .02em; }
 
 .stage[data-time=day] { --shade: #dfe7ff; color: var(--ink); }
+.stage[data-time=day]:not([data-view=home])::after { height: 170px; background: linear-gradient(color-mix(in srgb, #fff 88%, transparent) 30%, transparent); }
+.stage[data-time=night] :is(.times, .tools, .dock ul) { background: rgb(70 50 136 / .82); }
 .times { display: flex; gap: 2px; padding: 4px; border-radius: 15px; background: rgb(27 16 56 / .78); }
 .times button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 11px; background: none; color: #e6dcff; cursor: pointer; transition: background .2s; }
 .times button:hover { background: rgb(255 255 255 / .13); }

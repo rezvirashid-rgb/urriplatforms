@@ -89,7 +89,7 @@ export function createCity(opt: CityOptions) {
   const hour = makeTime({ renderer, fog, hemi, key: sun, fill, mats }), dial = { s: DIAL[opt.time] };
   scene.add(hour.group);
   let turning = false;
-  function setHour() { hour.set(dial.s); if (bloom) bloom.strength = hour.bloom; renderer.shadowMap.needsUpdate = true; }
+  function setHour() { hour.set(dial.s, tier === 'high'); if (bloom) bloom.strength = hour.bloom; renderer.shadowMap.needsUpdate = true; }
   function time(to: Time) {
     gsap.killTweensOf(dial);
     if (opt.calm) { dial.s = DIAL[to]; setHour(); return; }

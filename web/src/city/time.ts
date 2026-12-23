@@ -66,7 +66,7 @@ export function makeTime(rig: Rig) {
     group,
     get bloom() { return num('bloom'); },
     /** Sets the hour: 0 day, 1 sunset, 2 night, and anything between. */
-    set(next: number) {
+    set(next: number, glow = true) {
       s = next; const u = skyUniforms;
       tint(u.uTop.value, looks.top); tint(u.uMid.value, looks.mid); tint(u.uLow.value, looks.low); tint(u.uSun.value, looks.sun); tint(u.uDeep.value, looks.deep);
       tint(rig.fog.color, looks.fog); rig.fog.density = num('haze');
@@ -74,7 +74,7 @@ export function makeTime(rig: Rig) {
       tint(rig.key.color, looks.key); rig.key.intensity = num('key'); mix(KEY_AT, (a, b, f) => rig.key.position.lerpVectors(a, b, f));
       tint(rig.fill.color, looks.fill); rig.fill.intensity = num('fill');
       tint(rig.mats.pane.color, PANE); rig.mats.glow.color.setScalar(num('glow'));
-      rig.renderer.toneMappingExposure = num('exposure');
+      rig.renderer.toneMappingExposure = num('exposure') * (glow ? 1 : 1 + num('dark') * 0.28); // without the glow pass, night needs a little more light
       // The sun climbs by day and sinks into the river before the moon comes up
       u.uSunDir.value.set(SUN.x, SUN.y + (1 - Math.min(s, 1)) * 0.62 - step(s, 1, 1.6) * 0.16, SUN.z).normalize();
       u.uMoonDir.value.set(0.17, -0.12 + step(s, 1.4, 2) * 0.128, -0.98).normalize();
