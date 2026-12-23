@@ -1,5 +1,7 @@
 import type { City, ViewId } from '../city/city';
 import { setupTrip } from './trip';
+import { DEMOS } from './demos';
+import type { Demo } from './stepper';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const stage = $('stage'), body = document.body;
@@ -10,10 +12,13 @@ const store = { get: () => { try { return localStorage.getItem('urri-3d'); } cat
 let city: City | null = null;
 let view = (stage.dataset.view ?? 'home') as ViewId;
 let opener: HTMLElement | null = null;
-const titles: Partial<Record<ViewId, string>> = { home: 'Urri Platforms: software for travel, retail and more', travel: 'Travel agency software | Urri Platforms' };
+/** Page titles, written into the page so that both ways of arriving show the same one. */
+const titles = new Map([...document.querySelectorAll<HTMLElement>('#panels [data-title]')].map((p) => [p.dataset.panel, p.dataset.title!]));
+const hasPage = (id: string) => !!document.querySelector(`#dock a[data-go="${id}"]`);
 
 const say = (t: string) => { $('live').textContent = t; };
-const trip = setupTrip(() => city, () => reduced.matches, say);
+const demos: Record<string, Demo> = { travel: setupTrip(() => city, () => reduced.matches, say) };
+for (const [id, setup] of Object.entries(DEMOS)) demos[id] = setup(() => city, () => reduced.matches, say);
 
 function open(id: ViewId, how: 'click' | 'history' | 'first' = 'click') {
   const from = view;
@@ -22,11 +27,11 @@ function open(id: ViewId, how: 'click' | 'history' | 'first' = 'click') {
   document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== id; });
   document.querySelectorAll<HTMLElement>('[data-content]').forEach((c) => { c.hidden = c.dataset.content !== id; });
   document.querySelectorAll<HTMLElement>('#dock [data-go]').forEach((b) => { if (b.dataset.go === id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-  if (id === 'travel') trip.begin();
+  demos[id]?.begin();
   city?.show(id, how === 'first');
-  document.title = titles[id] ?? `${$(`t-${id}`).textContent} | Urri Platforms`;
+  document.title = id === 'home' ? 'Urri Platforms: software for travel, retail and more' : titles.get(id)!;
   if (how === 'click') {
-    if (!preview) history.pushState({ view: id }, '', id === 'travel' ? '/travel/' : id === 'home' ? '/' : `/#${id}`);
+    if (!preview) history.pushState({ view: id }, '', hasPage(id) ? `/${id}/` : id === 'home' ? '/' : `/#${id}`);
     if (scrollY > 40) scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' });
     if (id !== 'home') $(`t-${id}`).focus({ preventScroll: true });
     else if (from !== 'home') (opener?.isConnected && opener.offsetParent ? opener : document.querySelector<HTMLElement>(`#dock [data-go="${from}"]`))?.focus({ preventScroll: true });
@@ -35,7 +40,8 @@ function open(id: ViewId, how: 'click' | 'history' | 'first' = 'click') {
 const fromAddress = (): ViewId => {
   const h = location.hash.slice(1);
   if (document.getElementById(`panel-${h}`)) return h as ViewId;
-  return location.pathname.startsWith('/travel') ? 'travel' : 'home';
+  const page = location.pathname.split('/')[1];
+  return page && hasPage(page) ? (page as ViewId) : 'home';
 };
 
 document.addEventListener('click', (e) => {
@@ -82,11 +88,12 @@ async function start() {
       onSlow: () => { $('slow').hidden = false; },
     });
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); still('The 3D view stopped, so a still picture is shown.'); });
-    if (view === 'home') city.intro(); else { city.show(view, true); if (view === 'travel') trip.rejoin(); }
+    if (view === 'home') city.intro(); else { city.show(view, true); demos[view]?.rejoin(); }
     stage.dataset.mode = 'live';
     requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('live')));
     if (location.search.includes('debug')) (window as unknown as Record<string, unknown>).__city = city;
-  } catch {
+  } catch (why) {
+    if (location.search.includes('debug')) console.error(why);
     still('3D is not available on this device, so a still picture is shown.');
   }
 }

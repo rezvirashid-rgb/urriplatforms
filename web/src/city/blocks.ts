@@ -6,7 +6,7 @@ export const LAND_R = 57;
 const ROADS = [-5, 57, 117, 175, 235, 295].map((d) => (d * Math.PI) / 180);
 
 /** Ground, streets, ordinary buildings, trees and the far shore. */
-export function makeBlocks(mats: Materials, plots: { x: number; z: number }[]) {
+export function makeBlocks(mats: Materials, plots: { x: number; z: number; r?: number; look?: number }[]) {
   const k = new Kit();
   const rnd = seeded(42);
   const flat = (r1: number, r2: number, y: number, color: string) => {
@@ -34,20 +34,31 @@ export function makeBlocks(mats: Materials, plots: { x: number; z: number }[]) {
     const d = Math.hypot(x, z);
     if (d - r < 22 || d + r > LAND_R - 7.5) return false;
     if ((x > 8 && z > 5 && !(x < 12 && z < 14)) || (x > 3 && z > 24)) return false; // airport and its view
-    if (plots.some((p) => Math.hypot(p.x - x, p.z - z) < 9.5 + r)) return false;
+    if (plots.some((p) => Math.hypot(p.x - x, p.z - z) < (p.r ?? 10.5) + r)) return false;
     if (placed.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + r + 0.35)) return false;
     return !ROADS.some((a) => { const u = x * Math.cos(a) + z * Math.sin(a); return u > 0 && Math.abs(-x * Math.sin(a) + z * Math.cos(a)) < r + 1.3; });
+  };
+  /** How far a spot stands in front of a landmark, as the visitor sees it. 0 when it is out of the way. */
+  const inView = (x: number, z: number, r: number) => {
+    let near = 0;
+    for (const p of plots) if (p.look !== undefined) {
+      const dx = x - p.x, dz = z - p.z, u = dx * Math.sin(p.look) + dz * Math.cos(p.look), side = Math.abs(dx * Math.cos(p.look) - dz * Math.sin(p.look));
+      if (u > 0 && u < 46 && side < 9.5 + r) near = near ? Math.min(near, u) : u;
+    }
+    return near;
   };
   const trees: [number, number, number][] = [];
   for (let i = 0; i < 2600; i++) {
     const a = rnd() * 6.283, d = 22 + rnd() * 27, x = Math.cos(a) * d, z = Math.sin(a) * d;
     const w = 2.3 + rnd() * 2.2, dp = 2.3 + rnd() * 1.8, r = Math.hypot(w, dp) / 2;
-    if (!free(x, z, r)) { if (i % 6 === 0 && free(x, z, 0.5)) { trees.push([x, z, 0.7 + rnd() * 0.6]); placed.push({ x, z, r: 0.4 }); } continue; }
+    if (!free(x, z, r)) { if (i % 6 === 0 && free(x, z, 0.5) && !inView(x, z, 0)) { trees.push([x, z, 0.7 + rnd() * 0.6]); placed.push({ x, z, r: 0.4 }); } continue; }
+    const seen = inView(x, z, r);
+    if (seen && seen < 27) { if (seen > 13 && i % 3 === 0) { trees.push([x, z, 0.62]); placed.push({ x, z, r: 0.6 }); } continue; }
     if (rnd() < 0.12) { trees.push([x, z, 1.2]); placed.push({ x, z, r: 0.8 }); continue; }
     placed.push({ x, z, r });
     // lower towards the viewer so the landmarks stay visible
     const back = THREE.MathUtils.clamp((-z + 20) / 60, 0, 1);
-    const h = 2.4 + rnd() * 3.2 + back * rnd() * 9;
+    const h = seen ? 2.2 + rnd() * 1.2 : 2.4 + rnd() * 3.2 + back * rnd() * 9;
     const wall = walls[Math.floor(rnd() * walls.length)];
     k.origin({ at: [x, 0, z], rot: [0, -a + Math.PI / 2, 0] });
     building(k, rnd, w, h, dp, wall);

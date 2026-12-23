@@ -1,24 +1,24 @@
 ---
 import Logo from './Logo.astro';
+import Panel from './Panel.astro';
+import Demos from './Demos.astro';
 import { PLACES, TOWER, TRIPS, EMAIL } from '../data/places';
-interface Props { view: 'home' | 'travel' }
+interface Props { view: string }
 const { view } = Astro.props;
-const steps = ['Enquiry', 'Quote', 'Booking', 'Take-off'];
 const Hero = view === 'home' ? 'h1' : 'h2';
-const Title = view === 'travel' ? 'h1' : 'h2';
 ---
 <section class="stage" id="stage" data-view={view} aria-label="The Urri Platforms city">
   <picture class="poster">
     <source media="(max-aspect-ratio: 19/20)" srcset="/city-tall.webp" />
-    <img src="/city-wide.webp" alt="An island city at dusk. A tall U-shaped tower stands in the middle, with an airport and runway beside it." width="1600" height="900" fetchpriority="high" />
+    <img src="/city-wide.webp" alt="An island city at dusk. A tall U-shaped tower stands in the middle, with an airport, a department store, a domed vault, a hospital and a warehouse around it." width="1600" height="900" fetchpriority="high" />
   </picture>
   <canvas id="city" tabindex="-1" aria-hidden="true"></canvas>
   <div class="shade" aria-hidden="true"></div>
 
   <div class="labels" id="labels" aria-hidden="true">
     {[TOWER, ...PLACES].map((p) => (
-      <button type="button" tabindex="-1" class:list={['label', { open: p.open, hq: p.id === 'tower' }]} data-go={p.id}>
-        <span>{p.name}</span>{p.open && <small>Open</small>}
+      <button type="button" tabindex="-1" class:list={['label', { hq: p.id === 'tower' }]} data-go={p.id}>
+        <span>{p.name}</span>
       </button>
     ))}
   </div>
@@ -56,13 +56,8 @@ const Title = view === 'travel' ? 'h1' : 'h2';
   </div>
   <p class="slow" id="slow" hidden>3D is running slowly on this device. <button type="button" id="slowOff">Show a still picture</button></p>
 
-  <aside class="panel" id="panel-travel" data-panel="travel" hidden={view !== 'travel'} aria-labelledby="t-travel">
-    <button type="button" class="close" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>Back to the city</button>
-    <Title id="t-travel" tabindex="-1" class="ptitle">Travel</Title>
-    <p class="lead">You run a travel agency for a minute. A customer in Dhaka has just asked for a trip.</p>
-
-    <ol class="steps" id="steps">{steps.map((s, i) => <li aria-current={i === 0 ? 'step' : undefined}>{s}</li>)}</ol>
-
+  <div id="panels">
+  <Panel id="travel" name="Travel" lead="You run a travel agency for a minute. A customer in Dhaka has just asked for a trip." steps={['Enquiry', 'Quote', 'Booking', 'Take-off']} view={view}>
     <div class="step" data-step="0">
       <fieldset class="cities">
         <legend>Where do they want to go?</legend>
@@ -111,21 +106,16 @@ const Title = view === 'travel' ? 'h1' : 'h2';
         <div class="bars" aria-hidden="true"></div>
       </div>
       <p class="say" id="fly">Tickets issued. Watch the runway.</p>
-      <div class="two"><a class="btn" href={`mailto:${EMAIL}?subject=Travel%20software`}>Talk to us</a><button type="button" class="btn ghost" id="again">Plan another trip</button></div>
+      <div class="two"><a class="btn" href={`mailto:${EMAIL}?subject=Travel%20software`}>Talk to us</a><button type="button" class="btn ghost" data-again>Plan another trip</button></div>
       <p class="note">Sample passenger and flight.</p>
     </div>
-  </aside>
-
-  {[TOWER, ...PLACES.filter((p) => !p.open)].map((p) => (
-    <aside class="panel slim" id={`panel-${p.id}`} data-panel={p.id} hidden aria-labelledby={`t-${p.id}`}>
-      <button type="button" class="close" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>Back to the city</button>
-      <h2 id={`t-${p.id}`} tabindex="-1" class="ptitle">{p.name}</h2>
-      <p class="lead">{p.line}</p>
-      {p.soon && <p>This building is still being drawn. {p.soon}</p>}
-      <p class="stagetag"><span>Where it stands</span><b>{p.stage}</b></p>
-      <a class="btn" href={`mailto:${EMAIL}?subject=${encodeURIComponent(p.name)}`}>Email us</a>
-      <p class="note">{EMAIL}</p>
-    </aside>
-  ))}
+  </Panel>
+  <Demos view={view} />
+  <Panel id="tower" name={TOWER.name} lead={TOWER.line} view={view}>
+    <p>Pick any building to see what we make for that industry, or build your own on the empty lot.</p>
+    <a class="btn" href={`mailto:${EMAIL}?subject=Urri%20Platforms`}>Email us</a>
+    <p class="note">{EMAIL}</p>
+  </Panel>
+  </div>
   <p class="sr" id="live" role="status"></p>
 </section>

@@ -1,26 +1,19 @@
 ---
 import Logo from './Logo.astro';
-import { PLACES, EMAIL } from '../data/places';
-interface Props { view: 'home' | 'travel' }
+import { PLACES, PAGES, EMAIL } from '../data/places';
+interface Props { view: string }
 const { view } = Astro.props;
-const covers = [
-  ['Win the customer', 'Enquiries from WhatsApp, email, phone and your website land in one list. Turn one into an itinerary and a quote, and see what you make before you send it.'],
-  ['Run the trip', 'Bookings hold the passengers, tickets, hotels, visas and suppliers. Everyone on the team sees the same version.'],
-  ['Follow the money', 'Invoices, payments and supplier bills in taka, Nepali rupees, dollars and other currencies, posted to the accounts as you work.'],
-  ['Let people help themselves', 'Separate sign-ins for customers, partner agents and suppliers, plus a public website that takes bookings.'],
-];
 ---
 <main id="content">
-  <article data-content="travel" class="band light" hidden={view !== 'travel'}>
-    <div class="wrap">
-      <h2 class="big">What the travel software does</h2>
-      <div class="covers">{covers.map(([t, d]) => <section><h3>{t}</h3><p>{d}</p></section>)}</div>
-      <div class="honest">
-        <h3>Where it stands today</h3>
-        <p>The software runs now. Messages, calls, online payments and flight search stay in test mode until they are connected to your own accounts, and we test each connection with you before you rely on it.</p>
+  {Object.entries(PAGES).map(([id, p]) => (
+    <article data-content={id} class="band light" hidden={view !== id}>
+      <div class="wrap">
+        <h2 class="big">{p.heading}</h2>
+        <div class="covers">{p.covers.map(([t, d]) => <section><h3>{t}</h3><p>{d}</p></section>)}</div>
+        <div class="honest"><h3>Where it stands today</h3><p>{p.today}</p></div>
       </div>
-    </div>
-  </article>
+    </article>
+  ))}
 
   <section class="band light" id="industries">
     <div class="wrap">
@@ -30,7 +23,7 @@ const covers = [
           <li>
             <h3>{p.open ? <a href={`/${p.id}/`} data-go={p.id}>{p.name}</a> : p.name}</h3>
             <p>{p.line}</p>
-            <span class:list={['tag', { on: p.open }]}>{p.stage}</span>
+            <span class:list={['tag', { on: p.stage === 'Running today' }]}>{p.stage}</span>
           </li>
         ))}
       </ul>

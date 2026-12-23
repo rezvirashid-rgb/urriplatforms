@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import City from '../components/City.astro';
+import Below from '../components/Below.astro';
+import { PLACES, PAGES } from '../data/places';
+export const getStaticPaths = () => PLACES.filter((p) => p.open).map((p) => ({ params: { place: p.id }, props: { place: p } }));
+const { place } = Astro.props;
+const url = `https://urriplatforms.com/${place.id}/`;
+// Search engines are told about a product only where there is one to use.
+const schema = place.id === 'travel' ? { '@type': 'SoftwareApplication', name: 'Urri Platforms travel software', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', description: place.line, url, publisher: { '@id': 'https://urriplatforms.com/#org' } } : undefined;
+---
+<Base title={`${place.title} | Urri Platforms`} description={`${place.line} ${PAGES[place.id].try}`} path={`/${place.id}/`} schema={schema}>
+  <body data-home="/">
+    <a class="skip" href="#content">Skip to the text</a>
+    <City view={place.id} />
+    <Below view={place.id} />
+    <script>import '../ui/main';</script>
+  </body>
+</Base>

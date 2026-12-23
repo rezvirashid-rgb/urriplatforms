@@ -1,0 +1,135 @@
+---
+import Panel from './Panel.astro';
+import { EMAIL } from '../data/places';
+import { ITEMS, CLAIMS, COVER, SLOTS, WARDS, GOODS_ONLINE, SPEEDS } from '../data/demos';
+interface Props { view: string }
+const { view } = Astro.props;
+const mail = (s: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(s)}`;
+---
+<Panel id="retail" name="Retail" lead="You are at the till. Scan what the customer brings." steps={['Till', 'Receipt', 'Shelves', 'Delivery']} view={view}>
+  <div class="step" data-step="0">
+    <div class="goods" role="group" aria-label="Scan an item">
+      {ITEMS.map((it) => <button type="button" data-scan><svg viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="5" fill={it.tone} stroke="none" /></svg><b>{it.name}</b><small></small><i></i></button>)}
+    </div>
+    <p class="sum"><span id="tcount">0 items</span><b id="ttotal">BDT 0</b></p>
+    <button type="button" class="btn full" id="tpay" data-next disabled>Take cash</button>
+  </div>
+  <div class="step" data-step="1" hidden>
+    <table class="quote slip">
+      <caption>Receipt</caption><tbody id="rlines"></tbody>
+      <tfoot><tr class="total"><th scope="row">Total</th><td id="rtotal"></td></tr><tr><th scope="row">Cash</th><td id="rgiven"></td></tr><tr><th scope="row">Change</th><td id="rchange"></td></tr></tfoot>
+    </table>
+    <button type="button" class="btn full" data-next>Check the shelves</button>
+    <p class="note">Sample items and prices.</p>
+  </div>
+  <div class="step" data-step="2" hidden>
+    <ul class="levels" id="slevels"></ul><p class="say" id="snote"></p>
+    <button type="button" class="btn full" data-next>Send the order</button>
+  </div>
+  <div class="step" data-step="3" hidden>
+    <ul class="levels" id="dlevels"></ul><p class="say" id="dnote"></p>
+    <div class="two"><a class="btn" href={mail('Retail software')}>Talk to us</a><button type="button" class="btn ghost" data-again>Serve another</button></div>
+  </div>
+</Panel>
+
+<Panel id="insurance" name="Insurance" lead="A customer needs help today. File the claim and follow it to a decision." steps={['Claim', 'Checks', 'Decision', 'Payout']} view={view}>
+  <div class="step" data-step="0">
+    <fieldset class="cities"><legend>What happened?</legend>
+      {CLAIMS.map((c, i) => <label><input type="radio" name="claim" value={i} checked={i === 0} /><span><b>{c.name}</b><small>Own share {c.share.toLocaleString('en-IN')}</small></span></label>)}
+    </fieldset>
+    <label class="slider" for="camount"><span>The bill</span><output id="cval" for="camount"></output><input type="range" id="camount" min="10000" max="300000" step="2000" value={CLAIMS[0].bill} /></label>
+    <p class="note up">The sample policy covers up to BDT {COVER.toLocaleString('en-IN')}. Try a bill above it.</p>
+    <button type="button" class="btn full" data-next>File the claim</button>
+  </div>
+  <div class="step" data-step="1" hidden>
+    <p class="say">Four rules are checked against the policy.</p>
+    <ul class="ticks" id="checks"><li></li><li></li><li></li><li></li></ul>
+    <button type="button" class="btn full" id="toperson" data-next disabled>Send to a claims officer</button>
+  </div>
+  <div class="step" data-step="2" hidden>
+    <p class="verdict"><b id="dwho"></b><span id="dwhy"></span></p>
+    <table class="quote"><caption class="sr">How the payout was worked out</caption><tbody id="dlines"></tbody><tfoot><tr class="total"><th scope="row">To pay</th><td id="dpay"></td></tr></tfoot></table>
+    <button type="button" class="btn full gap" data-next>Release the payment</button>
+    <p class="note">Sample policy and limits.</p>
+  </div>
+  <div class="step" data-step="3" hidden>
+    <p class="huge" id="paid"></p><p class="say" id="pnote"></p>
+    <div class="two"><a class="btn" href={mail('Insurance software')}>Talk to us</a><button type="button" class="btn ghost" data-again>File another</button></div>
+  </div>
+</Panel>
+
+<Panel id="healthcare" name="Healthcare" lead="Book a doctor for someone in the family, then see what comes next." steps={['Doctor', 'Visit', 'Compare', 'Journey']} view={view}>
+  <div class="step" data-step="0">
+    <fieldset class="cities four"><legend>Who do they need to see?</legend>
+      {WARDS.map((w, i) => <label><input type="radio" name="ward" value={i} checked={i === 0} /><span><b>{w.name}</b></span></label>)}
+    </fieldset>
+    <fieldset class="cities below"><legend>When?</legend>
+      {SLOTS.map((t, i) => <label><input type="radio" name="slot" value={t} checked={i === 0} /><span><b>{t.split(', ')[0]}</b><small>{t.split(', ')[1]}</small></span></label>)}
+    </fieldset>
+    <button type="button" class="btn full gap" data-next>Book the visit</button>
+  </div>
+  <div class="step" data-step="1" hidden>
+    <ul class="ticks" id="visit"><li><span id="vtime"></span> is booked</li><li>Symptoms sent ahead of the visit</li><li>Old reports shared with this doctor only</li><li>Visit done, prescription signed</li></ul>
+    <p class="say" id="vadvice"></p>
+    <button type="button" class="btn full" id="tocompare" data-next disabled>Compare hospitals</button>
+  </div>
+  <div class="step" data-step="2" hidden>
+    <p class="say">Quotes for <span id="cfor"></span></p>
+    <div class="seg" role="radiogroup" aria-label="Sort by"><label><input type="radio" name="sortby" value="0" checked /><span>Lowest cost</span></label><label><input type="radio" name="sortby" value="1" /><span>Shortest stay</span></label></div>
+    <div class="offers" id="quotes" role="radiogroup" aria-label="Hospitals"></div>
+    <button type="button" class="btn full gap" data-next>Choose this hospital</button>
+    <p class="note">Sample hospitals and prices, not real offers.</p>
+  </div>
+  <div class="step" data-step="3" hidden>
+    <div class="card"><b id="jplace"></b><dl><div><dt>For</dt><dd id="jfor"></dd></div><div><dt>Nights</dt><dd id="jnights"></dd></div><div><dt>All included</dt><dd id="jcost"></dd></div><div><dt>Visa letter</dt><dd>Ready</dd></div></dl></div>
+    <p class="say" id="jnote"></p>
+    <div class="two"><a class="btn" href={mail('Healthcare software')}>Talk to us</a><button type="button" class="btn ghost" data-again>Book another</button></div>
+  </div>
+</Panel>
+
+<Panel id="ecommerce" name="eCommerce" lead="Order something and ride along with the parcel." steps={['Order', 'Pack', 'Track', 'Door']} view={view}>
+  <div class="step" data-step="0">
+    <fieldset class="cities"><legend>What are you buying?</legend>
+      {GOODS_ONLINE.map((g, i) => <label><input type="radio" name="good" value={i} checked={i === 0} /><span><b>{g.name}</b><small>BDT {g.price.toLocaleString('en-IN')}</small></span></label>)}
+    </fieldset>
+    <fieldset class="cities below"><legend>When should it arrive?</legend>
+      {SPEEDS.map((d, i) => <label><input type="radio" name="speed" value={i} checked={i === 0} /><span><b>{d.name}</b><small>Delivery BDT {d.fee}</small></span></label>)}
+    </fieldset>
+    <p class="sum"><span>Total</span><b id="ototal"></b></p>
+    <button type="button" class="btn full" data-next>Place the order</button>
+  </div>
+  <div class="step" data-step="1" hidden>
+    <p class="say">Inside the warehouse: <span id="pwhat"></span></p>
+    <ul class="ticks" id="packing"><li>Picked from the shelf</li><li>Checked and packed</li><li>Label printed</li><li>Shop stock updated</li></ul>
+    <button type="button" class="btn full" id="ship" data-next disabled>Send it out</button>
+  </div>
+  <div class="step" data-step="2" hidden>
+    <p class="say">Your parcel is in the air.</p>
+    <ul class="ticks" id="track"><li>Left the warehouse</li><li>Past the airport</li><li>In your street</li><li>At the door</li></ul>
+    <button type="button" class="btn full" id="open" data-next disabled>Open the door</button>
+  </div>
+  <div class="step" data-step="3" hidden>
+    <div class="card"><b>Delivered</b><dl><div><dt>Parcel</dt><dd id="fwhat"></dd></div><div><dt>Arrived</dt><dd id="fspeed"></dd></div><div><dt>Paid at the door</dt><dd id="ftotal"></dd></div></dl></div>
+    <p class="say">This one is planned, not built. The drone is for fun; your own courier would carry it.</p>
+    <div class="two"><a class="btn" href={mail('Online shop software')}>Talk to us</a><button type="button" class="btn ghost" data-again>Order again</button></div>
+  </div>
+</Panel>
+
+<Panel id="yours" name="Your industry" lead="This lot is empty. Tell us what you run and see it on the map." steps={['Name it', 'Built']} view={view}>
+  <div class="step" data-step="0">
+    <form id="yform" novalidate>
+      <label class="field" for="trade">What do you run?<input id="trade" type="text" maxlength="24" autocomplete="off" placeholder="For example, a bakery" aria-describedby="yerr" /></label>
+      <p class="err" id="yerr" role="alert" hidden>Type a word or two first.</p>
+      <fieldset class="cities three below"><legend>What kind of place?</legend>
+        {[['shop', 'Shop'], ['office', 'Office'], ['works', 'Factory']].map(([v, n], i) => <label><input type="radio" name="size" value={v} checked={i === 0} /><span><b>{n}</b></span></label>)}
+      </fieldset>
+      <button type="submit" class="btn full gap">Build it</button>
+    </form>
+  </div>
+  <div class="step" data-step="1" hidden>
+    <p class="huge" id="ytrade"></p>
+    <p class="say">It is on the map. What it does inside is up to you: tell us what slows you down, and we will say what we would build.</p>
+    <div class="two"><a class="btn" id="ymail" href={mail('My industry')}>Email us</a><button type="button" class="btn ghost" data-again>Change it</button></div>
+    <p class="note">{EMAIL}</p>
+  </div>
+</Panel>

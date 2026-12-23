@@ -1,0 +1,14 @@
+---
+import { PLACES } from '../data/places';
+interface Props { id: string; name: string; lead: string; steps?: string[]; view: string }
+const { id, name, lead, steps, view } = Astro.props;
+const Title = view === id ? 'h1' : 'h2';
+const title = PLACES.find((p) => p.id === id)?.title ?? name;
+---
+<aside class:list={['panel', { slim: !steps }]} id={`panel-${id}`} data-panel={id} data-title={`${title} | Urri Platforms`} hidden={view !== id} aria-labelledby={`t-${id}`}>
+  <button type="button" class="close" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>Back to the city</button>
+  <Title id={`t-${id}`} tabindex="-1" class="ptitle">{name}</Title>
+  <p class="lead">{lead}</p>
+  {steps && <ol class:list={['steps', `n${steps.length}`]}>{steps.map((s, i) => <li aria-current={i === 0 ? 'step' : undefined}>{s}</li>)}</ol>}
+  <slot />
+</aside>

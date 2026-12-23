@@ -9,7 +9,8 @@ import { makeSky, makeWater, HORIZON } from './sky';
 import { makeTower } from './tower';
 import { makeAirport, GATES } from './airport';
 import { makeBlocks } from './blocks';
-import { makePlots, PLOTS, type PlotId } from './plots';
+import { makePlots, toCity, PLOTS, HOME, type PlotId } from './plots';
+import type { Size } from './places/lot';
 import { makeIslands, ISLAND_AT, type PlaceId } from './islands';
 
 export type ViewId = 'home' | 'tower' | 'travel' | PlotId;
@@ -25,6 +26,15 @@ const SHOTS: Record<string, Shot> = {
   runway: { x: 22, y: 2.5, z: 38, az: -0.75, el: 0.2, r: 44 },
   arrival: { x: ISLAND_AT.x, y: ISLAND_AT.y + 3.5, z: ISLAND_AT.z, az: 0.5, el: 0.22, r: 82 },
 };
+/** A camera position aimed at a point given in a building's own coordinates. */
+const near = (id: PlotId, x: number, y: number, z: number, az: number, el: number, r: number): Shot => { const p = toCity(id, x, y, z); return { x: p.x, y: p.y, z: p.z, az, el, r }; };
+Object.assign(SHOTS, {
+  retail: near('retail', 0, 5.4, 2, -0.36, 0.27, 56), till: near('retail', 0.4, 2.6, 4.6, -0.5, 0.24, 38), shelves: near('retail', 0, 3, 2, -0.62, 0.17, 33),
+  insurance: near('insurance', 0, 5, 1.5, -0.3, 0.27, 58), claim: near('insurance', 0, 4.6, 4, -0.46, 0.22, 44), payout: near('insurance', 0, 5, 4, -0.36, 0.3, 46),
+  healthcare: near('healthcare', 0, 7.6, 0, -0.6, 0.24, 62), ward: near('healthcare', 0, 6.6, 1, -0.86, 0.18, 48), quotes: near('healthcare', 0, 14, 6, -0.66, 0.2, 92),
+  ecommerce: near('ecommerce', 0, 4, 2, 0.3, 0.32, 56), belt: near('ecommerce', 0.6, 2.4, 4.6, 0.42, 0.3, 38), door: { x: HOME.x, y: 2.4, z: HOME.z + 1, az: -0.3, el: 0.26, r: 32 },
+  yours: near('yours', 0, 6.4, 0, 0.06, 0.24, 58), built: near('yours', 0, 8.5, 0, -0.42, 0.16, 60),
+} satisfies Record<string, Shot>);
 const ANCHORS: Record<Exclude<ViewId, 'home'>, [number, number, number]> = {
   tower: [0, 50, 0], travel: [33, 8.5, 18],
   ...(Object.fromEntries(Object.entries(PLOTS).map(([id, p]) => [id, [p.x, p.h + 3, p.z]])) as unknown as Record<PlotId, [number, number, number]>),
@@ -74,8 +84,8 @@ export function createCity(opt: CityOptions) {
 
   const tower = makeTower(mats);
   const airport = makeAirport(mats);
-  const plots = makePlots(mats);
-  const blocks = makeBlocks(mats, Object.values(PLOTS));
+  const plots = makePlots(mats, opt.calm);
+  const blocks = makeBlocks(mats, [...(Object.keys(PLOTS) as PlotId[]).map((id) => ({ x: PLOTS[id].x, z: PLOTS[id].z, look: (SHOTS[id].az + (SHOTS[{ retail: 'till', insurance: 'claim', healthcare: 'ward', ecommerce: 'belt', yours: 'built' }[id]].az)) / 2 })), HOME]);
   const islands = makeIslands(mats);
   scene.add(tower.group, airport.group, plots.group, blocks.group, islands.group);
   scene.traverse((o) => { if (o instanceof THREE.Mesh && o.material === mats.glow) o.castShadow = false; });
@@ -125,12 +135,12 @@ export function createCity(opt: CityOptions) {
   const cam: Shot & { ox: number; oy: number } = { ...SHOTS.home, ox: 0, oy: 0 };
   const drag = { az: 0, el: 0, zoom: 1, taz: 0, tel: 0, tzoom: 1 };
   let view: ViewId = 'home';
-  let follow = 0;
+  let shotNow = 'home';
+  const follow = { v: 0, of: airport.hero.group as THREE.Object3D };
   const portrait = () => W / H < 0.95;
 
   function shotFor(name: string): Shot {
-    const p = PLOTS[name as PlotId];
-    const s = p ? { x: p.x, y: 5, z: p.z, az: THREE.MathUtils.clamp(Math.atan2(p.x, p.z), -0.85, 0.85), el: 0.4, r: 78 } : { ...SHOTS[name] };
+    const s = { ...SHOTS[name] };
     if (portrait()) {
       s.r *= name === 'home' ? 1.3 : name === 'route' ? 1.35 : 1.12;
       if (name === 'home') { s.x = 3; s.y = 18; s.az = -0.3; s.el = 0.26; }
@@ -144,6 +154,7 @@ export function createCity(opt: CityOptions) {
     return portrait() ? { ox: 0, oy: px('--sheet') / 2 / H } : { ox: px('--panel') / 2 / W, oy: 0 };
   }
   function go(name: string, seconds = 2.4, ease = 'power2.inOut') {
+    shotNow = name;
     gsap.killTweensOf(cam);
     drag.taz = drag.tel = 0; drag.tzoom = 1;
     const to = { ...shotFor(name), ...offsets(view) };
@@ -161,11 +172,20 @@ export function createCity(opt: CityOptions) {
     const sway = opt.calm ? 0 : Math.sin(t * 0.13) * (view === 'home' ? 0.09 : 0.035);
     const az = cam.az + drag.az + sway, el = THREE.MathUtils.clamp(cam.el + drag.el, 0.07, 1.15), r = cam.r * drag.zoom;
     target.set(cam.x, cam.y, cam.z);
-    if (follow > 0) target.lerp(planePos.copy(airport.hero.group.position), follow);
+    if (follow.v > 0) target.lerp(follow.of.getWorldPosition(planePos), follow.v);
     camera.position.set(target.x + Math.sin(az) * Math.cos(el) * r, Math.max(1.5, target.y + Math.sin(el) * r), target.z + Math.cos(az) * Math.cos(el) * r);
     camera.lookAt(target);
     camera.setViewOffset(W, H, cam.ox * W, cam.oy * H, W, H);
   }
+
+  /** Keeps something that moves in the middle of the picture. */
+  function chase(of: THREE.Object3D, to: Partial<Shot>, seconds = 2) {
+    follow.of = of; gsap.killTweensOf(follow); gsap.killTweensOf(cam); drag.taz = drag.tel = 0; drag.tzoom = 1;
+    if (opt.calm) return;
+    gsap.to(follow, { v: 1, duration: 1.4, ease: 'sine.inOut' });
+    gsap.to(cam, { ...to, ...(to.r ? { r: to.r * (portrait() ? 1.25 : 1) } : {}), duration: seconds, ease: 'sine.inOut' });
+  }
+  function land(name: string, seconds = 2.6) { gsap.killTweensOf(follow); if (opt.calm) follow.v = 0; else gsap.to(follow, { v: 0, duration: seconds, ease: 'sine.inOut' }); go(name, seconds); }
 
   // ---- the visitor's trip ----
   const hero = airport.hero;
@@ -196,7 +216,7 @@ export function createCity(opt: CityOptions) {
 
   const trip = {
     reset() {
-      stopTrip(); follow = 0; plane.mode = 'gate'; plane.taxi = plane.fly = plane.loop = 0;
+      stopTrip(); gsap.killTweensOf(follow); follow.v = 0; plane.mode = 'gate'; plane.taxi = plane.fly = plane.loop = 0;
       airport.walkers.visible = false; route.mesh.visible = false; islands.group.visible = false; hero.lights(false);
     },
     /** Show the destination in the sky and draw the route to it. */
@@ -223,16 +243,55 @@ export function createCity(opt: CityOptions) {
       airport.walkers.visible = false; route.mesh.visible = false;
       if (opt.calm) { plane.mode = 'loop'; plane.loop = 0.6; go('arrival', 0); onArrive(); return; }
       plane.mode = 'fly'; plane.fly = 0;
-      const f = { v: 0 }, off = offsets(view), wide = portrait() ? 1.25 : 1;
+      follow.of = airport.hero.group;
+      const f = follow, off = offsets(view), wide = portrait() ? 1.25 : 1;
       const line = gsap.timeline();
       tl.now = line;
-      line.to(f, { v: 1, duration: 1.4, ease: 'sine.inOut', onUpdate: () => { follow = f.v; } }, 0)
+      line.to(f, { v: 1, duration: 1.4, ease: 'sine.inOut' }, 0)
         .to(cam, { az: -0.95, el: 0.13, r: 34 * wide, ...off, duration: 2.4, ease: 'sine.inOut' }, 0)
         .to(plane, { fly: 1, duration: 10, ease: 'power1.in' }, 0.5)
         .to(cam, { az: 0.35, el: 0.24, r: 46 * wide, duration: 6, ease: 'sine.inOut' }, 3)
+        .call(() => { shotNow = 'arrival'; }, undefined, 9.4)
         .call(() => { plane.mode = 'loop'; plane.loop = 0; onArrive(); }, undefined, 10.5)
-        .to(f, { v: 0, duration: 3.2, ease: 'sine.inOut', onUpdate: () => { follow = f.v; } }, 9.4)
+        .to(f, { v: 0, duration: 3.2, ease: 'sine.inOut' }, 9.4)
         .to(cam, { ...shotFor('arrival'), duration: 3.2, ease: 'sine.inOut' }, 9.4);
+    },
+  };
+
+  // ---- the other buildings ----
+  const { store, vault, hospital, depot, lot } = plots;
+  const demo = {
+    retail: {
+      till(stock: number[]) { store.reset(); store.stock(stock); go('till', 2); },
+      scan(p: number) { if (shotNow !== 'till') go('till', 1.6); store.scan(p); },
+      receipt(stock: number[]) { store.stock(stock); store.receipt(true); go('retail', 2); },
+      shelves(stock: number[]) { store.receipt(false); store.stock(stock); go('shelves', 1.8); },
+      restock(before: number[], after: number[], done: () => void) { store.stock(before); store.restock(after, done); go('till', 1.8); },
+      reset: store.reset,
+    },
+    insurance: {
+      file() { vault.reset(); vault.file(); go('claim', 2); },
+      check: vault.check,
+      decide() { vault.decide(); go('insurance', 1.8); },
+      pay(done: () => void) { vault.pay(done); go('payout', 1.8); },
+      reset: vault.reset,
+    },
+    healthcare: {
+      floor(i: number) { hospital.reset(); hospital.floor(i); go('ward', 1.8); },
+      visit(i: number) { hospital.reset(); hospital.floor(i); hospital.visit(); go('ward', 1.6); },
+      compare(pick: number) { hospital.compare(pick); if (shotNow !== 'quotes') go('quotes', 2.2); },
+      fly(pick: number, done: () => void) { hospital.fly(pick, done); chase(hospital.heli, { az: -0.95, el: 0.2, r: 44 }, 3); },
+      reset() { hospital.reset(); },
+    },
+    ecommerce: {
+      choose(i: number) { depot.reset(); depot.choose(i); },
+      pack(i: number) { depot.reset(); depot.pack(i); go('belt', 1.8); },
+      fly(i: number, done: () => void) { depot.fly(i, () => { land('door', 2); done(); }); chase(depot.hero, { az: 0.25, el: 0.3, r: 40 }, 3); if (opt.calm) go('door', 0); },
+      reset: depot.reset,
+    },
+    yours: {
+      build(name: string, size: Size, done: () => void) { lot.build(name, size, done); go('built', 2.4); },
+      reset: lot.reset,
     },
   };
 
@@ -248,8 +307,9 @@ export function createCity(opt: CityOptions) {
   // ---- views ----
   function show(id: ViewId, instant = false) {
     if ((view === 'travel') !== (id === 'travel')) trip.reset();
+    if (view !== id) { gsap.killTweensOf(follow); if (follow.v) gsap.to(follow, { v: 0, duration: opt.calm ? 0 : 1.2 }); if (view in demo) demo[view as PlotId].reset(); }
     view = id; stage.dataset.view = id;
-    plots.highlight(id);
+    plots.highlight(null);
     go(id, instant ? 0 : 2.6);
   }
 
@@ -260,7 +320,7 @@ export function createCity(opt: CityOptions) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d)); m.position.set(x, h / 2, z); m.userData.id = id; m.updateMatrixWorld(); hits.push(m);
   };
   hit('tower', 21, 46, 11, 0, 0); hit('travel', 40, 12, 32, 32, 25);
-  for (const [id, p] of Object.entries(PLOTS)) hit(id as PlotId, 17, p.h + 1, 14, p.x, p.z);
+  for (const [id, p] of Object.entries(PLOTS)) hit(id as PlotId, 15, p.h + 1, 13, p.x, p.z);
   const pickAt = (e: PointerEvent) => {
     const b = canvas.getBoundingClientRect();
     ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
@@ -301,7 +361,7 @@ export function createCity(opt: CityOptions) {
   function zoom(f: number) { drag.tzoom = THREE.MathUtils.clamp(drag.tzoom * f, 0.45, 1.35); }
 
   // ---- labels ----
-  const lp = new THREE.Vector3(), widths = new Map<string, number>();
+  const lp = new THREE.Vector3(), widths = new Map<string, number>(), words = { right: 0, top: 0, bottom: 0 };
   function placeLabels() {
     opt.labels.forEach((el, id) => {
       const a = ANCHORS[id as keyof typeof ANCHORS];
@@ -309,7 +369,8 @@ export function createCity(opt: CityOptions) {
       const half = (widths.get(id) ?? 0) / 2 + 8; // keep every label fully on screen
       const x = Math.min(Math.max(((lp.x + 1) / 2) * W, half), W - half);
       el.style.transform = `translate(${x.toFixed(1)}px, ${(((1 - lp.y) / 2) * H).toFixed(1)}px) translate(-50%, -100%)`;
-      el.classList.toggle('off', lp.z > 1);
+      const y = ((1 - lp.y) / 2) * H;
+      el.classList.toggle('off', lp.z > 1 || (x - half < words.right && y > words.top && y - 40 < words.bottom));
     });
   }
 
@@ -323,7 +384,7 @@ export function createCity(opt: CityOptions) {
     last = now;
     const dt = Math.min(real, 0.1);
     clock += dt * (opt.calm ? 0.25 : 1);
-    tower.tick(clock); airport.tick(clock); plots.tick(clock); blocks.tick(clock); islands.tick(clock); water.tick(clock);
+    tower.tick(clock); airport.tick(clock); plots.tick(clock, dt * (opt.calm ? 0.25 : 1)); blocks.tick(clock); islands.tick(clock); water.tick(clock);
     links.forEach((l) => { l.mat.uniforms.uTime.value = clock; });
     route.mat.uniforms.uTime.value = clock;
     if (plane.mode === 'loop') plane.loop += dt * 0.32;
@@ -353,6 +414,9 @@ export function createCity(opt: CityOptions) {
   function resize() {
     W = stage.clientWidth || 1; H = stage.clientHeight || 1;
     opt.labels.forEach((el, id) => widths.set(id, el.offsetWidth));
+    // labels never sit on top of the headline
+    const hero = stage.querySelector<HTMLElement>('.hero')?.getBoundingClientRect(), top = stage.getBoundingClientRect().top;
+    if (hero?.width) Object.assign(words, { right: portrait() ? 0 : hero.right - 20, top: hero.top - top, bottom: hero.bottom - top });
     const cap = { high: 1.75, medium: 1.25, low: 0.9 }[tier];
     const dpr = Math.min(window.devicePixelRatio || 1, cap);
     renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
@@ -360,7 +424,7 @@ export function createCity(opt: CityOptions) {
     bloom?.resolution.set(W / 2, H / 2);
     camera.fov = portrait() ? 40 : 28; camera.aspect = W / H; camera.updateProjectionMatrix();
   }
-  const ro = new ResizeObserver(() => { const w = W, h = H; resize(); if ((w !== W || Math.abs(h - H) > 120) && !tl.now) go(route.mesh.visible ? 'route' : view, 0); });
+  const ro = new ResizeObserver(() => { const w = W, h = H; resize(); if ((w !== W || Math.abs(h - H) > 120) && !tl.now) go(shotNow, 0); });
   const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; setRunning(); });
   document.addEventListener('visibilitychange', setRunning);
 
@@ -369,7 +433,7 @@ export function createCity(opt: CityOptions) {
   ro.observe(stage); io.observe(stage);
 
   return {
-    show, trip, zoom,
+    show, trip, demo, zoom,
     /** Jump to a named camera position (used by the picture and test scripts). */
     view: (name: string) => go(name, 0),
     hover(id: string | null) { if (view === 'home') plots.highlight(id); stage.classList.toggle('pick', !!id && id !== view); },
