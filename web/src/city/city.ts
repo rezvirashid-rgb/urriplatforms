@@ -20,7 +20,7 @@ const SHOTS: Record<string, Shot> = {
   home: { x: 6, y: 17, z: 4, az: -0.4, el: 0.19, r: 172 },
   tower: { x: 0, y: 20, z: 0, az: -0.3, el: 0.2, r: 112 },
   travel: { x: 31, y: 5, z: 26, az: 0.42, el: 0.34, r: 84 },
-  route: { x: 84, y: 19, z: 22, az: 0.1, el: 0.2, r: 165 },
+  route: { x: 92, y: 17, z: 18, az: -0.87, el: 0.16, r: 172 },
   gate: { x: 38, y: 3, z: 26, az: 0.75, el: 0.3, r: 40 },
   runway: { x: 22, y: 2.5, z: 38, az: -0.75, el: 0.2, r: 44 },
   arrival: { x: ISLAND_AT.x, y: ISLAND_AT.y + 3.5, z: ISLAND_AT.z, az: 0.5, el: 0.22, r: 82 },
@@ -102,6 +102,7 @@ export function createCity(opt: CityOptions) {
   function applyTier(next: Tier) {
     tier = next;
     stage.dataset.quality = tier;
+    plots.soft(tier !== 'high');
     scene.remove(water.mesh);
     water.mesh.geometry.dispose(); (water.mesh.material as THREE.Material).dispose();
     if ('dispose' in water.mesh) (water.mesh as unknown as { dispose(): void }).dispose();
@@ -140,7 +141,7 @@ export function createCity(opt: CityOptions) {
     const css = getComputedStyle(stage);
     const px = (v: string) => parseFloat(css.getPropertyValue(v)) || 0;
     if (name === 'home') return portrait() ? { ox: 0, oy: -0.1 } : { ox: -0.175, oy: 0 };
-    return portrait() ? { ox: 0, oy: px('--sheet') / 2 } : { ox: px('--panel') / 2 / W, oy: 0 };
+    return portrait() ? { ox: 0, oy: px('--sheet') / 2 / H } : { ox: px('--panel') / 2 / W, oy: 0 };
   }
   function go(name: string, seconds = 2.4, ease = 'power2.inOut') {
     gsap.killTweensOf(cam);
@@ -205,7 +206,8 @@ export function createCity(opt: CityOptions) {
       if (!opt.calm) gsap.to(route.mat.uniforms.uReveal, { value: 1, duration: 2.2, delay: 0.5, ease: 'power1.inOut' });
       go('route', 2.2);
     },
-    quote() { hero.lights(true); go('gate', 2.6); },
+    /** Works from any state, so a visitor can keep the city that was already selected. */
+    quote(id: PlaceId) { trip.reset(); islands.show(id); hero.lights(true); go('gate', 2.6); },
     book() {
       airport.walkers.visible = true;
       go('gate', 1.2);
@@ -215,7 +217,8 @@ export function createCity(opt: CityOptions) {
       go('runway', 5);
       gsap.to(plane, { taxi: 1, duration: opt.calm ? 0 : 6.5, ease: 'sine.inOut' });
     },
-    fly(onArrive: () => void) {
+    fly(id: PlaceId, onArrive: () => void) {
+      islands.show(id);
       gsap.killTweensOf(plane); gsap.killTweensOf(cam);
       airport.walkers.visible = false; route.mesh.visible = false;
       if (opt.calm) { plane.mode = 'loop'; plane.loop = 0.6; go('arrival', 0); onArrive(); return; }
@@ -237,14 +240,14 @@ export function createCity(opt: CityOptions) {
   // (it reuses the hero, so nothing extra is drawn).
   let idleAt = 7;
   function idleFlight(t: number) {
-    if (opt.calm || tl.now || route.mesh.visible || plane.mode !== 'gate' || t < idleAt) return;
+    if (opt.calm || view === 'travel' || tl.now || route.mesh.visible || plane.mode !== 'gate' || t < idleAt) return;
     plane.mode = 'fly'; plane.fly = 0;
     gsap.to(plane, { fly: 1, duration: 13, ease: 'power1.in', onComplete: () => { if (plane.mode === 'fly' && !tl.now) { plane.mode = 'gate'; plane.fly = 0; idleAt = clock + 16; } } });
   }
 
   // ---- views ----
   function show(id: ViewId, instant = false) {
-    if (view === 'travel' && id !== 'travel') trip.reset();
+    if ((view === 'travel') !== (id === 'travel')) trip.reset();
     view = id; stage.dataset.view = id;
     plots.highlight(id);
     go(id, instant ? 0 : 2.6);
@@ -298,12 +301,14 @@ export function createCity(opt: CityOptions) {
   function zoom(f: number) { drag.tzoom = THREE.MathUtils.clamp(drag.tzoom * f, 0.45, 1.35); }
 
   // ---- labels ----
-  const lp = new THREE.Vector3();
+  const lp = new THREE.Vector3(), widths = new Map<string, number>();
   function placeLabels() {
     opt.labels.forEach((el, id) => {
       const a = ANCHORS[id as keyof typeof ANCHORS];
       lp.set(...a).project(camera);
-      el.style.transform = `translate(${(((lp.x + 1) / 2) * W).toFixed(1)}px, ${(((1 - lp.y) / 2) * H).toFixed(1)}px) translate(-50%, -100%)`;
+      const half = (widths.get(id) ?? 0) / 2 + 8; // keep every label fully on screen
+      const x = Math.min(Math.max(((lp.x + 1) / 2) * W, half), W - half);
+      el.style.transform = `translate(${x.toFixed(1)}px, ${(((1 - lp.y) / 2) * H).toFixed(1)}px) translate(-50%, -100%)`;
       el.classList.toggle('off', lp.z > 1);
     });
   }
@@ -347,6 +352,7 @@ export function createCity(opt: CityOptions) {
   }
   function resize() {
     W = stage.clientWidth || 1; H = stage.clientHeight || 1;
+    opt.labels.forEach((el, id) => widths.set(id, el.offsetWidth));
     const cap = { high: 1.75, medium: 1.25, low: 0.9 }[tier];
     const dpr = Math.min(window.devicePixelRatio || 1, cap);
     renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
@@ -364,6 +370,8 @@ export function createCity(opt: CityOptions) {
 
   return {
     show, trip, zoom,
+    /** Jump to a named camera position (used by the picture and test scripts). */
+    view: (name: string) => go(name, 0),
     hover(id: string | null) { if (view === 'home') plots.highlight(id); stage.classList.toggle('pick', !!id && id !== view); },
     /** A slow opening move, from high above the river down to the city. */
     intro() { if (opt.calm) return; Object.assign(cam, { az: -1.15, el: 0.62, r: cam.r * 1.35 }); go('home', 4.2, 'power3.out'); },
@@ -373,6 +381,8 @@ export function createCity(opt: CityOptions) {
       document.removeEventListener('visibilitychange', setRunning);
       composer?.dispose(); renderer.dispose();
     },
+    /** Where a building sits on screen, 0 to 1 from the top left. */
+    where(id: keyof typeof ANCHORS) { lp.set(...ANCHORS[id]).project(camera); return { x: (lp.x + 1) / 2, y: (1 - lp.y) / 2 }; },
     stats: () => { renderer.setRenderTarget(null); renderer.render(scene, camera); return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; },
   };
 }

@@ -44,13 +44,13 @@ export function setupTrip(getCity: () => City | null, calm: () => boolean, say: 
     marks.forEach((m, i) => { m.classList.toggle('past', i < n); if (i === n) m.setAttribute('aria-current', 'step'); else m.removeAttribute('aria-current'); });
     const t = chosen(), city = getCity();
     if (n === 0) city?.trip.choose(t.id);
-    if (n === 1) { quote(); city?.trip.quote(); say(`Quote ready for ${t.city}.`); }
+    if (n === 1) { quote(); city?.trip.quote(t.id); say(`Quote ready for ${t.city}.`); }
     if (n === 2) { city?.trip.book(); book(); say('The customer said yes.'); }
     if (n === 3) {
       $('pcode').textContent = t.code; $('pcity').textContent = t.city; $('ppax').textContent = String(pax);
       $('fly').textContent = city ? 'Tickets issued. Watch the runway.' : `Tickets issued. ${people()} on the way to ${t.city}.`;
       say('Tickets issued.');
-      city?.trip.fly(() => { const msg = `Arrived in ${t.city}. One enquiry became a finished trip, and the accounts are already up to date.`; $('fly').textContent = msg; say(msg); });
+      city?.trip.fly(t.id, () => { const msg = `Arrived in ${t.city}. One enquiry became a finished trip, and the accounts are already up to date.`; $('fly').textContent = msg; say(msg); });
     }
     const panel = $('panel-travel'); panel.scrollTop = 0;
     if (focus) (steps[n].querySelector<HTMLElement>('input:checked, button:not([disabled]), a') ?? $('t-travel')).focus({ preventScroll: true });

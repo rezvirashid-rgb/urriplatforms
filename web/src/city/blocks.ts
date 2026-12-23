@@ -33,7 +33,7 @@ export function makeBlocks(mats: Materials, plots: { x: number; z: number }[]) {
   const free = (x: number, z: number, r: number) => {
     const d = Math.hypot(x, z);
     if (d - r < 22 || d + r > LAND_R - 7.5) return false;
-    if (x > 8 && z > 5 && !(x < 12 && z < 14)) return false;             // airport
+    if ((x > 8 && z > 5 && !(x < 12 && z < 14)) || (x > 3 && z > 24)) return false; // airport and its view
     if (plots.some((p) => Math.hypot(p.x - x, p.z - z) < 9.5 + r)) return false;
     if (placed.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + r + 0.35)) return false;
     return !ROADS.some((a) => { const u = x * Math.cos(a) + z * Math.sin(a); return u > 0 && Math.abs(-x * Math.sin(a) + z * Math.cos(a)) < r + 1.3; });
@@ -80,7 +80,6 @@ export function makeBlocks(mats: Materials, plots: { x: number; z: number }[]) {
 
   // Traffic
   const cars = 46;
-  const carKit = new Kit();
   const body = ['#fdfaff', '#f97171', '#ffc83d', '#a88cf0'];
   const bodyGeo = new THREE.BoxGeometry(0.5, 0.36, 1);
   const carMesh = new THREE.InstancedMesh(bodyGeo, new THREE.MeshStandardMaterial({ roughness: 0.4 }), cars);
@@ -92,7 +91,6 @@ export function makeBlocks(mats: Materials, plots: { x: number; z: number }[]) {
     return { r: outer ? LAND_R - 5.6 + dir * 0.62 : 20 + dir * 0.66, dir, a: rnd() * 6.283, v: (outer ? 0.05 : 0.11) * (0.8 + rnd() * 0.4) };
   });
   for (const m of [carMesh, headMesh, tailMesh]) { m.frustumCulled = false; group.add(m); }
-  void carKit;
 
   const o = new THREE.Object3D(), off = new THREE.Matrix4(), out = new THREE.Matrix4();
   return {

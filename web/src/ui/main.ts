@@ -85,7 +85,7 @@ async function start() {
     if (view === 'home') city.intro(); else { city.show(view, true); if (view === 'travel') trip.rejoin(); }
     stage.dataset.mode = 'live';
     requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('live')));
-    if (import.meta.env.DEV || location.search.includes('debug')) (window as unknown as Record<string, unknown>).__city = city;
+    if (location.search.includes('debug')) (window as unknown as Record<string, unknown>).__city = city;
   } catch {
     still('3D is not available on this device, so a still picture is shown.');
   }

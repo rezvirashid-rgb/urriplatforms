@@ -54,7 +54,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 
 .hero { position: absolute; z-index: 4; left: clamp(18px, 4vw, 56px); top: 50%; transform: translateY(-54%); width: min(560px, 42vw); pointer-events: none; }
 .hero .btn { pointer-events: auto; }
-.hero h1 { font: 400 clamp(52px, 6.1vw, 100px)/1.02 var(--display); text-wrap: balance; }
+.hero .hl { font: 400 clamp(52px, 6.1vw, 100px)/1.02 var(--display); text-wrap: balance; }
 .hero p { margin: 22px 0 28px; font-size: clamp(16px, 1.25vw, 19px); max-width: 38ch; color: #f6f0ff; }
 .stage.live .hero > * { animation: rise .9s var(--ease) both; }
 .stage.live .hero > :nth-child(2) { animation-delay: .08s; } .stage.live .hero > :nth-child(3) { animation-delay: .16s; }
@@ -74,6 +74,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 
 .dock { position: absolute; z-index: 5; left: clamp(18px, 4vw, 56px); bottom: 24px; max-width: calc(100% - 360px); }
 .dock ul { display: flex; gap: 4px; padding: 5px; border-radius: 16px; background: rgb(27 16 56 / .78); overflow-x: auto; scrollbar-width: none; }
+.dock li { flex: none; }
 .dock a, .dock button { display: flex; align-items: center; min-height: 44px; padding: 0 15px; border: 0; border-radius: 12px; background: none; color: #e6dcff; font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .2s; }
 .dock a:hover, .dock button:hover { background: rgb(255 255 255 / .13); }
 .dock a { color: var(--navy); background: var(--lilac); }
@@ -159,6 +160,16 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .two { display: flex; flex-wrap: wrap; gap: 10px; }
 .two .btn { flex: 1 1 140px; padding: 0 16px; }
 
+/* the main button stays in reach when a short screen makes the panel scroll */
+.step > .btn.full { position: sticky; bottom: 0; box-shadow: 0 0 0 10px #fff; }
+.panel:has(.step:not([data-step="0"]):not([hidden])) .lead { display: none; }
+@media (max-height: 780px) and (min-aspect-ratio: 19/20) {
+  .panel { top: 82px; max-height: calc(100% - 98px); padding: 10px 24px 18px; }
+  .ptitle { font-size: 36px; margin: 0 0 4px; } .steps { margin: 12px 0 14px; }
+  .quote th, .quote td { padding: 4px 0; } .slider { margin: 8px 0 12px; } .ticks li { padding-block: 6px; } .ticks li::before { top: 6px; } .ticks li::after { top: 11px; }
+  .row { margin: 12px 0 16px; } .hero .hl { font-size: clamp(48px, 10.5vh, 84px); } .hero p { margin: 14px 0 20px; }
+}
+
 /* ---------- below the city ---------- */
 .wrap { width: min(1240px, 100% - 2 * clamp(18px, 4vw, 56px)); margin-inline: auto; }
 .band { padding: clamp(64px, 9vw, 120px) 0; scroll-margin-top: 0; }
@@ -197,11 +208,11 @@ article.band { padding-bottom: 0; }
 /* tall screens: the panel becomes a sheet at the bottom */
 @media (max-aspect-ratio: 19/20) {
   .stage { --sheet: 58svh; }
-  .shade { background: linear-gradient(180deg, rgb(20 10 48 / .72), rgb(20 10 48 / .35) 34%, transparent 50%), linear-gradient(0deg, rgb(20 10 48 / .75), transparent 26%); }
+  .shade { background: linear-gradient(180deg, rgb(20 10 48 / .8), rgb(20 10 48 / .5) 36%, transparent 54%), linear-gradient(0deg, rgb(20 10 48 / .75), transparent 26%); }
   .top { padding-top: 14px; }
   .top nav a:not(.btn) { display: none; }
   .hero { top: 88px; transform: none; width: auto; right: clamp(18px, 4vw, 56px); }
-  .hero h1 { font-size: clamp(46px, 14vw, 84px); } .hero p { margin: 14px 0 18px; font-size: 16px; }
+  .hero .hl { font-size: clamp(46px, 14vw, 84px); } .hero p { margin: 14px 0 18px; font-size: 16px; }
   .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 58svh; max-height: none; border-radius: 24px 24px 0 0; padding: 8px 20px 22px; animation-name: up; }
   .ptitle { font-size: 38px; margin-top: 0; }
   .steps { margin: 14px 0 16px; }

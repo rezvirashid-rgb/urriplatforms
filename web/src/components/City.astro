@@ -4,6 +4,7 @@ import { PLACES, TOWER, TRIPS, EMAIL } from '../data/places';
 interface Props { view: 'home' | 'travel' }
 const { view } = Astro.props;
 const steps = ['Enquiry', 'Quote', 'Booking', 'Take-off'];
+const Hero = view === 'home' ? 'h1' : 'h2';
 const Title = view === 'travel' ? 'h1' : 'h2';
 ---
 <section class="stage" id="stage" data-view={view} aria-label="The Urri Platforms city">
@@ -31,7 +32,7 @@ const Title = view === 'travel' ? 'h1' : 'h2';
   </header>
 
   <div class="hero" id="hero" hidden={view !== 'home'}>
-    <h1>Step inside your industry</h1>
+    <Hero class="hl">Step inside your industry</Hero>
     <p>Urri Platforms builds the software behind travel agencies, shops, insurers and clinics. Here, each industry is a building you can visit.</p>
     <a class="btn" href="/travel/" data-go="travel">Enter the airport</a>
   </div>

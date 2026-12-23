@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
-export const SUN = new THREE.Vector3(0.215, 0.026, -0.975).normalize();
+export const SUN = new THREE.Vector3(0.215, -0.018, -0.975).normalize();
 export const HORIZON = new THREE.Color('#a8587f');
 
 const c = (hex: string) => new THREE.Color(hex);
@@ -15,7 +15,7 @@ const skyUniforms = {
 const SKY_GLSL = /* glsl */ `
   uniform vec3 uTop, uMid, uLow, uSun, uSunDir;
   vec3 skyAt(vec3 d){
-    float h = max(d.y, 0.);
+    float h = max(d.y + .055, 0.); // the water ends a little below eye level
     float toward = dot(normalize(d.xz + 1e-5), normalize(uSunDir.xz)) * .5 + .5;
     vec3 low = mix(mix(uMid, uLow, .35), uLow, pow(toward, 2.));
     low = mix(low, uSun, pow(toward, 26.) * .8);
@@ -80,7 +80,7 @@ export function makeWater(mirror: boolean, size: number) {
         #endif
         float f = .30 + .62 * pow(1. - max(dot(-v, n), 0.), 2.2);
         vec3 col = mix(uDeep, refl, f);
-        col = mix(col, skyAt(vec3(v.x, 0., v.z)), 1. - exp(-pow(dist * .0033, 2.4)));
+        col = mix(col, skyAt(vec3(v.x, -.055, v.z)), 1. - exp(-pow(dist * .0033, 2.4)));
         gl_FragColor = vec4(col, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

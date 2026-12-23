@@ -15,7 +15,7 @@ The home page is a small city at dusk. Each industry has its own building, shape
 | Insurance | Domed vault | A shield of light opens and closes | File a claim and watch it being decided | Rokkhok | Proof of concept done, core platform growing |
 | Healthcare | Hospital with helipad | Heartbeat line runs round the facade | Book a doctor, compare treatment abroad | ReVibe Care | Proof of concept |
 | eCommerce | Parcel warehouse | Conveyors and delivery drones | Place an order and follow the parcel | None found in the repositories opened | To be decided |
-| All industries | Urri tower, built from the wing shape in the logo | Light runs from the tower to every building | See how the systems connect, contact the team | ERP and custom work | ERP is in use internally |
+| All industries | Urri Platforms tower, in the U shape of the Platforms mark | Light runs from the tower to every building | See how the systems connect, contact the team | ERP and custom work | ERP is in use internally |
 | "Many more" | Empty lots with cranes | A building rises on hover | Name their industry and send an enquiry | Contact form | New |
 
 Rules:
@@ -39,7 +39,7 @@ Taken from the Urri Travels and Urri Group websites, replacing the teal and blue
 
 - Royal Purple `#4902BC`, Coral `#F97171` for buttons, Yellow for small highlights, Navy `#120B24` for the night sky.
 - Poppins for text, Anton for large headings (as on the Urri Group site), hosted by us.
-- The real wing mark replaces the placeholder logo. A "Platforms" version of the logo is needed.
+- The site is for Urri Platforms, not Urri Travels, so the travel wing mark is not used. A provisional Platforms mark (a U built from stacked bars) stands in until there is an official one.
 - Dark (dusk) and light (morning) modes: the same city with different lighting.
 
 ## Technology
@@ -109,6 +109,6 @@ Each phase ends with something to look at and a go-ahead.
 
 1. Which products may be shown publicly, and under which names.
 2. What to show for eCommerce.
-3. An Urri Platforms logo, or approval to adapt the wing mark.
+3. An official Urri Platforms logo, or approval of the provisional U mark.
 4. VPS provider, size and operating system, before phase 4. No passwords in chat.
 5. Any real figures or client names that may be published.

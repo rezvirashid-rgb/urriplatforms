@@ -8,6 +8,9 @@ Built with plain **HTML, CSS and JavaScript** — no build step, no framework, n
 `npm install`. Everything needed to deploy is already in this repository, so you can
 push it straight to a hosting server (e.g. **Spaceship**) from GitHub.
 
+> **The new 3D city site is being built in [`web/`](web/).** It replaces this page at launch.
+> `cd web && npm install && npm run build` makes `web/dist`; `npm test` checks it in a browser. The plan is in [`docs/PLAN.md`](docs/PLAN.md).
+
 ## ✨ Features
 
 - Futuristic, refined cyan→violet aesthetic — premium and easy on the eyes
@@ -19,7 +22,7 @@ push it straight to a hosting server (e.g. **Spaceship**) from GitHub.
 - Accessibility: skip link, visible focus states, reduced-motion support, semantic landmarks
 - Working contact form (opens the visitor's email client — no backend needed)
 - **Full SEO**: meta + Open Graph + Twitter tags, canonical, JSON-LD structured data
-  (Organization, ProfessionalService, FAQPage), generated OG share image, `robots.txt`,
+  (Organization, ProfessionalService), generated OG share image, `robots.txt`,
   `sitemap.xml`, custom `404.html`, PWA `site.webmanifest`
 - Performance: non-blocking fonts, deferred scripts, GPU-friendly animation
 - Production `.htaccess`: HTTPS redirect, HSTS, CSP, gzip, caching, security headers

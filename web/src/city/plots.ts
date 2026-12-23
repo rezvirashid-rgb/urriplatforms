@@ -26,7 +26,7 @@ const drawings: Record<PlotId, () => Part[]> = {
 export function makePlots(mats: Materials) {
   const group = new THREE.Group();
   const k = new Kit();
-  const uniforms = { uTime: { value: 0 } };
+  const uniforms = { uTime: { value: 0 }, uSoft: { value: 0 } };
   const lines = new Map<PlotId, THREE.ShaderMaterial>();
 
   (Object.keys(PLOTS) as PlotId[]).forEach((id, n) => {
@@ -45,10 +45,11 @@ export function makePlots(mats: Materials) {
       transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
       uniforms: { ...uniforms, uH: { value: p.h }, uShift: { value: n * 0.19 }, uGain: { value: 1 }, uColor: { value: new THREE.Color(id === 'yours' ? '#ffb27d' : '#a98bff') } },
       vertexShader: 'varying float vY; void main(){ vY = position.y; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: `uniform float uTime,uH,uShift,uGain; uniform vec3 uColor; varying float vY;
+      fragmentShader: `uniform float uTime,uH,uShift,uGain,uSoft; uniform vec3 uColor; varying float vY;
         void main(){ float s = fract(uTime*.12+uShift)*1.5*uH; float band = smoothstep(1.6,0.,abs(vY-s)); float below = step(vY,s);
           float a = ${face ? '.05 + band*.14' : '.4 + below*.25 + band'};
           gl_FragColor = vec4(uColor*(1.+band*1.6)*uGain, a);
+          gl_FragColor.a *= mix(1.,.5,uSoft); gl_FragColor.rgb = mix(gl_FragColor.rgb, uColor*uColor*1.3, uSoft); // no glow pass: keep the colour from burning out
           #include <colorspace_fragment>
         }`,
     });
@@ -75,6 +76,8 @@ export function makePlots(mats: Materials) {
   return {
     group,
     highlight(id: string | null) { lines.forEach((m, key) => { m.uniforms.uGain.value = key === id ? 2.2 : 1; }); },
+    /** True when the picture has no glow pass. */
+    soft(on: boolean) { uniforms.uSoft.value = on ? 1 : 0; },
     tick(t: number) { uniforms.uTime.value = t; arms.forEach((a, i) => { a.rotation.y = Math.sin(t * 0.11 + i * 2) * 1.3 + i; }); },
   };
 }
