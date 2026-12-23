@@ -1,0 +1,255 @@
+#!/bin/bash
+# Everyday commands for the Urri Platforms server. Installed as /usr/local/sbin/urri by setup.sh. Run `sudo urri` for the list.
+set -Eeuo pipefail
+umask 077
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C.UTF-8
+readonly ETC=/etc/urri VAR=/var/lib/urri OPT=/opt/urri ADMIN=urriadmin DEPLOY=urrideploy
+readonly DB=$VAR/data/enquiries.db
+
+say() { printf '%s\n' "$*"; }
+die() { printf 'Stopped: %s\n' "$*" >&2; exit 1; }
+ask() { local __v; read -r -p "$2 " __v </dev/tty; printf -v "$1" %s "$__v"; }
+ask_hidden() { local __v; read -r -s -p "$2 " __v </dev/tty; echo >/dev/tty; printf -v "$1" %s "$__v"; }
+[ "$(id -u)" = 0 ] || die "please put sudo in front: sudo urri $*"
+
+current() { cat $VAR/release 2>/dev/null || true; }
+previous() { cat $VAR/previous 2>/dev/null || true; }
+compose() { RELEASE="${RELEASE:-$(current)}" docker compose --env-file $ETC/site.env -f $OPT/compose.yml "$@"; }
+running() { [ -n "$(current)" ] || die "no version of the website is on this server yet. See step 5 in deploy/README.md."; }
+# Temporary files are removed however a command ends.
+TRASH=(); trap '[ ${#TRASH[@]} = 0 ] || rm -rf "${TRASH[@]}"' EXIT
+install -d -m 755 /run/sshd # sshd -T needs it, and a fresh server does not have it yet
+one_at_a_time() { exec 9>/run/urri.lock; flock -w 300 9 || die "another urri command is still busy"; }
+start() { RELEASE=$1 compose up -d --remove-orphans --wait --wait-timeout 120; }
+restart_if_running() { [ -z "$(current)" ] || start "$(current)"; }
+
+# ---- versions -------------------------------------------------------------
+
+# Puts a version online. If it does not become healthy, the one before comes back by itself.
+switch_to() {
+  local new=$1 old; old=$(current)
+  if start "$new"; then
+    [ "$new" = "$old" ] || { [ -z "$old" ] || echo "$old" > $VAR/previous; echo "$new" > $VAR/release; }
+    say "Version $new is online."
+    return
+  fi
+  RELEASE=$new compose logs --tail 20 >&2 || true
+  [ -n "$old" ] || { RELEASE=$new compose down || true; die "version $new did not start, and there is no earlier one."; }
+  start "$old" || die "version $new did not start, and going back to $old failed too. The website is down."
+  die "version $new did not start. Version $old is online again."
+}
+
+# Reads both images from GitHub's deploy job. This is the only thing the deploy key can do.
+receive() {
+  one_at_a_time
+  local file loaded web service
+  file=$(mktemp $VAR/incoming.XXXXXX); TRASH+=("$file")
+  head -c 700M > "$file"
+  loaded=$(docker load -q -i "$file") || die "the images could not be read"
+  web=$(sed -nE 's/^Loaded image: urri-web:([0-9a-f]{12})$/\1/p' <<<"$loaded")
+  service=$(sed -nE 's/^Loaded image: urri-service:([0-9a-f]{12})$/\1/p' <<<"$loaded")
+  [ -n "$web" ] && [ "$web" = "$service" ] && [ "$(wc -l <<<"$loaded")" = 2 ] || die "expected exactly one website and one service image of the same version"
+  switch_to "$web"
+  tidy
+}
+rollback() {
+  one_at_a_time; running
+  local to; to=$(previous); [ -n "$to" ] || die "there is no earlier version"
+  switch_to "$to"
+}
+# Keeps the version online and the one before it.
+tidy() {
+  docker images --format '{{.Repository}}:{{.Tag}}' | { grep -E '^urri-(web|service):' || true; } \
+    | { grep -vE ":($(current)|$(previous || true))\$" || true; } | xargs -r docker rmi >/dev/null || true
+  docker image prune -f >/dev/null
+}
+
+# ---- settings -------------------------------------------------------------
+
+set_env() { local f=$ETC/site.env; touch $f; sed -i "/^$1=/d" $f; printf '%s=%s\n' "$1" "$2" >> $f; }
+domain() {
+  local d=${1:-}
+  [[ $d =~ ^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$ ]] || die "write the address like this: sudo urri domain urriplatforms.com"
+  set_env DOMAIN "$d"
+  # The main address also gets www. A trial address does not, so it is parked on plain http.
+  if [[ $d =~ ^[^.]+\.[^.]+$ ]]; then set_env REDIRECT_FROM "www.$d"; else set_env REDIRECT_FROM "http://www.$d"; fi
+  say "The website's address is now https://$d"
+  restart_if_running
+}
+hubspot() {
+  local t o; say "Paste the HubSpot token. It starts with pat- and stays hidden while you paste. Leave empty to switch HubSpot off."
+  ask_hidden t "Token:"
+  [[ -z $t || $t =~ ^pat-[A-Za-z0-9-]{20,}$ ]] || die "that does not look like a HubSpot private app token. Nothing was changed."
+  ask o "HubSpot user number that gets new contacts and deals (optional):"
+  [[ $o =~ ^[0-9]*$ ]] || die "the user number has only digits. Nothing was changed."
+  printf %s "$t" > $ETC/hubspot_token
+  chown 10001:10001 $ETC/hubspot_token; chmod 400 $ETC/hubspot_token
+  set_env HUBSPOT_OWNER_ID "$o"
+  [ -z "$(current)" ] || { compose up -d --force-recreate --wait service; compose exec -T service node --disable-warning=ExperimentalWarning src/enquiries.ts retry; }
+  say "Saved. Send yourself a test enquiry, then look at: sudo urri enquiries"
+}
+
+# ---- access ---------------------------------------------------------------
+
+# Prints the three values GitHub needs. The secret half is shown once and not kept on the server.
+deploy_key() {
+  local dir home=/var/lib/$DEPLOY; dir=$(mktemp -d /dev/shm/urri.XXXXXX); TRASH+=("$dir")
+  ssh-keygen -q -t ed25519 -N '' -C urri-deploy -f "$dir/key"
+  install -d -m 755 -o root -g root $home $home/.ssh
+  printf 'restrict,command="sudo -n /usr/local/sbin/urri receive" %s\n' "$(cat "$dir/key.pub")" > $home/.ssh/authorized_keys
+  chmod 644 $home/.ssh/authorized_keys
+  local ip port; ip=$(ip -4 route get 1.1.1.1 | sed -nE 's/.* src ([0-9.]+).*/\1/p'); port=$(sshd -T | sed -n 's/^port //p' | head -1)
+  cat <<TXT
+
+In GitHub, open the repository, then Settings, Secrets and variables, Actions.
+
+1. Tab "Secrets", New repository secret.  Name: DEPLOY_KEY.  Value, all lines:
+
+$(cat "$dir/key")
+
+2. Tab "Variables", New repository variable.  Name: DEPLOY_HOST.  Value:
+
+$ip:$port
+
+3. Tab "Variables", New repository variable.  Name: DEPLOY_HOST_KEY.  Value:
+
+$(cut -d' ' -f1,2 /etc/ssh/ssh_host_ed25519_key.pub)
+
+Paste the secret only into GitHub, then clear this window. An earlier deploy key no longer works.
+TXT
+}
+# Only possible once a login with the key has really worked, so nobody locks themselves out.
+lock_ssh() {
+  [ "${SUDO_USER:-}" = $ADMIN ] || die "log in as $ADMIN with your key first, then run this again. That proves you will not lock yourself out."
+  [ -n "$(journalctl -q -o cat -t sshd -t sshd-session --since -2days | grep "Accepted publickey for $ADMIN ")" ] || die "no login with a key was found for $ADMIN in the last two days. Log in with your key first."
+  [ "$(passwd -S $ADMIN | cut -d' ' -f2)" = P ] || die "$ADMIN has no password for sudo yet. Set one with: sudo passwd $ADMIN"
+  local f=/etc/ssh/sshd_config.d/00-urri.conf
+  cat > $f <<CONF
+# Written by \`urri lock-ssh\`. To undo: delete this file and run: systemctl reload ssh
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+AuthenticationMethods publickey
+AllowUsers $ADMIN $DEPLOY
+MaxAuthTries 4
+LoginGraceTime 20
+X11Forwarding no
+AllowAgentForwarding no
+AllowTcpForwarding no
+CONF
+  chmod 644 $f
+  local real; real=$(sshd -T 2>/dev/null) || { rm $f; die "the SSH settings were refused, so nothing was changed"; }
+  grep -qx 'passwordauthentication no' <<<"$real" && grep -qx 'permitrootlogin no' <<<"$real" || { rm $f; die "another file in /etc/ssh overrides these settings, so nothing was changed"; }
+  systemctl reload ssh
+  say "Done: no passwords, no root login. Keep this window open and check in a second one that you can still log in."
+}
+
+# ---- enquiries and backups ------------------------------------------------
+
+enquiries() { running; compose exec -T service node --disable-warning=ExperimentalWarning src/enquiries.ts "$@"; }
+
+backup_env() { [ -f $ETC/backup.env ] || die "backups are not set up yet. Run: sudo urri backup-setup"; set -a; . $ETC/backup.env; set +a; export RESTIC_CACHE_DIR=/var/cache/urri-restic; }
+backup_setup() {
+  local repo id='' key='' pass f=$ETC/backup.env
+  [ ! -f $f ] || die "backups are already set up. The settings are in $f"
+  say "Enquiries are encrypted here, then stored somewhere else. Use storage from a different company than this server."
+  say "Example: s3:https://s3.eu-central-003.backblazeb2.com/your-bucket-name"
+  ask repo "Storage address:"
+  [[ $repo =~ ^[][A-Za-z0-9:/._@%+-]+$ ]] || die "that address has characters that do not belong there"
+  if [[ $repo = s3:* ]]; then
+    [[ $repo = s3:https://* ]] || die "the address must start with s3:https://"
+    ask id "Key ID:"; ask_hidden key "Secret key (hidden):"
+    [[ $id =~ ^[A-Za-z0-9/+=_.-]+$ && $key =~ ^[A-Za-z0-9/+=_.-]+$ ]] || die "those keys have characters that do not belong there"
+  fi
+  pass=$(head -c 24 /dev/urandom | base64 | tr '+/' '-_')
+  printf 'RESTIC_REPOSITORY=%s\nRESTIC_PASSWORD=%s\nAWS_ACCESS_KEY_ID=%s\nAWS_SECRET_ACCESS_KEY=%s\nPING_URL=\n' "$repo" "$pass" "$id" "$key" > $f.new
+  ( set -a; . $f.new; set +a; restic init ) || { rm -f $f.new; die "the storage did not accept that. Nothing was changed."; }
+  mv $f.new $f
+  systemctl enable -q --now urri-backup.timer
+  cat <<TXT
+
+Write this down in your password manager, not only on this server. Without it nobody can open the backups:
+
+  Storage address:  $repo
+  Backup password:  $pass
+
+TXT
+  [ -z "$(current)" ] || backup
+}
+# Copy, encrypt, send, then fetch it back and open it. A backup nobody has opened is only a hope.
+backup() {
+  one_at_a_time; running; backup_env
+  local rows back dir; dir=$(mktemp -d $VAR/check.XXXXXX); TRASH+=("$dir" $VAR/data/backup.db)
+  rows=$(enquiries copy /data/backup.db)
+  restic backup -q --host urri --tag enquiries $VAR/data/backup.db
+  restic forget -q --host urri --tag enquiries --keep-within 30d --prune
+  restic restore -q latest --host urri --tag enquiries --target "$dir"
+  back=$dir$VAR/data/backup.db
+  [ "$(sqlite3 "$back" 'PRAGMA integrity_check')" = ok ] || die "the backup that came back is damaged"
+  [ "$(sqlite3 "$back" 'SELECT count(*) FROM enquiries')" = "$rows" ] || die "the backup that came back is not complete"
+  date -u +%FT%TZ > $VAR/last-backup
+  [ -z "${PING_URL:-}" ] || curl -fsS -m 10 --retry 3 -o /dev/null "$PING_URL" || true
+  say "Backed up, fetched back and opened: $rows enquiries."
+}
+restore() {
+  one_at_a_time; running; backup_env
+  local dir yes; dir=$(mktemp -d $VAR/check.XXXXXX); TRASH+=("$dir")
+  restic restore -q "${1:-latest}" --host urri --tag enquiries --target "$dir"
+  local back=$dir$VAR/data/backup.db
+  [ "$(sqlite3 "$back" 'PRAGMA integrity_check')" = ok ] || die "that backup is damaged. Nothing was changed. Older ones: sudo urri backups"
+  say "The backup holds $(sqlite3 "$back" 'SELECT count(*) FROM enquiries') enquiries. The newest came in $(sqlite3 "$back" "SELECT coalesce(datetime(max(created_at)/1000,'unixepoch'),'never') FROM enquiries") UTC."
+  ask yes "Replace what is on the server now? Type yes:"; [ "$yes" = yes ] || die "nothing was changed"
+  compose stop service
+  local old; old=$VAR/before-restore-$(date -u +%Y%m%d-%H%M%S); mkdir "$old"
+  find $VAR/data -maxdepth 1 -name 'enquiries.db*' -exec mv -t "$old" {} +
+  install -o 10001 -g 10001 -m 600 "$back" $DB
+  start "$(current)"
+  say "Restored. What was there before is in $old. Delete it when you are sure."
+}
+
+# ---- overview -------------------------------------------------------------
+
+status() {
+  local d; d=$(sed -n 's/^DOMAIN=//p' $ETC/site.env 2>/dev/null || true)
+  say "Address:       ${d:+https://$d}"
+  say "Version:       $(current)   (before: $(previous))"
+  [ -z "$(current)" ] || compose ps --format '{{.Service}}: {{.Status}}' | sed 's/^/               /'
+  say "HubSpot:       $([ -s $ETC/hubspot_token ] && echo 'token set' || echo 'not connected, enquiries wait here')"
+  say "Backups:       $([ -f $ETC/backup.env ] && echo "last good one $(cat $VAR/last-backup 2>/dev/null || echo never)" || echo 'NOT SET UP')"
+  say "SSH:           $([ -f /etc/ssh/sshd_config.d/00-urri.conf ] && echo 'keys only' || echo 'NOT LOCKED YET, run: sudo urri lock-ssh')"
+  say "Firewall:      $(ufw status | sed -n 's/^Status: //p')"
+  say "Disk:          $(df -h --output=pcent / | tail -1 | tr -d ' ') used"
+  [ ! -f /run/reboot-required ] || say "Restart:       an update needs one; it happens by itself tonight"
+}
+
+case ${1:-} in
+  status) status ;;
+  domain) domain "${2:-}" ;;
+  hubspot) hubspot ;;
+  enquiries) shift; enquiries "$@" ;;
+  deploy-key) deploy_key ;;
+  lock-ssh) lock_ssh ;;
+  rollback) rollback ;;
+  receive) receive ;;
+  logs) running; compose logs --tail "${2:-100}" ;;
+  backup-setup) backup_setup ;;
+  backup) backup ;;
+  backups) backup_env; restic snapshots --compact ;;
+  restore) restore "${2:-}" ;;
+  *) cat <<'TXT'
+sudo urri status              is everything all right?
+sudo urri enquiries           what came in, and whether HubSpot has it
+sudo urri rollback            go back to the version before
+sudo urri logs                recent problems
+
+sudo urri domain NAME         set the website's address
+sudo urri hubspot             connect HubSpot, or change the token
+sudo urri deploy-key          let GitHub deliver new versions
+sudo urri lock-ssh            allow logins with a key only
+sudo urri backup-setup        switch on nightly backups
+sudo urri backup              make and check a backup now
+sudo urri backups             list the backups
+sudo urri restore [ID]        put a backup back
+TXT
+  ;;
+esac

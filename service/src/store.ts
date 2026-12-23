@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync } from 'node:fs';
+import { chmodSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import type { Enquiry } from '../../shared/enquiry.ts';
@@ -41,6 +41,7 @@ export function openStore(dir: string) {
     release: (id: number) => db.prepare('UPDATE enquiries SET spam = NULL, next_try = 0 WHERE id = ?').run(id).changes,
     retry: () => db.prepare('UPDATE enquiries SET next_try = 0 WHERE sent_at IS NULL').run().changes,
     forget(email: string) { const n = db.prepare('DELETE FROM enquiries WHERE lower(email) = lower(?)').run(email).changes; db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); return n; },
+    copy(file: string) { rmSync(file, { force: true }); db.prepare('VACUUM INTO ?').run(file); chmodSync(file, 0o600); },
     ok: () => { db.prepare('SELECT 1').get(); return true; },
     close: () => db.close(),
   };

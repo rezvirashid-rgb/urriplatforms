@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up the enquiries of urriplatforms.com
+After=docker.service network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/urri/backup.env
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/urri backup
+TimeoutStartSec=30min

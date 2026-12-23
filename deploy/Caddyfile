@@ -1,0 +1,91 @@
+# Web server settings. They travel inside the website's image, so a rollback also brings back the old settings.
+# DOMAIN and REDIRECT_FROM come from /etc/urri/site.env, which `urri domain` writes.
+{
+	admin off
+	persist_config off
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 20s
+			idle 2m
+		}
+		max_header_size 16KB
+	}
+	# Problems only, and without the visitor's address or anything else about the request
+	log {
+		level WARN
+		format filter {
+			wrap json
+			fields {
+				request delete
+			}
+		}
+	}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy same-origin
+		Cross-Origin-Resource-Policy same-origin
+		-Server
+	}
+	# A trial address must not turn up in search results
+	@trial not host urriplatforms.com
+	header @trial X-Robots-Tag noindex
+
+	handle /api/* {
+		request_body {
+			max_size 32KB
+		}
+		reverse_proxy service:8787 {
+			header_down -Via
+			transport http {
+				dial_timeout 3s
+				response_header_timeout 20s
+			}
+		}
+	}
+	handle {
+		root * /srv
+		# Files in /_astro/ get a new name whenever they change
+		header Cache-Control "public, max-age=300"
+		header /_astro/* Cache-Control "public, max-age=31536000, immutable"
+		@pages path */
+		header @pages Cache-Control no-cache
+		file_server
+	}
+
+	handle_errors {
+		header Cache-Control no-store
+		# The form of a visitor without JavaScript, while the enquiry service is down
+		@form {
+			path /api/enquiry
+			header Content-Type application/x-www-form-urlencoded*
+		}
+		redir @form /not-sent/ 303
+		@missing `{err.status_code} == 404`
+		handle @missing {
+			root * /srv
+			rewrite * /404.html
+			file_server
+		}
+		respond {err.status_code}
+	}
+}
+
+{$REDIRECT_FROM} {
+	redir https://{$DOMAIN}{uri} permanent
+}
+
+# Only the container's own health check can reach this.
+http://127.0.0.1:8081 {
+	bind 127.0.0.1
+	respond /healthy 200
+}

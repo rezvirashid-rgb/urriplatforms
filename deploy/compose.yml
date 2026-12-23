@@ -1,0 +1,54 @@
+# Installed as /opt/urri/compose.yml and only changed by setup.sh, never by a deploy.
+# So whoever holds the deploy key can change the website, but not what the containers are allowed to do.
+name: urri
+
+x-locked-down: &locked-down
+  restart: unless-stopped
+  pull_policy: never # these images are ours; never fetch something of the same name from the internet
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  init: true
+  pids_limit: 200
+
+services:
+  web:
+    <<: *locked-down
+    image: urri-web:${RELEASE:?}
+    user: "10002:10002"
+    mem_limit: 384m
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: ${DOMAIN:?}
+      REDIRECT_FROM: ${REDIRECT_FROM:?}
+    volumes:
+      - /var/lib/urri/caddy:/data
+    tmpfs: [/tmp, /config]
+    networks: [outside, inside]
+    healthcheck: { test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8081/healthy"], interval: 30s, timeout: 5s, start_period: 20s, start_interval: 1s }
+
+  service:
+    <<: *locked-down
+    image: urri-service:${RELEASE:?}
+    user: "10001:10001"
+    mem_limit: 256m
+    environment:
+      SITE_ORIGIN: https://${DOMAIN:?}
+      HUBSPOT_TOKEN_FILE: /run/secrets/hubspot_token
+      HUBSPOT_OWNER_ID: ${HUBSPOT_OWNER_ID:-}
+    secrets: [hubspot_token]
+    volumes:
+      - /var/lib/urri/data:/data
+    tmpfs: [/tmp]
+    networks: [inside, hubspot]
+    healthcheck: { test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8787/api/health"], interval: 30s, timeout: 5s, start_period: 20s, start_interval: 1s }
+
+secrets:
+  hubspot_token:
+    file: /etc/urri/hubspot_token
+
+networks:
+  # With IPv6 on, the web server sees each visitor's own address. Without it, all IPv6 visitors would share one, and one form limit.
+  outside: { enable_ipv6: true }
+  inside: { internal: true }
+  hubspot: {}

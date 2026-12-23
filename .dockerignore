@@ -1,0 +1,13 @@
+# Only what the two images need. Secrets, enquiries and test output can never end up inside one.
+*
+!web
+!service
+!shared
+!deploy/Caddyfile
+**/node_modules
+**/dist
+**/preview
+**/.astro
+service/data
+**/.env
+**/.env.*
