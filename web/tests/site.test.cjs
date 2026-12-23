@@ -98,6 +98,35 @@ const tests = {
     assert.equal(await p.textContent('#ytrade'), '<img src=x>&a=b'); assert.equal(await p.locator('#ytrade img').count(), 0);
     const mail = new URL(await p.getAttribute('#ymail', 'href')); assert.equal(mail.pathname, 'admin@urriplatforms.com'); assert.equal(mail.searchParams.get('subject'), 'Software for <img src=x>&a=b');
   },
+  async 'day, sunset and night work without 3D and are remembered'({ page }) {
+    const p = await page({ reducedMotion: 'reduce' }); await p.goto(p.site + '/');
+    const src = () => p.getAttribute('.poster img', 'src'), pressed = () => p.locator('.times [aria-pressed=true]').evaluateAll((b) => b.map((x) => x.dataset.time).join());
+    assert.equal(await src(), '/city-wide.webp'); assert.equal(await pressed(), 'dusk');
+    for (const [t, file] of [['night', '/city-wide-night.webp'], ['day', '/city-wide-day.webp']]) {
+      await p.click(`.times [data-time=${t}]`); assert.equal(await src(), file); assert.equal(await pressed(), t);
+      assert(await p.evaluate(async () => { const i = document.querySelector('.poster img'); await i.decode(); return i.naturalWidth > 0; }), `${file} does not load`);
+    }
+    await p.click('#dock [data-go=retail]'); assert(await p.isVisible('.times'));
+    await p.goto(p.site + '/insurance/'); assert.equal(await pressed(), 'day'); assert.equal(await src(), '/city-wide-day.webp');
+    await p.click('.times [data-time=dusk]'); assert.equal(await src(), '/city-wide.webp');
+  },
+  async 'phone: one button moves through day, sunset and night, and keeps the focus'({ page }) {
+    const p = await page({ viewport: { width: 360, height: 740 }, reducedMotion: 'reduce' }); await p.goto(p.site + '/');
+    for (const t of ['night', 'day', 'dusk']) {
+      const b = p.locator('.times button:visible'); assert.equal(await b.count(), 1); assert.equal(await b.getAttribute('data-time'), t);
+      const box = await b.boundingBox(); assert(box.width >= 44 && box.height >= 44);
+      await b.focus(); await p.keyboard.press('Enter'); assert.equal(await p.getAttribute('#stage', 'data-time'), t);
+      assert.equal(await p.evaluate(() => !!document.activeElement.closest('.times')), true, 'focus was lost');
+    }
+    const [a, b] = await p.evaluate(() => ['.brand', '.top nav'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.right]; })); assert(a[1] < b[0] && b[1] <= 360, 'the header does not fit');
+  },
+  async 'words over the city can be read at every hour'({ page }) {
+    const p = await page({ reducedMotion: 'reduce' }); await p.goto(p.site + '/');
+    for (const [t, dark] of [['day', true], ['dusk', false], ['night', false]]) {
+      await p.click(`.times [data-time=${t}]`);
+      const c = await p.evaluate(() => getComputedStyle(document.querySelector('#hero p')).color.match(/\d+/g).slice(0, 3).map(Number)); assert.equal(c[0] + c[1] + c[2] < 200, dark, `${t}: ${c}`);
+    }
+  },
   async 'keyboard: open, move, close, and focus returns'({ page }) {
     const p = await page({ reducedMotion: 'reduce' });
     await p.goto(p.site + '/');
@@ -148,6 +177,14 @@ const tests = {
     await p.click('#panel-travel [data-again]'); await next(p); await next(p); await next(p);
     await p.waitForTimeout(1200); await p.keyboard.press('Escape'); await p.waitForTimeout(800);
     await p.click('#dock [data-go=travel]'); assert(await p.isVisible('.step[data-step="0"]'));
+  },
+  async '3D: day turns to night through sunset, also in the middle of a demo'({ page }) {
+    const p = await page({ viewport: { width: 640, height: 400 } }); await p.goto(p.site + '/insurance/?quality=low&debug&time=day'); await live(p);
+    assert.equal(await p.evaluate(() => window.__city.hour()), 0); await next(p);
+    await p.click('.times [data-time=night]'); await p.waitForFunction(() => { const h = window.__city.hour(); return h > 0.2 && h < 1.8; }, null, { timeout: 9000 });
+    await p.waitForFunction(() => window.__city.hour() === 2, null, { timeout: 15000 });
+    await next(p); assert(await p.isVisible('#dpay'));
+    await p.click('.times [data-time=day]'); await p.click('.times [data-time=dusk]'); await p.waitForFunction(() => window.__city.hour() === 1, null, { timeout: 15000 });
   },
   async '3D: retail demo finishes'({ page }) {
     await demo3d(page, 'retail', async (p) => { for (const i of [0, 0, 3]) await p.locator('[data-scan]').nth(i).click(); await next(p); await next(p); await next(p); }, '#dnote', 'Delivered');

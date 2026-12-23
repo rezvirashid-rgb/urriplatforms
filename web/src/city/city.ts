@@ -11,6 +11,7 @@ import { makeAirport, GATES } from './airport';
 import { makeBlocks } from './blocks';
 import { makePlots, toCity, PLOTS, HOME, type PlotId } from './plots';
 import type { Size } from './places/lot';
+import { makeTime, DIAL, type Time } from './time';
 import { makeIslands, ISLAND_AT, type PlaceId } from './islands';
 
 export type ViewId = 'home' | 'tower' | 'travel' | PlotId;
@@ -45,6 +46,7 @@ export interface CityOptions {
   stage: HTMLElement;
   labels: Map<string, HTMLElement>;
   calm: boolean;
+  time: Time;
   /** Fixes the quality. Without it the city starts at `startTier` and lowers itself when needed. */
   tier?: Tier;
   startTier: Tier;
@@ -63,14 +65,15 @@ export function createCity(opt: CityOptions) {
   renderer.shadowMap.autoUpdate = false;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(HORIZON.getHex(THREE.SRGBColorSpace), 0.0024);
+  const fog = scene.fog = new THREE.FogExp2(HORIZON.getHex(THREE.SRGBColorSpace), 0.0024);
   const camera = new THREE.PerspectiveCamera(28, 1, 1, 1500);
   const mats = makeMaterials();
 
   // Light: a low coral sun behind the city, cool sky from above, soft violet from the viewer
   const sky = makeSky();
   scene.add(sky);
-  scene.add(new THREE.HemisphereLight('#cdbcff', '#7a4a86', 2.1));
+  const hemi = new THREE.HemisphereLight('#cdbcff', '#7a4a86', 2.1);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight('#ffa070', 5.2);
   sun.position.set(-62, 46, -52);
   sun.castShadow = true;
@@ -81,6 +84,18 @@ export function createCity(opt: CityOptions) {
   const fill = new THREE.DirectionalLight('#c3b6ff', 1.7);
   fill.position.set(-30, 50, 90);
   scene.add(fill);
+
+  // The hour changes the sky, the river, every light and every window together
+  const hour = makeTime({ renderer, fog, hemi, key: sun, fill, mats }), dial = { s: DIAL[opt.time] };
+  scene.add(hour.group);
+  let turning = false;
+  function setHour() { hour.set(dial.s); if (bloom) bloom.strength = hour.bloom; renderer.shadowMap.needsUpdate = true; }
+  function time(to: Time) {
+    gsap.killTweensOf(dial);
+    if (opt.calm) { dial.s = DIAL[to]; setHour(); return; }
+    turning = true;
+    gsap.to(dial, { s: DIAL[to], duration: 1.4 + Math.abs(DIAL[to] - dial.s) * 1.3, ease: 'sine.inOut', onUpdate: setHour, onComplete: () => { turning = false; warm = 0; } });
+  }
 
   const tower = makeTower(mats);
   const airport = makeAirport(mats);
@@ -127,7 +142,7 @@ export function createCity(opt: CityOptions) {
       composer.addPass(bloom);
       composer.addPass(new OutputPass());
     }
-    renderer.shadowMap.needsUpdate = true;
+    setHour();
     resize();
   }
 
@@ -384,7 +399,7 @@ export function createCity(opt: CityOptions) {
     last = now;
     const dt = Math.min(real, 0.1);
     clock += dt * (opt.calm ? 0.25 : 1);
-    tower.tick(clock); airport.tick(clock); plots.tick(clock, dt * (opt.calm ? 0.25 : 1)); blocks.tick(clock); islands.tick(clock); water.tick(clock);
+    tower.tick(clock); airport.tick(clock); plots.tick(clock, dt * (opt.calm ? 0.25 : 1)); blocks.tick(clock); hour.tick(clock); islands.tick(clock); water.tick(clock);
     links.forEach((l) => { l.mat.uniforms.uTime.value = clock; });
     route.mat.uniforms.uTime.value = clock;
     if (plane.mode === 'loop') plane.loop += dt * 0.32;
@@ -393,7 +408,7 @@ export function createCity(opt: CityOptions) {
   }
   /** Lower the quality before the movement starts to stutter. */
   function watch(real: number) {
-    if (opt.tier || real > 0.5) return;
+    if (opt.tier || turning || real > 0.5) return;
     if (warm < 50) { warm++; return; }
     samples++; spent += real;
     if (samples < 70) return;
@@ -433,7 +448,7 @@ export function createCity(opt: CityOptions) {
   ro.observe(stage); io.observe(stage);
 
   return {
-    show, trip, demo, zoom,
+    show, trip, demo, zoom, time,
     /** Jump to a named camera position (used by the picture and test scripts). */
     view: (name: string) => go(name, 0),
     hover(id: string | null) { if (view === 'home') plots.highlight(id); stage.classList.toggle('pick', !!id && id !== view); },
@@ -441,10 +456,12 @@ export function createCity(opt: CityOptions) {
     intro() { if (opt.calm) return; Object.assign(cam, { az: -1.15, el: 0.62, r: cam.r * 1.35 }); go('home', 4.2, 'power3.out'); },
     turn(by: number) { drag.taz = THREE.MathUtils.clamp(drag.taz + by, -2.4, 2.4); },
     destroy() {
-      stopTrip(); gsap.killTweensOf(cam); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+      stopTrip(); gsap.killTweensOf(cam); gsap.killTweensOf(dial); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       document.removeEventListener('visibilitychange', setRunning);
       composer?.dispose(); renderer.dispose();
     },
+    /** The hour on the dial now: 0 day, 1 sunset, 2 night. */
+    hour: () => dial.s,
     /** Where a building sits on screen, 0 to 1 from the top left. */
     where(id: keyof typeof ANCHORS) { lp.set(...ANCHORS[id]).project(camera); return { x: (lp.x + 1) / 2, y: (1 - lp.y) / 2 }; },
     stats: () => { renderer.setRenderTarget(null); renderer.render(scene, camera); return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; },

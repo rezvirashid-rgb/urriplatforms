@@ -1,4 +1,5 @@
 import type { City, ViewId } from '../city/city';
+import type { Time } from '../city/time';
 import { setupTrip } from './trip';
 import { DEMOS } from './demos';
 import type { Demo } from './stepper';
@@ -7,7 +8,8 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const stage = $('stage'), body = document.body;
 const preview = body.hasAttribute('data-preview'); // shown inside another page: leave its address alone
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const store = { get: () => { try { return localStorage.getItem('urri-3d'); } catch { return null; } }, set: (v: string) => { try { localStorage.setItem('urri-3d', v); } catch { /* private window */ } } };
+const remember = (key: string) => ({ get: () => { try { return localStorage.getItem(key); } catch { return null; } }, set: (v: string) => { try { localStorage.setItem(key, v); } catch { /* private window */ } } });
+const store = remember('urri-3d'), clock = remember('urri-time');
 
 let city: City | null = null;
 let view = (stage.dataset.view ?? 'home') as ViewId;
@@ -61,10 +63,33 @@ document.querySelectorAll<HTMLElement>('[data-tool]').forEach((b) => b.addEventL
   if (t === 'in') city?.zoom(0.78); if (t === 'out') city?.zoom(1.28);
 }));
 
+// ---- time of day ----
+const times = [...document.querySelectorAll<HTMLButtonElement>('.times [data-time]')];
+const isTime = (v: string | null | undefined): v is Time => v === 'day' || v === 'dusk' || v === 'night';
+let time: Time = 'dusk';
+function setTime(to: Time) {
+  time = to; stage.dataset.time = to;
+  times.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.time === to)));
+  city?.time(to);
+  if (!city) poster();
+}
+/** The still picture for this time. It is fetched only when somebody will see it. */
+function poster() {
+  const pick = (url: string) => url.replace(/(city-(?:wide|tall))(?:-\w+)?\.webp/, `$1${time === 'dusk' ? '' : `-${time}`}.webp`);
+  const small = document.querySelector<HTMLSourceElement>('.poster source')!, img = document.querySelector<HTMLImageElement>('.poster img')!;
+  small.srcset = pick(small.getAttribute('srcset')!); img.src = pick(img.getAttribute('src')!);
+}
+times.forEach((b) => b.addEventListener('click', () => {
+  setTime(b.dataset.time as Time); clock.set(time); say(`${b.title}.`);
+  if (!b.offsetParent) times.find((o) => o.offsetParent)?.focus({ preventScroll: true }); // phones show one button at a time
+}));
+const asked = new URLSearchParams(location.search).get('time'), kept = clock.get();
+if (isTime(asked)) setTime(asked); else if (isTime(kept) && kept !== 'dusk') setTime(kept);
+
 // ---- 3D on and off ----
 const toggle = $<HTMLButtonElement>('toggle3d');
 function still(note?: string) {
-  city?.destroy(); city = null;
+  city?.destroy(); city = null; poster();
   stage.classList.remove('live'); stage.dataset.mode = 'still';
   toggle.textContent = 'Turn on 3D'; $('slow').hidden = true;
   if (note) say(note);
@@ -77,11 +102,11 @@ async function start() {
     const old = $<HTMLCanvasElement>('city'), canvas = old.cloneNode() as HTMLCanvasElement;
     old.replaceWith(canvas);
     const labels = new Map([...document.querySelectorAll<HTMLElement>('#labels [data-go]')].map((l) => [l.dataset.go!, l]));
-    const asked = new URLSearchParams(location.search).get('quality');
+    const quality = new URLSearchParams(location.search).get('quality');
     const coarse = matchMedia('(pointer: coarse)').matches;
     city = createCity({
-      canvas, stage, labels, calm: reduced.matches,
-      tier: asked === 'high' || asked === 'medium' || asked === 'low' ? asked : undefined,
+      canvas, stage, labels, calm: reduced.matches, time,
+      tier: quality === 'high' || quality === 'medium' || quality === 'low' ? quality : undefined,
       startTier: coarse ? 'medium' : 'high',
       onPick: (id) => { opener = null; open(id); },
       onHover: (id) => { city?.hover(id); labels.forEach((l, k) => l.classList.toggle('hot', k === id)); },
