@@ -1,0 +1,379 @@
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import gsap from 'gsap';
+import { makeMaterials, lightLine } from './kit';
+import { makeSky, makeWater, HORIZON } from './sky';
+import { makeTower } from './tower';
+import { makeAirport, GATES } from './airport';
+import { makeBlocks } from './blocks';
+import { makePlots, PLOTS, type PlotId } from './plots';
+import { makeIslands, ISLAND_AT, type PlaceId } from './islands';
+
+export type ViewId = 'home' | 'tower' | 'travel' | PlotId;
+type Tier = 'high' | 'medium' | 'low';
+interface Shot { x: number; y: number; z: number; az: number; el: number; r: number }
+
+const SHOTS: Record<string, Shot> = {
+  home: { x: 6, y: 17, z: 4, az: -0.4, el: 0.19, r: 172 },
+  tower: { x: 0, y: 20, z: 0, az: -0.3, el: 0.2, r: 112 },
+  travel: { x: 31, y: 5, z: 26, az: 0.42, el: 0.34, r: 84 },
+  route: { x: 84, y: 19, z: 22, az: 0.1, el: 0.2, r: 165 },
+  gate: { x: 38, y: 3, z: 26, az: 0.75, el: 0.3, r: 40 },
+  runway: { x: 22, y: 2.5, z: 38, az: -0.75, el: 0.2, r: 44 },
+  arrival: { x: ISLAND_AT.x, y: ISLAND_AT.y + 3.5, z: ISLAND_AT.z, az: 0.5, el: 0.22, r: 82 },
+};
+const ANCHORS: Record<Exclude<ViewId, 'home'>, [number, number, number]> = {
+  tower: [0, 50, 0], travel: [33, 8.5, 18],
+  ...(Object.fromEntries(Object.entries(PLOTS).map(([id, p]) => [id, [p.x, p.h + 3, p.z]])) as unknown as Record<PlotId, [number, number, number]>),
+};
+
+export interface CityOptions {
+  canvas: HTMLCanvasElement;
+  stage: HTMLElement;
+  labels: Map<string, HTMLElement>;
+  calm: boolean;
+  /** Fixes the quality. Without it the city starts at `startTier` and lowers itself when needed. */
+  tier?: Tier;
+  startTier: Tier;
+  onPick(id: ViewId): void;
+  onHover(id: string | null): void;
+  onSlow(): void;
+}
+
+export function createCity(opt: CityOptions) {
+  const { canvas, stage } = opt;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.02;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(HORIZON.getHex(THREE.SRGBColorSpace), 0.0024);
+  const camera = new THREE.PerspectiveCamera(28, 1, 1, 1500);
+  const mats = makeMaterials();
+
+  // Light: a low coral sun behind the city, cool sky from above, soft violet from the viewer
+  const sky = makeSky();
+  scene.add(sky);
+  scene.add(new THREE.HemisphereLight('#cdbcff', '#7a4a86', 2.1));
+  const sun = new THREE.DirectionalLight('#ffa070', 5.2);
+  sun.position.set(-62, 46, -52);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 75, bottom: -75, near: 10, far: 260 });
+  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.12;
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight('#c3b6ff', 1.7);
+  fill.position.set(-30, 50, 90);
+  scene.add(fill);
+
+  const tower = makeTower(mats);
+  const airport = makeAirport(mats);
+  const plots = makePlots(mats);
+  const blocks = makeBlocks(mats, Object.values(PLOTS));
+  const islands = makeIslands(mats);
+  scene.add(tower.group, airport.group, plots.group, blocks.group, islands.group);
+  scene.traverse((o) => { if (o instanceof THREE.Mesh && o.material === mats.glow) o.castShadow = false; });
+
+  // Lines of light from the tower to every building
+  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  const links = [{ x: 24, z: 12, c: '#ff9d7d' }, ...Object.values(PLOTS).map((p) => ({ x: p.x * 0.78, z: p.z * 0.78, c: '#a98bff' }))].map(({ x, z, c }) => {
+    const d = Math.hypot(x, z), nx = x / d, nz = z / d;
+    const l = lightLine([V(nx * 9, 0.95, nz * 9), V(nx * 14, 0.6, nz * 14), V(nx * 20, 0.35, nz * 20), V(x, 0.4, z)], c, 0.13, 2);
+    scene.add(l.mesh); return l;
+  });
+  const route = lightLine([V(41, 5, 15), V(70, 27, 14), V(112, 43, 11), V(ISLAND_AT.x, 40, ISLAND_AT.z)], '#ffb27d', 0.16, 4, 90);
+  route.mesh.visible = false;
+  scene.add(route.mesh);
+
+  // ---- quality ----
+  let tier: Tier = opt.tier ?? opt.startTier;
+  let composer: EffectComposer | null = null;
+  let bloom: UnrealBloomPass | null = null;
+  let water = makeWater(false, 0);
+  scene.add(water.mesh);
+  let W = 1, H = 1;
+
+  function applyTier(next: Tier) {
+    tier = next;
+    stage.dataset.quality = tier;
+    scene.remove(water.mesh);
+    water.mesh.geometry.dispose(); (water.mesh.material as THREE.Material).dispose();
+    if ('dispose' in water.mesh) (water.mesh as unknown as { dispose(): void }).dispose();
+    water = makeWater(tier !== 'low', tier === 'high' ? 1024 : 512);
+    scene.add(water.mesh);
+    composer?.dispose(); composer = null; bloom = null;
+    if (tier === 'high') {
+      const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+      composer = new EffectComposer(renderer, target);
+      composer.addPass(new RenderPass(scene, camera));
+      bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.34, 0.55, 0.92);
+      composer.addPass(bloom);
+      composer.addPass(new OutputPass());
+    }
+    renderer.shadowMap.needsUpdate = true;
+    resize();
+  }
+
+  // ---- camera ----
+  const cam: Shot & { ox: number; oy: number } = { ...SHOTS.home, ox: 0, oy: 0 };
+  const drag = { az: 0, el: 0, zoom: 1, taz: 0, tel: 0, tzoom: 1 };
+  let view: ViewId = 'home';
+  let follow = 0;
+  const portrait = () => W / H < 0.95;
+
+  function shotFor(name: string): Shot {
+    const p = PLOTS[name as PlotId];
+    const s = p ? { x: p.x, y: 5, z: p.z, az: THREE.MathUtils.clamp(Math.atan2(p.x, p.z), -0.85, 0.85), el: 0.4, r: 78 } : { ...SHOTS[name] };
+    if (portrait()) {
+      s.r *= name === 'home' ? 1.3 : name === 'route' ? 1.35 : 1.12;
+      if (name === 'home') { s.x = 3; s.y = 18; s.az = -0.3; s.el = 0.26; }
+    } else if (W / H < 1.35) s.r *= 1.18;
+    return s;
+  }
+  function offsets(name: string) {
+    const css = getComputedStyle(stage);
+    const px = (v: string) => parseFloat(css.getPropertyValue(v)) || 0;
+    if (name === 'home') return portrait() ? { ox: 0, oy: -0.1 } : { ox: -0.175, oy: 0 };
+    return portrait() ? { ox: 0, oy: px('--sheet') / 2 } : { ox: px('--panel') / 2 / W, oy: 0 };
+  }
+  function go(name: string, seconds = 2.4, ease = 'power2.inOut') {
+    gsap.killTweensOf(cam);
+    drag.taz = drag.tel = 0; drag.tzoom = 1;
+    const to = { ...shotFor(name), ...offsets(view) };
+    // turn the short way round
+    while (to.az - cam.az > Math.PI) cam.az += Math.PI * 2;
+    while (to.az - cam.az < -Math.PI) cam.az -= Math.PI * 2;
+    if (opt.calm || seconds === 0) Object.assign(cam, to);
+    else gsap.to(cam, { ...to, duration: seconds, ease });
+  }
+
+  const target = new THREE.Vector3(), planePos = new THREE.Vector3();
+  function placeCamera(t: number, dt: number) {
+    const k = 1 - Math.exp(-dt * 7);
+    drag.az += (drag.taz - drag.az) * k; drag.el += (drag.tel - drag.el) * k; drag.zoom += (drag.tzoom - drag.zoom) * k;
+    const sway = opt.calm ? 0 : Math.sin(t * 0.13) * (view === 'home' ? 0.09 : 0.035);
+    const az = cam.az + drag.az + sway, el = THREE.MathUtils.clamp(cam.el + drag.el, 0.07, 1.15), r = cam.r * drag.zoom;
+    target.set(cam.x, cam.y, cam.z);
+    if (follow > 0) target.lerp(planePos.copy(airport.hero.group.position), follow);
+    camera.position.set(target.x + Math.sin(az) * Math.cos(el) * r, Math.max(1.5, target.y + Math.sin(el) * r), target.z + Math.cos(az) * Math.cos(el) * r);
+    camera.lookAt(target);
+    camera.setViewOffset(W, H, cam.ox * W, cam.oy * H, W, H);
+  }
+
+  // ---- the visitor's trip ----
+  const hero = airport.hero;
+  const plane = { taxi: 0, fly: 0, loop: 0, mode: 'gate' as 'gate' | 'taxi' | 'fly' | 'loop' };
+  const taxiPath = new THREE.CatmullRomCurve3([V(GATES[2], 0.95, 33), V(33, 0.95, 33), V(14, 0.95, 33), V(9.2, 0.95, 35), V(8.6, 0.95, 38), V(11, 0.95, 40), V(15, 0.95, 40)], false, 'centripetal');
+  const loopR = 19, loopC = V(ISLAND_AT.x, 39, ISLAND_AT.z);
+  const flyPath = new THREE.CatmullRomCurve3([V(15, 0.95, 40), V(40, 0.95, 40), V(66, 1.1, 40), V(88, 8, 39.6), V(112, 21, 37), V(134, 34, 32.5), V(loopC.x, loopC.y, loopC.z + loopR)], false, 'centripetal');
+  const ahead = new THREE.Vector3(), tl = { now: null as gsap.core.Timeline | null };
+  function posePlane() {
+    const g = hero.group;
+    const along = (c: THREE.Curve<THREE.Vector3>, u: number) => {
+      c.getPointAt(Math.min(u, 0.998), g.position); c.getPointAt(Math.min(u + 0.002, 1), ahead);
+      g.rotation.z = 0; g.lookAt(ahead);
+    };
+    if (plane.mode === 'gate') { g.position.set(GATES[2], 0.95, 26.2); g.rotation.set(0, Math.PI, 0); }
+    else if (plane.mode === 'taxi') {
+      if (plane.taxi < 0.18) { const u = plane.taxi / 0.18; g.position.set(GATES[2], 0.95, 26.2 + u * 6.8); g.rotation.set(0, Math.PI + (Math.PI / 2) * u * u, 0); }
+      else along(taxiPath, (plane.taxi - 0.18) / 0.82);
+    } else if (plane.mode === 'fly') { along(flyPath, plane.fly); if (plane.fly > 0.6) g.rotateZ(-(plane.fly - 0.6) * 0.8); }
+    else {
+      const a = plane.loop;
+      g.position.set(loopC.x + Math.sin(a) * loopR, loopC.y, loopC.z + Math.cos(a) * loopR);
+      ahead.set(loopC.x + Math.sin(a + 0.05) * loopR, loopC.y, loopC.z + Math.cos(a + 0.05) * loopR);
+      g.lookAt(ahead); g.rotateZ(-0.32);
+    }
+  }
+  function stopTrip() { tl.now?.kill(); tl.now = null; gsap.killTweensOf(route.mat.uniforms.uReveal); gsap.killTweensOf(plane); }
+
+  const trip = {
+    reset() {
+      stopTrip(); follow = 0; plane.mode = 'gate'; plane.taxi = plane.fly = plane.loop = 0;
+      airport.walkers.visible = false; route.mesh.visible = false; islands.group.visible = false; hero.lights(false);
+    },
+    /** Show the destination in the sky and draw the route to it. */
+    choose(id: PlaceId) {
+      trip.reset(); islands.show(id); route.mesh.visible = true;
+      route.mat.uniforms.uReveal.value = opt.calm ? 1 : 0;
+      if (!opt.calm) gsap.to(route.mat.uniforms.uReveal, { value: 1, duration: 2.2, delay: 0.5, ease: 'power1.inOut' });
+      go('route', 2.2);
+    },
+    quote() { hero.lights(true); go('gate', 2.6); },
+    book() {
+      airport.walkers.visible = true;
+      go('gate', 1.2);
+    },
+    ready() {
+      airport.walkers.visible = false; plane.mode = 'taxi'; plane.taxi = 0;
+      go('runway', 5);
+      gsap.to(plane, { taxi: 1, duration: opt.calm ? 0 : 6.5, ease: 'sine.inOut' });
+    },
+    fly(onArrive: () => void) {
+      gsap.killTweensOf(plane); gsap.killTweensOf(cam);
+      airport.walkers.visible = false; route.mesh.visible = false;
+      if (opt.calm) { plane.mode = 'loop'; plane.loop = 0.6; go('arrival', 0); onArrive(); return; }
+      plane.mode = 'fly'; plane.fly = 0;
+      const f = { v: 0 }, off = offsets(view), wide = portrait() ? 1.25 : 1;
+      const line = gsap.timeline();
+      tl.now = line;
+      line.to(f, { v: 1, duration: 1.4, ease: 'sine.inOut', onUpdate: () => { follow = f.v; } }, 0)
+        .to(cam, { az: -0.95, el: 0.13, r: 34 * wide, ...off, duration: 2.4, ease: 'sine.inOut' }, 0)
+        .to(plane, { fly: 1, duration: 10, ease: 'power1.in' }, 0.5)
+        .to(cam, { az: 0.35, el: 0.24, r: 46 * wide, duration: 6, ease: 'sine.inOut' }, 3)
+        .call(() => { plane.mode = 'loop'; plane.loop = 0; onArrive(); }, undefined, 10.5)
+        .to(f, { v: 0, duration: 3.2, ease: 'sine.inOut', onUpdate: () => { follow = f.v; } }, 9.4)
+        .to(cam, { ...shotFor('arrival'), duration: 3.2, ease: 'sine.inOut' }, 9.4);
+    },
+  };
+
+  // A second plane keeps the runway busy while nobody is on a trip
+  // (it reuses the hero, so nothing extra is drawn).
+  let idleAt = 7;
+  function idleFlight(t: number) {
+    if (opt.calm || tl.now || route.mesh.visible || plane.mode !== 'gate' || t < idleAt) return;
+    plane.mode = 'fly'; plane.fly = 0;
+    gsap.to(plane, { fly: 1, duration: 13, ease: 'power1.in', onComplete: () => { if (plane.mode === 'fly' && !tl.now) { plane.mode = 'gate'; plane.fly = 0; idleAt = clock + 16; } } });
+  }
+
+  // ---- views ----
+  function show(id: ViewId, instant = false) {
+    if (view === 'travel' && id !== 'travel') trip.reset();
+    view = id; stage.dataset.view = id;
+    plots.highlight(id);
+    go(id, instant ? 0 : 2.6);
+  }
+
+  // ---- pointer ----
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const hits: THREE.Object3D[] = [];
+  const hit = (id: ViewId, w: number, h: number, d: number, x: number, z: number) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d)); m.position.set(x, h / 2, z); m.userData.id = id; m.updateMatrixWorld(); hits.push(m);
+  };
+  hit('tower', 21, 46, 11, 0, 0); hit('travel', 40, 12, 32, 32, 25);
+  for (const [id, p] of Object.entries(PLOTS)) hit(id as PlotId, 17, p.h + 1, 14, p.x, p.z);
+  const pickAt = (e: PointerEvent) => {
+    const b = canvas.getBoundingClientRect();
+    ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    return (ray.intersectObjects(hits, false)[0]?.object.userData.id as ViewId | undefined) ?? null;
+  };
+  const pointers = new Map<number, { x: number; y: number }>();
+  let moved = 0, pinch = 0;
+  const spread = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) moved = 0; else { moved = 99; pinch = spread(); }
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const p = pointers.get(e.pointerId);
+    if (!p) { if (e.pointerType === 'mouse') opt.onHover(pickAt(e)); return; }
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (pointers.size === 2) { const s = spread(); zoom(pinch / Math.max(s, 1)); pinch = s; return; }
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (moved > 5) {
+      drag.taz = THREE.MathUtils.clamp(drag.taz - dx * 0.005, -2.4, 2.4);
+      if (e.pointerType === 'mouse') drag.tel = THREE.MathUtils.clamp(drag.tel + dy * 0.003, -0.25, 0.7);
+      stage.classList.add('dragging');
+    }
+  });
+  const release = (e: PointerEvent, click: boolean) => {
+    if (!pointers.delete(e.pointerId)) return;
+    stage.classList.remove('dragging');
+    if (click && moved <= 5) { const id = pickAt(e); if (id && id !== view) opt.onPick(id); }
+  };
+  canvas.addEventListener('pointerup', (e) => release(e, true));
+  canvas.addEventListener('pointercancel', (e) => release(e, false));
+  canvas.addEventListener('pointerleave', () => opt.onHover(null));
+  canvas.addEventListener('wheel', (e) => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoom(1 + e.deltaY * 0.004); } }, { passive: false });
+  function zoom(f: number) { drag.tzoom = THREE.MathUtils.clamp(drag.tzoom * f, 0.45, 1.35); }
+
+  // ---- labels ----
+  const lp = new THREE.Vector3();
+  function placeLabels() {
+    opt.labels.forEach((el, id) => {
+      const a = ANCHORS[id as keyof typeof ANCHORS];
+      lp.set(...a).project(camera);
+      el.style.transform = `translate(${(((lp.x + 1) / 2) * W).toFixed(1)}px, ${(((1 - lp.y) / 2) * H).toFixed(1)}px) translate(-50%, -100%)`;
+      el.classList.toggle('off', lp.z > 1);
+    });
+  }
+
+  // ---- loop ----
+  let clock = 0, last = 0, raf = 0, running = false, onScreen = true;
+  let samples = 0, spent = 0, warm = 0, strikes = 0;
+  function render() { if (composer) composer.render(); else renderer.render(scene, camera); }
+  function frame(now: number) {
+    raf = requestAnimationFrame(frame);
+    const real = last ? (now - last) / 1000 : 0.016;
+    last = now;
+    const dt = Math.min(real, 0.1);
+    clock += dt * (opt.calm ? 0.25 : 1);
+    tower.tick(clock); airport.tick(clock); plots.tick(clock); blocks.tick(clock); islands.tick(clock); water.tick(clock);
+    links.forEach((l) => { l.mat.uniforms.uTime.value = clock; });
+    route.mat.uniforms.uTime.value = clock;
+    if (plane.mode === 'loop') plane.loop += dt * 0.32;
+    idleFlight(clock); posePlane(); placeCamera(clock, dt); placeLabels(); render();
+    watch(real);
+  }
+  /** Lower the quality before the movement starts to stutter. */
+  function watch(real: number) {
+    if (opt.tier || real > 0.5) return;
+    if (warm < 50) { warm++; return; }
+    samples++; spent += real;
+    if (samples < 70) return;
+    const avg = spent / samples; samples = 0; spent = 0;
+    if (avg <= 1 / 42) { strikes = 0; return; }
+    if (++strikes < 2) return;
+    strikes = 0; warm = 0;
+    if (tier === 'high') applyTier('medium');
+    else if (tier === 'medium') applyTier('low');
+    else if (avg > 1 / 18) opt.onSlow();
+  }
+  function setRunning() {
+    const want = onScreen && !document.hidden;
+    if (want === running) return;
+    running = want; last = 0;
+    if (want) raf = requestAnimationFrame(frame); else cancelAnimationFrame(raf);
+  }
+  function resize() {
+    W = stage.clientWidth || 1; H = stage.clientHeight || 1;
+    const cap = { high: 1.75, medium: 1.25, low: 0.9 }[tier];
+    const dpr = Math.min(window.devicePixelRatio || 1, cap);
+    renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
+    composer?.setPixelRatio(dpr); composer?.setSize(W, H);
+    bloom?.resolution.set(W / 2, H / 2);
+    camera.fov = portrait() ? 40 : 28; camera.aspect = W / H; camera.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(() => { const w = W, h = H; resize(); if ((w !== W || Math.abs(h - H) > 120) && !tl.now) go(route.mesh.visible ? 'route' : view, 0); });
+  const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; setRunning(); });
+  document.addEventListener('visibilitychange', setRunning);
+
+  applyTier(tier);
+  go('home', 0);
+  ro.observe(stage); io.observe(stage);
+
+  return {
+    show, trip, zoom,
+    hover(id: string | null) { if (view === 'home') plots.highlight(id); stage.classList.toggle('pick', !!id && id !== view); },
+    /** A slow opening move, from high above the river down to the city. */
+    intro() { if (opt.calm) return; Object.assign(cam, { az: -1.15, el: 0.62, r: cam.r * 1.35 }); go('home', 4.2, 'power3.out'); },
+    turn(by: number) { drag.taz = THREE.MathUtils.clamp(drag.taz + by, -2.4, 2.4); },
+    destroy() {
+      stopTrip(); gsap.killTweensOf(cam); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+      document.removeEventListener('visibilitychange', setRunning);
+      composer?.dispose(); renderer.dispose();
+    },
+    stats: () => { renderer.setRenderTarget(null); renderer.render(scene, camera); return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; },
+  };
+}
+export type City = ReturnType<typeof createCity>;

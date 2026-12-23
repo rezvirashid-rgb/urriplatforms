@@ -1,0 +1,50 @@
+---
+import Logo from './Logo.astro';
+import { PLACES, EMAIL } from '../data/places';
+interface Props { view: 'home' | 'travel' }
+const { view } = Astro.props;
+const covers = [
+  ['Win the customer', 'Enquiries from WhatsApp, email, phone and your website land in one list. Turn one into an itinerary and a quote, and see what you make before you send it.'],
+  ['Run the trip', 'Bookings hold the passengers, tickets, hotels, visas and suppliers. Everyone on the team sees the same version.'],
+  ['Follow the money', 'Invoices, payments and supplier bills in taka, Nepali rupees, dollars and other currencies, posted to the accounts as you work.'],
+  ['Let people help themselves', 'Separate sign-ins for customers, partner agents and suppliers, plus a public website that takes bookings.'],
+];
+---
+<main id="content">
+  <article data-content="travel" class="band light" hidden={view !== 'travel'}>
+    <div class="wrap">
+      <h2 class="big">What the travel software does</h2>
+      <div class="covers">{covers.map(([t, d]) => <section><h3>{t}</h3><p>{d}</p></section>)}</div>
+      <div class="honest">
+        <h3>Where it stands today</h3>
+        <p>The software runs now. Messages, calls, online payments and flight search stay in test mode until they are connected to your own accounts, and we test each connection with you before you rely on it.</p>
+      </div>
+    </div>
+  </article>
+
+  <section class="band light" id="industries">
+    <div class="wrap">
+      <h2 class="big">Who we build for</h2>
+      <ul class="places">
+        {PLACES.map((p) => (
+          <li>
+            <h3>{p.open ? <a href={`/${p.id}/`} data-go={p.id}>{p.name}</a> : p.name}</h3>
+            <p>{p.line}</p>
+            <span class:list={['tag', { on: p.open }]}>{p.stage}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band deep" id="contact">
+    <div class="wrap split">
+      <div>
+        <h2 class="big">Tell us what you run</h2>
+        <p>Say what your business does and what slows it down. We will tell you which of our systems fits, or what we would build.</p>
+      </div>
+      <p class="mail"><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+    </div>
+  </section>
+</main>
+<footer class="foot"><div class="wrap"><span class="brand"><Logo size={28} /><span>Urri<br />Platforms</span></span><p>Software for travel, retail, insurance, healthcare and online shops.</p></div></footer>
