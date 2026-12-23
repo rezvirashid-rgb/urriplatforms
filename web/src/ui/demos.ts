@@ -1,4 +1,4 @@
-import { ITEMS, REORDER, CLAIMS, COVER, OFFICER_LIMIT, WARDS, GOODS_ONLINE, SPEEDS, EMAIL } from '../data/demos';
+import { ITEMS, REORDER, CLAIMS, COVER, OFFICER_LIMIT, WARDS, GOODS_ONLINE, SPEEDS } from '../data/demos';
 import { stepper, bdt, rows, type Demo } from './stepper';
 import type { City } from '../city/city';
 
@@ -142,7 +142,7 @@ const yours: Setup = (getCity, calm, say) => {
   const s = stepper('yours', calm, (n) => {
     if (n === 0) { city()?.reset(); return; }
     const name = input().value.trim();
-    s.find('#ytrade').textContent = name; s.find<HTMLAnchorElement>('#ymail').href = `mailto:${EMAIL}?subject=${encodeURIComponent(`Software for ${name}`)}&body=${encodeURIComponent(`We run: ${name}\nWhat slows us down: `)}`;
+    s.find('#ytrade').textContent = name;
     city()?.build(name, size(), () => {}); say(`${name} is on the map.`);
   });
   s.find<HTMLFormElement>('#yform').addEventListener('submit', (e) => {

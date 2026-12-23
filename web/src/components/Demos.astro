@@ -1,10 +1,8 @@
 ---
 import Panel from './Panel.astro';
-import { EMAIL } from '../data/places';
 import { ITEMS, CLAIMS, COVER, SLOTS, WARDS, GOODS_ONLINE, SPEEDS } from '../data/demos';
 interface Props { view: string }
 const { view } = Astro.props;
-const mail = (s: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(s)}`;
 ---
 <Panel id="retail" name="Retail" lead="You are at the till. Scan what the customer brings." steps={['Till', 'Receipt', 'Shelves', 'Delivery']} view={view}>
   <div class="step" data-step="0">
@@ -28,7 +26,7 @@ const mail = (s: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(s)}`;
   </div>
   <div class="step" data-step="3" hidden>
     <ul class="levels" id="dlevels"></ul><p class="say" id="dnote"></p>
-    <div class="two"><a class="btn" href={mail('Retail software')}>Talk to us</a><button type="button" class="btn ghost" data-again>Serve another</button></div>
+    <div class="two"><a class="btn" href="#contact" data-enquire="retail">Talk to us</a><button type="button" class="btn ghost" data-again>Serve another</button></div>
   </div>
 </Panel>
 
@@ -54,7 +52,7 @@ const mail = (s: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(s)}`;
   </div>
   <div class="step" data-step="3" hidden>
     <p class="huge" id="paid"></p><p class="say" id="pnote"></p>
-    <div class="two"><a class="btn" href={mail('Insurance software')}>Talk to us</a><button type="button" class="btn ghost" data-again>File another</button></div>
+    <div class="two"><a class="btn" href="#contact" data-enquire="insurance">Talk to us</a><button type="button" class="btn ghost" data-again>File another</button></div>
   </div>
 </Panel>
 
@@ -83,7 +81,7 @@ const mail = (s: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(s)}`;
   <div class="step" data-step="3" hidden>
     <div class="card"><b id="jplace"></b><dl><div><dt>For</dt><dd id="jfor"></dd></div><div><dt>Nights</dt><dd id="jnights"></dd></div><div><dt>All included</dt><dd id="jcost"></dd></div><div><dt>Visa letter</dt><dd>Ready</dd></div></dl></div>
     <p class="say" id="jnote"></p>
-    <div class="two"><a class="btn" href={mail('Healthcare software')}>Talk to us</a><button type="button" class="btn ghost" data-again>Book another</button></div>
+    <div class="two"><a class="btn" href="#contact" data-enquire="healthcare">Talk to us</a><button type="button" class="btn ghost" data-again>Book another</button></div>
   </div>
 </Panel>
 
@@ -111,7 +109,7 @@ const mail = (s: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(s)}`;
   <div class="step" data-step="3" hidden>
     <div class="card"><b>Delivered</b><dl><div><dt>Parcel</dt><dd id="fwhat"></dd></div><div><dt>Delivery</dt><dd id="fspeed"></dd></div><div><dt>Paid at the door</dt><dd id="ftotal"></dd></div></dl></div>
     <p class="say">This one is planned, not built. The drone is for fun; your own courier would carry it.</p>
-    <div class="two"><a class="btn" href={mail('Online shop software')}>Talk to us</a><button type="button" class="btn ghost" data-again>Order again</button></div>
+    <div class="two"><a class="btn" href="#contact" data-enquire="ecommerce">Talk to us</a><button type="button" class="btn ghost" data-again>Order again</button></div>
   </div>
 </Panel>
 
@@ -129,7 +127,6 @@ const mail = (s: string) => `mailto:${EMAIL}?subject=${encodeURIComponent(s)}`;
   <div class="step" data-step="1" hidden>
     <p class="huge" id="ytrade"></p>
     <p class="say">It is on the map. What it does inside is up to you: tell us what slows you down, and we will say what we would build.</p>
-    <div class="two"><a class="btn" id="ymail" href={mail('My industry')}>Email us</a><button type="button" class="btn ghost" data-again>Change it</button></div>
-    <p class="note">{EMAIL}</p>
+    <div class="two"><a class="btn" href="#contact" data-enquire="yours">Tell us more</a><button type="button" class="btn ghost" data-again>Change it</button></div>
   </div>
 </Panel>

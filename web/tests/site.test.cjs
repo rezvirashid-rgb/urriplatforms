@@ -30,14 +30,14 @@ const tests = {
       assert(!/<script(?![^>]*(src=|ld\+json))/.test(html), `${f} has an inline script`);
     }
     assert.equal(titles.size, 6, 'every page needs its own title');
-    const map = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8'); PAGES.forEach((id) => assert(map.includes(`/${id}/<`), `${id} is missing from the site map`));
+    const map = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8'); [...PAGES, 'privacy'].forEach((id) => assert(map.includes(`/${id}/<`), `${id} is missing from the site map`));
   },
   async 'no invented claims'() {
-    const all = ['index.html', ...PAGES.map((id) => `${id}/index.html`)].map((f) => fs.readFileSync(path.join(dist, f), 'utf8')).join();
+    const all = ['index.html', 'privacy/index.html', 'thanks/index.html', ...PAGES.map((id) => `${id}/index.html`)].map((f) => fs.readFileSync(path.join(dist, f), 'utf8')).join();
     assert(!/150\+|99%|24\/7|12\+ |3×|within 24 hours|Urri Travels|Rokkhok|ReVibe|RetailFlow|MediTour/i.test(all));
   },
   async 'nothing is wider than the screen'({ page }) {
-    await Promise.all([[360, 740], [768, 1024], [1024, 640], [1440, 900]].flatMap(([w, h]) => ['/', '/travel/', '/retail/', '/healthcare/'].map(async (u) => {
+    await Promise.all([[360, 740], [768, 1024], [1024, 640], [1440, 900]].flatMap(([w, h]) => ['/', '/travel/', '/retail/', '/healthcare/', '/privacy/'].map(async (u) => {
       const p = await page({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
       await p.goto(p.site + u);
       const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -96,7 +96,7 @@ const tests = {
     await p.click('#yform button'); assert(await p.isVisible('#yerr'));
     await p.fill('#trade', '<img src=x>&a=b'); await p.press('#trade', 'Enter');
     assert.equal(await p.textContent('#ytrade'), '<img src=x>&a=b'); assert.equal(await p.locator('#ytrade img').count(), 0);
-    const mail = new URL(await p.getAttribute('#ymail', 'href')); assert.equal(mail.pathname, 'admin@urriplatforms.com'); assert.equal(mail.searchParams.get('subject'), 'Software for <img src=x>&a=b');
+    await p.click('#panel-yours [data-enquire]'); assert.equal(await p.inputValue('#f-industry'), 'other'); assert.equal(await p.inputValue('#f-message'), 'We run: <img src=x>&a=b\n');
   },
   async 'day, sunset and night work without 3D and are remembered'({ page }) {
     const p = await page({ reducedMotion: 'reduce' }); await p.goto(p.site + '/');

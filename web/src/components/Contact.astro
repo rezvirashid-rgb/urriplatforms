@@ -1,0 +1,35 @@
+---
+import { EMAIL } from '../data/places';
+import { INDUSTRIES, LIMITS } from '../../../shared/enquiry';
+interface Props { view: string }
+const { view } = Astro.props;
+---
+<section class="band deep" id="contact">
+  <div class="wrap ask">
+    <div>
+      <h2 class="big">Tell us what you run</h2>
+      <p>Say what your business does and what slows it down. We will tell you which of our systems fits, or what we would build.</p>
+      <p class="mail">Rather write an email?<br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+    </div>
+    <div class="sheet">
+      <form id="enquiry" method="post" action="/api/enquiry">
+        <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" maxlength={LIMITS.name} required aria-describedby="e-name" /><p class="err" id="e-name" hidden></p></div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength={LIMITS.email} required aria-describedby="e-email" /><p class="err" id="e-email" hidden></p></div>
+        <div class="field"><label for="f-business">Business name <small>optional</small></label><input id="f-business" name="business" type="text" autocomplete="organization" maxlength={LIMITS.business} aria-describedby="e-business" /><p class="err" id="e-business" hidden></p></div>
+        <div class="field"><label for="f-phone">Phone or WhatsApp <small>optional</small></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength={LIMITS.phone} aria-describedby="e-phone" /><p class="err" id="e-phone" hidden></p></div>
+        <div class="field wide"><label for="f-industry">Industry</label>
+          <select id="f-industry" name="industry" required aria-describedby="e-industry"><option value="">Choose the closest one</option>{Object.entries(INDUSTRIES).map(([v, n]) => <option value={v} selected={v === view}>{n}</option>)}</select><p class="err" id="e-industry" hidden></p></div>
+        <div class="field wide"><label for="f-message">What slows you down?</label><textarea id="f-message" name="message" rows="5" minlength="10" maxlength={LIMITS.message} required aria-describedby="e-message"></textarea><p class="err" id="e-message" hidden></p></div>
+        <div class="trap" aria-hidden="true"><label for="f-website">Leave this empty</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+        <p class="oops wide" id="oops" role="alert" hidden></p>
+        <div class="wide foot-row"><button type="submit" class="btn" id="send">Send</button><p class="note">We use these details only to answer you. <a href="/privacy/">Privacy</a></p></div>
+      </form>
+      <div class="sent" id="sent" hidden>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" /><path d="m20 33 8.5 8.5L45 25" /></svg>
+        <h3 tabindex="-1" id="sent-title"></h3>
+        <p>Your message is with our team. We will reply to <b id="sent-to"></b>.</p>
+        <button type="button" class="btn ghost" id="more">Send another message</button>
+      </div>
+    </div>
+  </div>
+</section>

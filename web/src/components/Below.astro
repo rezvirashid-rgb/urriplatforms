@@ -1,6 +1,7 @@
 ---
 import Logo from './Logo.astro';
-import { PLACES, PAGES, EMAIL } from '../data/places';
+import Contact from './Contact.astro';
+import { PLACES, PAGES } from '../data/places';
 interface Props { view: string }
 const { view } = Astro.props;
 ---
@@ -30,14 +31,6 @@ const { view } = Astro.props;
     </div>
   </section>
 
-  <section class="band deep" id="contact">
-    <div class="wrap split">
-      <div>
-        <h2 class="big">Tell us what you run</h2>
-        <p>Say what your business does and what slows it down. We will tell you which of our systems fits, or what we would build.</p>
-      </div>
-      <p class="mail"><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
-    </div>
-  </section>
+  <Contact view={view} />
 </main>
-<footer class="foot"><div class="wrap"><span class="brand"><Logo size={28} /><span>Urri<br />Platforms</span></span><p>Software for travel, retail, insurance, healthcare and online shops.</p></div></footer>
+<footer class="foot"><div class="wrap"><span class="brand"><Logo size={28} /><span>Urri<br />Platforms</span></span><p>Software for travel, retail, insurance, healthcare and online shops.</p><a href="/privacy/">Privacy</a></div></footer>

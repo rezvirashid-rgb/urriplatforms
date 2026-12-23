@@ -1,6 +1,6 @@
 # Urri Platforms: 3D business district plan
 
-Status, 23 December 2026: phases 1 and 2 are built: all six buildings with their demos, plus day, sunset and night. Phases 3 onwards have not started. eCommerce is shown as an idea because no product exists yet.
+Status, 23 December 2026: phases 1 and 2 are built: all six buildings with their demos, plus day, sunset and night. From phase 3, the contact form, its service ([`service/`](../service/README.md)) and a privacy page are built and tested against a stand-in for HubSpot. The real HubSpot is connected when the server exists. Pages per product and phases 4 and 5 have not started. eCommerce is shown as an idea because no product exists yet.
 
 ## The idea
 
@@ -50,7 +50,7 @@ Taken from the Urri Travels and Urri Group websites, replacing the teal and blue
 | 3D | three.js 0.188, WebGL 2 | Works in nearly all browsers. A minimal test scene measured 135 KB compressed, against 188 KB for the newer WebGPU version, which also has gaps on some browsers |
 | Camera and motion | GSAP | Reliable timelines; free to use under its own licence |
 | Buildings | Modelled in code, stylised | Small downloads and no 3D artist needed. An artist's models can replace them later |
-| Contact form | Small Fastify service with SQLite | Saves the enquiry first, then sends it to HubSpot, as urrigroup.com already does |
+| Contact form | Small Fastify service with SQLite, in `service/` | Saves the enquiry first, then sends it to HubSpot, as urrigroup.com already does |
 | Server | Ubuntu LTS, Docker Compose, Caddy | Automatic HTTPS and easy rollback |
 | Tests | Playwright | Checks clicks, keyboard use, phone layouts and fallback on every change |
 

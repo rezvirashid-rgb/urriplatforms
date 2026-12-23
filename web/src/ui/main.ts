@@ -3,6 +3,7 @@ import type { Time } from '../city/time';
 import { setupTrip } from './trip';
 import { DEMOS } from './demos';
 import type { Demo } from './stepper';
+import { setupContact } from './contact';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const stage = $('stage'), body = document.body;
@@ -18,6 +19,7 @@ let opener: HTMLElement | null = null;
 const titles = new Map([...document.querySelectorAll<HTMLElement>('#panels [data-title]')].map((p) => [p.dataset.panel, p.dataset.title!]));
 const hasPage = (id: string) => !!document.querySelector(`#dock a[data-go="${id}"]`);
 
+const contact = setupContact(() => reduced.matches, preview);
 const say = (t: string) => { $('live').textContent = t; };
 const demos: Record<string, Demo> = { travel: setupTrip(() => city, () => reduced.matches, say) };
 for (const [id, setup] of Object.entries(DEMOS)) demos[id] = setup(() => city, () => reduced.matches, say);
@@ -29,7 +31,7 @@ function open(id: ViewId, how: 'click' | 'history' | 'first' = 'click') {
   document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== id; });
   document.querySelectorAll<HTMLElement>('[data-content]').forEach((c) => { c.hidden = c.dataset.content !== id; });
   document.querySelectorAll<HTMLElement>('#dock [data-go]').forEach((b) => { if (b.dataset.go === id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-  demos[id]?.begin();
+  demos[id]?.begin(); contact.place(id);
   city?.show(id, how === 'first');
   document.title = id === 'home' ? 'Urri Platforms: software for travel, retail and more' : titles.get(id)!;
   if (how === 'click') {
@@ -47,6 +49,14 @@ const fromAddress = (): ViewId => {
 };
 
 document.addEventListener('click', (e) => {
+  // Links to a part of this page only scroll. The address stays, so the building and its demo stay as they are.
+  const part = (e.target as Element).closest<HTMLAnchorElement>('a[href="#contact"], a[href="#industries"]');
+  if (part) {
+    e.preventDefault();
+    if (part.hash === '#contact') contact.ask(part.dataset.enquire, part.dataset.enquire === 'yours' ? $('ytrade').textContent! : undefined);
+    else $('industries').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
+    return;
+  }
   const el = (e.target as Element).closest<HTMLElement>('[data-go]');
   if (!el || (e as MouseEvent).metaKey || (e as MouseEvent).ctrlKey) return;
   e.preventDefault();

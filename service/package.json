@@ -1,0 +1,24 @@
+{
+  "name": "urriplatforms-service",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/main.ts",
+    "check": "tsc --noEmit",
+    "test": "tsc --noEmit && node --disable-warning=ExperimentalWarning --test tests/service.test.ts",
+    "enquiries": "node --disable-warning=ExperimentalWarning src/enquiries.ts"
+  },
+  "dependencies": {
+    "@fastify/formbody": "^9.0.2",
+    "@fastify/rate-limit": "^11.3.1",
+    "fastify": "^5.12.10"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}

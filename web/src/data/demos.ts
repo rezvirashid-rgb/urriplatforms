@@ -1,6 +1,4 @@
 /** Everything in the demos is made up. The rules follow how the real systems work. */
-export { EMAIL } from './places';
-
 export const REORDER = 3;
 export const ITEMS = [
   { name: 'Rice, 5 kg', price: 460, stock: 5, full: 9, tone: '#ffc83d' },

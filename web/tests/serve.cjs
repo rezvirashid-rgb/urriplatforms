@@ -2,9 +2,15 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' };
 // The same policy the real server will send.
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
-module.exports = (root, port = 0) => new Promise((ok) => {
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+/** `api` is the address of the enquiry service. The real server passes /api on in the same way. */
+module.exports = (root, port = 0, api = null) => new Promise((ok) => {
   const s = http.createServer((q, r) => {
+    const back = typeof api === 'function' ? api() : api;
+    if (back && q.url.startsWith('/api/')) {
+      const to = http.request(back + q.url, { method: q.method, headers: { ...q.headers, 'x-forwarded-for': '203.0.113.1' } }, (a) => { r.writeHead(a.statusCode, a.headers); a.pipe(r); });
+      to.on('error', () => r.writeHead(502).end()); q.pipe(to); return;
+    }
     let f = path.join(root, path.normalize(decodeURIComponent(q.url.split('?')[0])));
     if (!f.startsWith(root)) { r.writeHead(403).end(); return; }
     if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');

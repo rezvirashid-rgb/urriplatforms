@@ -5,9 +5,10 @@ fs.rmSync(to, { recursive: true, force: true }); fs.mkdirSync(path.join(to, 'fil
 const about = 'Prototype website for Urri Platforms: a 3D island city, by day, sunset or night, where each industry is a building. Pick a building, turn and zoom the city, and try a sample job inside: a trip, a shop till, an insurance claim, a hospital visit, a parcel, or a building of your own. Purple, coral and yellow, like a small animated model town.';
 let html = fs.readFileSync(path.join(from, 'index.html'), 'utf8');
 html = html.replace('</title>', `</title><meta name="claude:search" content="${about}">`).replace('<body', '<body data-preview')
-  .replace(/(src|href|srcset)="\/(_astro\/|city-|favicon|og)/g, '$1="./$2').replace(/href="\/(?:[a-z]+\/)?"/g, 'href="#"').replace(/<link rel="canonical"[^>]*>/, '');
+  .replace(/(src|href|srcset)="\/(_astro\/|city-|favicon|og)/g, '$1="./$2').replaceAll('href="/privacy/"', 'href="./privacy.html"').replace(/href="\/(?:[a-z]+\/)?"/g, 'href="#"').replace(/<link rel="canonical"[^>]*>/, '');
 html = html.replaceAll('./_astro/', './files/'); // some hosts reserve names that start with _
 fs.writeFileSync(path.join(to, 'index.html'), html);
+fs.writeFileSync(path.join(to, 'privacy.html'), fs.readFileSync(path.join(from, 'privacy/index.html'), 'utf8').replace(/<link rel="canonical"[^>]*>/, '').replace(/(src|href)="\/(_astro\/|favicon|og)/g, '$1="./$2').replaceAll('./_astro/', './files/').replace(/href="\/"/g, 'href="./index.html"'));
 for (const f of [...['', '-day', '-night'].flatMap((t) => [`city-wide${t}.webp`, `city-tall${t}.webp`]), 'favicon.svg']) fs.copyFileSync(path.join(from, f), path.join(to, f));
 for (const f of fs.readdirSync(path.join(from, '_astro'))) {
   if (f.endsWith('.woff') || f.startsWith('_place_')) continue;

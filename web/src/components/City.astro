@@ -2,7 +2,7 @@
 import Logo from './Logo.astro';
 import Panel from './Panel.astro';
 import Demos from './Demos.astro';
-import { PLACES, TOWER, TRIPS, EMAIL } from '../data/places';
+import { PLACES, TOWER, TRIPS } from '../data/places';
 interface Props { view: string }
 const { view } = Astro.props;
 const Hero = view === 'home' ? 'h1' : 'h2';
@@ -111,15 +111,14 @@ const Hero = view === 'home' ? 'h1' : 'h2';
         <div class="bars" aria-hidden="true"></div>
       </div>
       <p class="say" id="fly">Tickets issued. Watch the runway.</p>
-      <div class="two"><a class="btn" href={`mailto:${EMAIL}?subject=Travel%20software`}>Talk to us</a><button type="button" class="btn ghost" data-again>Plan another trip</button></div>
+      <div class="two"><a class="btn" href="#contact" data-enquire="travel">Talk to us</a><button type="button" class="btn ghost" data-again>Plan another trip</button></div>
       <p class="note">Sample passenger and flight.</p>
     </div>
   </Panel>
   <Demos view={view} />
   <Panel id="tower" name={TOWER.name} lead={TOWER.line} view={view}>
     <p>Pick any building to see what we make for that industry, or build your own on the empty lot.</p>
-    <a class="btn" href={`mailto:${EMAIL}?subject=Urri%20Platforms`}>Email us</a>
-    <p class="note">{EMAIL}</p>
+    <a class="btn" href="#contact" data-enquire="">Talk to us</a>
   </Panel>
   </div>
   <p class="sr" id="live" role="status"></p>

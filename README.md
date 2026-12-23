@@ -9,7 +9,7 @@ Built with plain **HTML, CSS and JavaScript** — no build step, no framework, n
 push it straight to a hosting server (e.g. **Spaceship**) from GitHub.
 
 > **The new 3D city site is being built in [`web/`](web/).** It replaces this page at launch.
-> `cd web && npm install && npm run build` makes `web/dist`; `npm test` checks it in a browser. The plan is in [`docs/PLAN.md`](docs/PLAN.md).
+> `cd web && npm install && npm run build` makes `web/dist`; `npm test` checks it in a browser. The contact form's server part is in [`service/`](service/). The plan is in [`docs/PLAN.md`](docs/PLAN.md).
 
 ## ✨ Features
 
