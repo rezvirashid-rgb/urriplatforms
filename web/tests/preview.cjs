@@ -1,16 +1,17 @@
 // Makes preview/ from dist/: the home page with relative paths, for showing the site inside another page.
 const fs = require('fs'), path = require('path');
 const from = path.join(__dirname, '../dist'), to = path.join(__dirname, '../preview');
-fs.rmSync(to, { recursive: true, force: true }); fs.mkdirSync(path.join(to, '_astro'), { recursive: true });
+fs.rmSync(to, { recursive: true, force: true }); fs.mkdirSync(path.join(to, 'files'), { recursive: true });
 const about = 'Prototype website for Urri Platforms: a 3D island city at dusk where each industry is a building. Pick a building, turn and zoom the city, or enter the airport and run a sample trip from enquiry to take-off. Purple, coral and yellow, like a small animated model town.';
 let html = fs.readFileSync(path.join(from, 'index.html'), 'utf8');
 html = html.replace('</title>', `</title><meta name="claude:search" content="${about}">`).replace('<body', '<body data-preview')
   .replace(/(src|href|srcset)="\/(_astro\/|city-|favicon|og)/g, '$1="./$2').replace(/href="\/(travel\/)?"/g, 'href="#"').replace(/<link rel="canonical"[^>]*>/, '');
+html = html.replaceAll('./_astro/', './files/'); // some hosts reserve names that start with _
 fs.writeFileSync(path.join(to, 'index.html'), html);
 for (const f of ['city-wide.webp', 'city-tall.webp', 'favicon.svg']) fs.copyFileSync(path.join(from, f), path.join(to, f));
 for (const f of fs.readdirSync(path.join(from, '_astro'))) {
   if (f.endsWith('.woff') || f.startsWith('travel')) continue;
-  const src = path.join(from, '_astro', f), out = path.join(to, '_astro', f);
+  const src = path.join(from, '_astro', f), out = path.join(to, 'files', f);
   if (f.endsWith('.css')) fs.writeFileSync(out, fs.readFileSync(src, 'utf8').replace(/\/_astro\//g, './')); else fs.copyFileSync(src, out);
 }
 const left = html.match(/(?:src|href)="\/[^"]*"/g); if (left) { console.error('absolute paths left:', left); process.exit(1); }
