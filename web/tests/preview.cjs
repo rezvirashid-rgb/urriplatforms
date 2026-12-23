@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path');
 const from = path.join(__dirname, '../dist'), to = path.join(__dirname, '../preview');
 fs.rmSync(to, { recursive: true, force: true }); fs.mkdirSync(path.join(to, 'files'), { recursive: true });
-const about = 'Prototype website for Urri Platforms: a 3D island city at dusk where each industry is a building. Pick a building, turn and zoom the city, or enter the airport and run a sample trip from enquiry to take-off. Purple, coral and yellow, like a small animated model town.';
+const about = 'Prototype website for Urri Platforms: a 3D island city at dusk where each industry is a building. Pick a building, turn and zoom the city, and try a sample job inside: a trip, a shop till, an insurance claim, a hospital visit, a parcel, or a building of your own. Purple, coral and yellow, like a small animated model town.';
 let html = fs.readFileSync(path.join(from, 'index.html'), 'utf8');
 html = html.replace('</title>', `</title><meta name="claude:search" content="${about}">`).replace('<body', '<body data-preview')
   .replace(/(src|href|srcset)="\/(_astro\/|city-|favicon|og)/g, '$1="./$2').replace(/href="\/(?:[a-z]+\/)?"/g, 'href="#"').replace(/<link rel="canonical"[^>]*>/, '');

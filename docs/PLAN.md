@@ -1,6 +1,6 @@
 # Urri Platforms: 3D business district plan
 
-Status: proposed, 23 December 2026. Nothing here is built yet.
+Status, 23 December 2026: phase 1 is built. In phase 2, all six buildings and their demos are built; day and night is still to come. Phases 3 onwards have not started. eCommerce is shown as an idea because no product exists yet.
 
 ## The idea
 
