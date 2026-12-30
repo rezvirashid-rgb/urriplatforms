@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cue } from '../cue';
 import { Kit, type Materials } from '../kit';
 import { acts } from '../act';
 
@@ -58,7 +59,8 @@ export function makeLot(mats: Materials, calm: boolean) {
       let left = parts.length;
       parts.forEach(({ g, y }, i) => {
         group.add(g); g.visible = false;
-        act.run(0.8, (u) => { g.visible = true; g.position.y = y + (1 - u) * 16; }, { delay: 0.25 + i * 0.28, ease: 'bounce.out', done: () => { if (--left === 0) done(); } });
+        act.run(0.8, (u) => { g.visible = true; g.position.y = y + (1 - u) * 16; }, { delay: 0.25 + i * 0.28, ease: 'bounce.out', done: () => { if (--left === 0) { cue('sent', g); done(); } } });
+        cue('floor', g, { delay: calm ? 0 : 0.25 + i * 0.28 + 0.29, rate: 1 + i * 0.05 }); // the moment it first touches down
       });
     },
     reset() { clear(); },

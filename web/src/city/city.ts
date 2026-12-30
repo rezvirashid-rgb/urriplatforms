@@ -11,7 +11,7 @@ import { makeAirport, GATES } from './airport';
 import { makeBlocks } from './blocks';
 import { makePlots, toCity, PLOTS, HOME, FAR_IDS, type FarId, type PlotId } from './plots';
 import { makeQuays } from './quays';
-import { cue, hum } from './cue';
+import { cue, hum, hums } from './cue';
 import type { Size } from './places/lot';
 import { makeTime, DIAL, type Time } from './time';
 import { makeIslands, ISLAND_AT, type PlaceId } from './islands';
@@ -62,6 +62,8 @@ export interface CityOptions {
   onSlow(): void;
   /** Called every frame while a building is open, so its sign can move with it. */
   onSign?(at: Sign): void;
+  /** Called every frame with the camera, for the sound. */
+  onFrame?(camera: THREE.PerspectiveCamera, dt: number): void;
 }
 /** `x` and `y` are where the building is on the stage, in pixels; `rx`, `ry` where it rests. `turn` is how far the camera has moved around it. */
 export interface Sign { x: number; y: number; rx: number; ry: number; turn: number; tilt: number; zoom: number; seen: boolean }
@@ -238,6 +240,7 @@ export function createCity(opt: CityOptions) {
       g.lookAt(ahead); g.rotateZ(-0.32);
     }
   }
+  hum('jet', hero.group, () => (plane.mode === 'taxi' ? 0.45 : plane.mode === 'fly' ? 0.55 + Math.sin(Math.min(1, plane.fly * 1.6) * Math.PI) * 0.45 : plane.mode === 'loop' ? 0.3 : hero.group.visible && view === 'travel' ? 0.12 : 0), () => (plane.mode === 'gate' ? 0.6 : plane.mode === 'taxi' ? 0.72 : 0.8 + Math.min(1, plane.fly * 2) * 0.3));
   function stopTrip() { tl.now?.kill(); tl.now = null; gsap.killTweensOf(route.mat.uniforms.uReveal); gsap.killTweensOf(plane); }
 
   const trip = {
@@ -247,20 +250,20 @@ export function createCity(opt: CityOptions) {
     },
     /** Show the destination in the sky and draw the route to it. */
     choose(id: PlaceId) {
-      trip.reset(); islands.show(id); route.mesh.visible = true;
+      trip.reset(); islands.show(id); route.mesh.visible = true; cue('flaps', airport.group);
       route.mat.uniforms.uReveal.value = opt.calm ? 1 : 0;
       if (!opt.calm) gsap.to(route.mat.uniforms.uReveal, { value: 1, duration: 2.2, delay: 0.5, ease: 'power1.inOut' });
       go('route', 2.2);
     },
     /** Works from any state, so a visitor can keep the city that was already selected. */
-    quote(id: PlaceId) { trip.reset(); islands.show(id); hero.lights(true); go('gate', 2.6); },
+    quote(id: PlaceId) { trip.reset(); islands.show(id); hero.lights(true); cue('paper', hero.group, { delay: 0.3 }); go('gate', 2.6); },
     book() {
-      airport.walkers.visible = true;
+      airport.walkers.visible = true; cue('chime', airport.hero.group); for (let i = 0; i < 2; i++) cue('steps', airport.hero.group, { delay: 0.8 + i * 1.7 });
       go('gate', 1.2);
     },
     ready() {
       airport.walkers.visible = false; plane.mode = 'taxi'; plane.taxi = 0;
-      go('runway', 5);
+      cue('belts', hero.group, { delay: 0.6 }); go('runway', 5);
       gsap.to(plane, { taxi: 1, duration: opt.calm ? 0 : 6.5, ease: 'sine.inOut' });
     },
     fly(id: PlaceId, onArrive: () => void) {
@@ -268,7 +271,7 @@ export function createCity(opt: CityOptions) {
       gsap.killTweensOf(plane); gsap.killTweensOf(cam);
       airport.walkers.visible = false; route.mesh.visible = false;
       if (opt.calm) { plane.mode = 'loop'; plane.loop = 0.6; go('arrival', 0); onArrive(); return; }
-      plane.mode = 'fly'; plane.fly = 0;
+      plane.mode = 'fly'; plane.fly = 0; cue('takeoff', hero.group, { delay: 0.6 });
       follow.of = airport.hero.group;
       const f = follow, off = offsets(view), wide = portrait() ? 1.25 : 1;
       const line = gsap.timeline();
@@ -278,7 +281,7 @@ export function createCity(opt: CityOptions) {
         .to(plane, { fly: 1, duration: 10, ease: 'power1.in' }, 0.5)
         .to(cam, { az: 0.35, el: 0.24, r: 46 * wide, duration: 6, ease: 'sine.inOut' }, 3)
         .call(() => { shotNow = 'arrival'; }, undefined, 9.4)
-        .call(() => { plane.mode = 'loop'; plane.loop = 0; onArrive(); }, undefined, 10.5)
+        .call(() => { plane.mode = 'loop'; plane.loop = 0; cue('belts', null); onArrive(); }, undefined, 10.5)
         .to(f, { v: 0, duration: 3.2, ease: 'sine.inOut' }, 9.4)
         .to(cam, { ...shotFor('arrival'), duration: 3.2, ease: 'sine.inOut' }, 9.4);
     },
@@ -459,7 +462,7 @@ export function createCity(opt: CityOptions) {
     links.forEach((l) => { l.mat.uniforms.uTime.value = clock; });
     route.mat.uniforms.uTime.value = clock;
     if (plane.mode === 'loop') plane.loop += dt * 0.32;
-    idleFlight(clock); posePlane(); placeCamera(clock, dt); placeLabels(); placeSign(); render();
+    idleFlight(clock); posePlane(); placeCamera(clock, dt); placeLabels(); placeSign(); opt.onFrame?.(camera, dt); render();
     watch(real);
   }
   /** Lower the quality before the movement starts to stutter. */
@@ -512,6 +515,7 @@ export function createCity(opt: CityOptions) {
     intro() { if (opt.calm) return; Object.assign(cam, { az: -1.15, el: 0.62, r: cam.r * 1.35 }); go('home', 4.2, 'power3.out'); },
     turn(by: number) { drag.taz = THREE.MathUtils.clamp(drag.taz + by, -2.4, 2.4); },
     destroy() {
+      hums.length = 0;
       stopTrip(); gsap.killTweensOf(cam); gsap.killTweensOf(dial); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       document.removeEventListener('visibilitychange', setRunning);
       composer?.dispose(); renderer.dispose();

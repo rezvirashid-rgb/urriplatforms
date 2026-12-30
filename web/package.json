@@ -11,7 +11,8 @@
     "build": "tsc --noEmit && astro build",
     "preview": "astro preview",
     "check": "tsc --noEmit",
-    "test": "node tests/site.test.cjs && node --disable-warning=ExperimentalWarning tests/form.test.cjs",
+    "test": "node tests/site.test.cjs && node tests/sound.test.cjs && node --disable-warning=ExperimentalWarning tests/form.test.cjs",
+    "sounds": "python3 sound/render.py && python3 sound/check.py",
     "pictures": "node tests/pictures.cjs",
     "preview:embed": "node tests/preview.cjs"
   },

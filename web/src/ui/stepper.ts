@@ -1,3 +1,5 @@
+import { cue } from '../city/cue';
+
 /** Shared behaviour of every demo panel: one step at a time, a progress line, and timers that stop when the visitor leaves. */
 export function stepper(id: string, calm: () => boolean, enter: (step: number) => void) {
   const panel = document.getElementById(`panel-${id}`)!;
@@ -15,7 +17,7 @@ export function stepper(id: string, calm: () => boolean, enter: (step: number) =
     tick(sel: string, gap: number, each: (i: number) => void, done: () => void) {
       const items = [...panel.querySelectorAll<HTMLElement>(`${sel} li`)];
       items.forEach((li) => li.classList.remove('done'));
-      items.forEach((li, i) => me.after(gap * (i + 1), () => { li.classList.add('done'); each(i); if (i === items.length - 1) done(); }));
+      items.forEach((li, i) => me.after(gap * (i + 1), () => { li.classList.add('done'); cue('step', null, { rate: 1 + i * 0.06 }); each(i); if (i === items.length - 1) done(); }));
     },
     set(n: number, focus = true) {
       stop(); step = Math.min(Math.max(n, 0), steps.length - 1);

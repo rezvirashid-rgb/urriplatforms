@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cue, hum } from '../cue';
 import { Kit, slab, type Materials } from '../kit';
 import { acts } from '../act';
 import { GOODS_ONLINE } from '../../data/demos';
@@ -74,21 +75,22 @@ export function makeDepot(mats: Materials, calm: boolean, home: THREE.Vector3) {
     /** Route through the city, given in this building's own coordinates. */
     route(points: THREE.Vector3[]) { flight = new THREE.CatmullRomCurve3([new THREE.Vector3(REST.x, 2.2, REST.z), ...points, new THREE.Vector3(DROP.x, 6, DROP.z), new THREE.Vector3(DROP.x, 1.7, DROP.z)], false, 'centripetal'); },
     choose(i: number) { wrap.color.set(GOODS_ONLINE[i].tone); },
-    pack(i: number) { api.choose(i); mode = 'belt'; parcel.visible = true; parcel.scale.setScalar(1); act.run(3.6, (u) => { on = u; }, { ease: 'none' }); },
+    pack(i: number) { api.choose(i); mode = 'belt'; parcel.visible = true; parcel.scale.setScalar(1); cue('carton', parcel); cue('tape', parcel, { delay: 1.1 }); cue('carton', parcel, { delay: 3.5, rate: 1.1 }); act.run(3.6, (u) => { on = u; }, { ease: 'none' }); },
     fly(i: number, done: () => void) {
-      api.choose(i); mode = 'fly'; parcel.visible = true;
+      api.choose(i); mode = 'fly'; parcel.visible = true; cue('whoosh', hero, { gain: 0.5, rate: 1.3 });
       act.run(11, (u) => {
         flight.getPointAt(u, hero.position); flight.getPointAt(Math.min(u + 0.01, 1), ahead);
         if (u < 0.96) hero.rotation.set(0.16 * Math.sin(u * Math.PI), Math.atan2(ahead.x - hero.position.x, ahead.z - hero.position.z), 0);
         parcel.position.copy(hero.position).y -= 0.75; parcel.rotation.y = hero.rotation.y;
       }, { ease: 'power1.inOut', done: () => {
-        mode = 'done'; parcel.position.set(DROP.x, 0.65, DROP.z);
+        mode = 'done'; parcel.position.set(DROP.x, 0.65, DROP.z); cue('carton', parcel); cue('doorbell', parcel, { delay: 0.5 });
         act.run(2, (u) => { hero.position.y = 1.7 + u * 4; hero.rotation.x = 0; }); done();
       } });
     },
     reset() { act.stop(); mode = 'idle'; on = 0; parcel.visible = false; parcel.rotation.set(0, 0, 0); hero.position.copy(REST); hero.rotation.set(0, -0.4, 0); },
   };
   api.route([]); api.reset();
+  hum('belt', everyday, () => (mode === 'belt' ? 0.9 : 0.35), () => (mode === 'belt' ? 1.12 : 1)); hum('drone', hero, () => (mode === 'fly' ? 0.9 : mode === 'done' ? 0.45 : 0.16), () => (mode === 'fly' ? 1.12 : 0.92)); hum('drone', drones[1], () => 0.18, () => 1.04);
   const o = new THREE.Object3D(), p = new THREE.Vector3();
   return {
     group, api,

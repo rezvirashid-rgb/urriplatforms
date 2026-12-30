@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cue, hum } from '../cue';
 import { Kit, slab, type Materials } from '../kit';
 import { acts } from '../act';
 
@@ -94,8 +95,8 @@ export function makeHospital(mats: Materials, calm: boolean) {
   const api = {
     heli,
     floor(i: number) { paint(i); },
-    visit() { pulse = 2.6; act.run(1.2, (u) => { cross.scale.setScalar(1 + Math.sin(u * Math.PI * 3) * 0.12); }); },
-    compare(pick: number) { pulse = 1.5; routes.forEach((r, i) => { r.mesh.visible = r.end.visible = true; act.run(0.4, (u) => { r.mat.opacity = i === pick ? 0.35 + u * 0.6 : 0.22; r.end.scale.setScalar(i === pick ? 1 + u * 0.7 : 0.7); }); }); },
+    visit() { pulse = 2.6; cue('monitor', cross); act.run(1.2, (u) => { cross.scale.setScalar(1 + Math.sin(u * Math.PI * 3) * 0.12); }); },
+    compare(pick: number) { pulse = 1.5; cue('scanup', routes[pick].end, { rate: 0.9 + pick * 0.08, gain: 0.7 }); routes.forEach((r, i) => { r.mesh.visible = r.end.visible = true; act.run(0.4, (u) => { r.mat.opacity = i === pick ? 0.35 + u * 0.6 : 0.22; r.end.scale.setScalar(i === pick ? 1 + u * 0.7 : 0.7); }); }); },
     fly(pick: number, done: () => void) {
       routes.forEach((r, i) => { r.mesh.visible = r.end.visible = i === pick; });
       act.run(1.4, (u) => { spin = 1.5 + u * 24; });
@@ -103,7 +104,7 @@ export function makeHospital(mats: Materials, calm: boolean) {
     },
     reset() { act.stop(); pulse = 1; spin = 1.5; paint(-1); cross.scale.setScalar(1); heli.position.copy(PAD); heli.rotation.set(0, 0.5, 0); routes.forEach((r) => { r.mesh.visible = r.end.visible = false; }); },
   };
-  api.reset();
+  api.reset(); hum('heli', heli, () => Math.max(0, (spin - 1.6) / 24), () => 0.55 + (spin / 25.5) * 0.45);
   const RED = new THREE.Color('#ff5a4f').multiplyScalar(2.4), BLUE = new THREE.Color('#8f9bff').multiplyScalar(2);
   return {
     group, api,

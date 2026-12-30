@@ -26,14 +26,15 @@ const tests = {
     let first = true; // the enquiry arrives, the answer does not
     await p.route('**/api/enquiry', async (r) => { if (first) { first = false; await r.fetch(); await r.abort(); } else await r.continue(); });
     await p.click('#send'); await p.waitForSelector('#oops:not([hidden])'); assert.equal(await p.inputValue('#f-message'), 'We run three shops and lose track of stock.');
-    const mail = new URL(await p.getAttribute('#oops a', 'href')); assert.equal(mail.pathname, 'admin@urriplatforms.com'); assert(mail.searchParams.get('body').includes('lose track of stock'));
+    const mail = new URL(await p.getAttribute('#oops a', 'href')); assert.equal(mail.pathname, 'info@urriplatforms.com'); assert(mail.searchParams.get('body').includes('lose track of stock'));
     await p.click('#send'); await p.waitForSelector('#sent:not([hidden])'); assert.equal(s.store.all().length, 1); p.errors.length = 0; // the cut connection is reported by the browser
   },
   async 'every demo leads to the form with its industry chosen'({ page }) {
     const p = await page(); await p.goto(p.site + '/');
-    assert.deepEqual(await p.$$eval('[data-enquire]', (l) => l.map((a) => a.dataset.enquire).sort()), ['', 'ecommerce', 'healthcare', 'insurance', 'retail', 'travel', 'yours']);
+    const ids = ['travel', 'banking', 'retail', 'logistics', 'insurance', 'hospitality', 'healthcare', 'garments', 'fitness', 'business'];
+    assert.deepEqual([...new Set(await p.$$eval('.panel .step [data-enquire]', (l) => l.map((a) => a.dataset.enquire)))].sort(), [...ids, 'yours'].sort());
     assert.equal(await p.locator('.panel a[href^="mailto:"]').count(), 0);
-    for (const id of ['travel', 'ecommerce', 'healthcare', 'insurance', 'retail']) { await p.$eval(`[data-enquire=${id}]`, (a) => a.click()); assert.equal(await p.inputValue('#f-industry'), id); }
+    for (const id of ids) { await p.$eval(`.panel [data-enquire=${id}]`, (a) => a.click()); assert.equal(await p.inputValue('#f-industry'), id); }
     assert.equal(await p.evaluate(() => document.activeElement.id), 'f-name'); assert.equal(new URL(p.url()).hash, '');
     const top = await p.$eval('#contact', (e) => e.getBoundingClientRect().top); assert(Math.abs(top) < 200, `the form is ${top}px away`);
   },

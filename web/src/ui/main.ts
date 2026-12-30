@@ -6,17 +6,20 @@ import type { Demo } from './stepper';
 import { setupContact } from './contact';
 import { setupSign } from './sign';
 import { setupFinder } from './finder';
+import type { Sound } from './sound';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const stage = $('stage'), body = document.body;
 const preview = body.hasAttribute('data-preview'); // shown inside another page: leave its address alone
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const remember = (key: string) => ({ get: () => { try { return localStorage.getItem(key); } catch { return null; } }, set: (v: string) => { try { localStorage.setItem(key, v); } catch { /* private window */ } } });
-const store = remember('urri-3d'), clock = remember('urri-time');
+const debug = location.search.includes('debug'); // the address changes when a building opens
+const store = remember('urri-3d'), clock = remember('urri-time'), hearing = remember('urri-sound');
 
 let city: City | null = null;
 let view = (stage.dataset.view ?? 'home') as ViewId;
-let opener: HTMLElement | null = null;
+let opener: HTMLElement | null = null, over: string | null = null;
+let sound: Sound | null = null;
 /** Page titles, written into the page so that both ways of arriving show the same one. */
 const titles = new Map([...document.querySelectorAll<HTMLElement>('#panels [data-title]')].map((p) => [p.dataset.panel, p.dataset.title!]));
 const hasPage = (id: string) => !!document.querySelector(`#dock a[data-go="${id}"]`);
@@ -36,7 +39,7 @@ function open(id: ViewId, how: 'click' | 'history' | 'first' = 'click') {
   document.querySelectorAll<HTMLElement>('[data-content]').forEach((c) => { c.hidden = c.dataset.content !== id; });
   document.querySelectorAll<HTMLElement>('#dock [data-go]').forEach((b) => { if (b.dataset.go === id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   tab(id, 'try'); demos[id]?.begin(); contact.place(id); sign.open(id);
-  city?.show(id, how === 'first');
+  sound?.go(id); city?.show(id, how === 'first');
   document.title = id === 'home' ? 'Urri Platforms: software for travel, banking, retail and more' : titles.get(id)!;
   if (how === 'click') {
     if (!preview) history.pushState({ view: id }, '', hasPage(id) ? `/${id}/` : id === 'home' ? '/' : `/#${id}`);
@@ -113,7 +116,7 @@ let time: Time = 'dusk';
 function setTime(to: Time) {
   time = to; stage.dataset.time = to;
   times.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.time === to)));
-  city?.time(to); if (view !== 'home') sign.open(view);
+  sound?.hour(to); city?.time(to); if (view !== 'home') sign.open(view);
   if (!city) poster();
 }
 /** The still picture for this time. It is fetched only when somebody will see it. */
@@ -128,6 +131,39 @@ times.forEach((b) => b.addEventListener('click', () => {
 }));
 const asked = new URLSearchParams(location.search).get('time'), kept = clock.get();
 if (isTime(asked)) setTime(asked); else if (isTime(kept) && kept !== 'dusk') setTime(kept);
+
+// ---- sound ----
+// Nothing is loaded or played before the visitor's first click, tap or key. After that the button decides, and it is remembered.
+const ear = $<HTMLButtonElement>('sound'), saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+let ctx: AudioContext | null = null, wanted = hearing.get() ? hearing.get() === 'on' : !saver, hears = false;
+function showEar(on: boolean) { hears = on; ear.classList.toggle('playing', on); ear.querySelector('span')!.textContent = on ? 'Sound on' : 'Sound off'; ear.title = on ? 'Turn sound off (M)' : 'Turn sound on (M)'; }
+/** Has to run inside a click, tap or key press, or the browser keeps the sound back. */
+async function listen() {
+  if (!('AudioContext' in window)) { ear.hidden = true; return; }
+  ctx ??= new AudioContext({ latencyHint: 'interactive' }); void ctx.resume(); showEar(true);
+  try {
+    const { createSound } = await import('./sound');
+    if (!sound) { sound = createSound(ctx, matchMedia('(pointer: coarse)').matches); sound.hour(time); sound.go(view); if (debug) (window as unknown as Record<string, unknown>).__sound = sound; }
+    sound.on(hears); reading();
+  } catch (why) { if (debug) console.error(why); showEar(false); }
+}
+function toggleSound() { wanted = !hears; hearing.set(wanted ? 'on' : 'off'); if (wanted) void listen(); else { showEar(false); sound?.on(false); } say(wanted ? 'Sound is on.' : 'Sound is off.'); }
+ear.addEventListener('click', toggleSound);
+const wake = (e: Event) => {
+  if (e instanceof KeyboardEvent && (['Escape', 'Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key) || e.key.toLowerCase() === 'm')) return;
+  removeEventListener('click', wake, true); removeEventListener('keydown', wake, true);
+  if (wanted && !hears && !(e.target instanceof Element && e.target.closest('#sound'))) void listen();
+};
+addEventListener('click', wake, true); addEventListener('keydown', wake, true);
+document.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'm' && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target as Element).matches('input:not([type=radio], [type=range]), textarea, select')) toggleSound(); });
+document.addEventListener('visibilitychange', () => { if (hears) sound?.on(!document.hidden); });
+const reading = () => sound?.reading(stage.getBoundingClientRect().bottom < innerHeight * 0.35);
+addEventListener('scroll', reading, { passive: true });
+// small sounds for the controls: quiet, and never two at once with a building's own
+document.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('button, .btn, summary, a[href]'); if (b && b !== ear && !b.matches('[data-dish], [data-member]')) sound?.ui('tap', { rate: b.matches('.btn') ? 0.88 : 1.05 }); });
+let ticked = 0;
+document.addEventListener('input', (e) => { const t = e.target as HTMLInputElement; if (t.type === 'range' && performance.now() - ticked > 45) { ticked = performance.now(); sound?.ui('tick', { rate: 0.75 + ((Number(t.value) - Number(t.min)) / (Number(t.max) - Number(t.min))) * 0.6 }); } else if (t.type === 'radio') sound?.ui('tap', { rate: 1.2, gain: 0.8 }); });
+document.querySelectorAll<HTMLElement>('[data-dish]').forEach((b, i) => b.addEventListener('click', () => sound?.ui('tap', { rate: 0.95 + i * 0.09 })));
 
 // ---- 3D on and off ----
 const toggle = $<HTMLButtonElement>('toggle3d');
@@ -152,17 +188,18 @@ async function start() {
       tier: quality === 'high' || quality === 'medium' || quality === 'low' ? quality : undefined,
       startTier: coarse ? 'medium' : 'high',
       onPick: (id) => { opener = null; open(id); },
-      onHover: (id) => { city?.hover(id); labels.forEach((l, k) => l.classList.toggle('hot', k === id)); },
+      onHover: (id) => { if (id && id !== over && view === 'home') sound?.ui('hover', { rate: 0.8 + ([...labels.keys()].indexOf(id) % 6) * 0.08 }); over = id; city?.hover(id); labels.forEach((l, k) => l.classList.toggle('hot', k === id)); },
       onSlow: () => { $('slow').hidden = false; },
       onSign: sign.move,
+      onFrame: (camera, dt) => sound?.frame(camera, dt),
     });
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); still('The 3D view stopped, so a still picture is shown.'); });
     sign.open(view); if (view === 'home') city.intro(); else { city.show(view, true); demos[view]?.rejoin(); }
     stage.dataset.mode = 'live';
     requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('live')));
-    if (location.search.includes('debug')) (window as unknown as Record<string, unknown>).__city = city;
+    if (debug) (window as unknown as Record<string, unknown>).__city = city;
   } catch (why) {
-    if (location.search.includes('debug')) console.error(why);
+    if (debug) console.error(why);
     still('3D is not available on this device, so a still picture is shown.');
   }
 }

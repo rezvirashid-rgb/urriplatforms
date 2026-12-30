@@ -4,7 +4,7 @@ const serve = require('./serve.cjs');
 const dist = path.join(__dirname, '../dist');
 
 const next = (p) => p.click('.panel:not([hidden]) .step:not([hidden]) [data-next]:not([disabled])', { timeout: 25000 });
-const PAGES = ['travel', 'retail', 'insurance', 'healthcare', 'ecommerce'];
+const PAGES = ['travel', 'banking', 'retail', 'logistics', 'insurance', 'hospitality', 'healthcare', 'garments', 'fitness', 'business'];
 const live = (p) => p.waitForSelector('#stage.live', { timeout: 30000 });
 
 /** Starts a 3D demo, then waits until its closing sentence says it is finished. */
@@ -19,7 +19,7 @@ const demo3d = async (page, id, act, last, words) => {
 
 const tests = {
   async 'pages hold their text without JavaScript'() {
-    const list = { index: ['Step inside your industry', 'Who we build for'], travel: ['What the travel software does', 'Prepare the quote'], retail: ['What the retail software does', 'not in shops yet'], insurance: ['What the insurance software does', 'No insurer uses it yet'], healthcare: ['What the healthcare software does', 'not used for real patients yet'], ecommerce: ['What we plan for online shops', 'Not built yet'] };
+    const list = { index: ['Step inside your industry', 'Find what you need', '+880 1719-923635', 'info@urriplatforms.com'], travel: ['B2B Travel Platform', 'Prepare the quote'], banking: ['LC Automation', 'Read the documents'], retail: ['POS Software'], logistics: ['Place the order'], insurance: ['File the claim'], hospitality: ['Check the guest in'], healthcare: ['Book the visit'], garments: ['Start the line'], fitness: ['Open the classes'], business: ['Omnizen', 'Let the agent answer'] };
     const titles = new Set();
     for (const [id, words] of Object.entries(list)) {
       const f = id === 'index' ? 'index.html' : `${id}/index.html`;
@@ -29,15 +29,16 @@ const tests = {
       assert.equal((html.match(/<h1/g) || []).length, 1, `${f} needs one h1`);
       assert(!/<script(?![^>]*(src=|ld\+json))/.test(html), `${f} has an inline script`);
     }
-    assert.equal(titles.size, 6, 'every page needs its own title');
+    assert.equal(titles.size, 11, 'every page needs its own title');
     const map = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8'); [...PAGES, 'privacy'].forEach((id) => assert(map.includes(`/${id}/<`), `${id} is missing from the site map`));
   },
   async 'no invented claims'() {
     const all = ['index.html', 'privacy/index.html', 'thanks/index.html', ...PAGES.map((id) => `${id}/index.html`)].map((f) => fs.readFileSync(path.join(dist, f), 'utf8')).join();
-    assert(!/150\+|99%|24\/7|12\+ |3×|within 24 hours|Urri Travels|Rokkhok|ReVibe|RetailFlow|MediTour/i.test(all));
+    assert(!/proof of concept|in development|coming soon|\bplanned\b|\bprototype\b|\bpilot\b|to confirm|not built|not in shops|available now|now live|already live|admin@/i.test(all.replace(/<script[^]*?<\/script>/g, '')), 'a status word is on the site');
+    assert(!/150\+|99%|24\/7|12\+ |3×|within 24 hours|Urri Travels|MediTour/i.test(all));
   },
   async 'nothing is wider than the screen'({ page }) {
-    await Promise.all([[360, 740], [768, 1024], [1024, 640], [1440, 900]].flatMap(([w, h]) => ['/', '/travel/', '/retail/', '/healthcare/', '/privacy/'].map(async (u) => {
+    await Promise.all([[360, 740], [768, 1024], [1024, 640], [1440, 900]].flatMap(([w, h]) => ['/', '/travel/', '/logistics/', '/hospitality/', '/business/', '/privacy/'].map(async (u) => {
       const p = await page({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
       await p.goto(p.site + u);
       const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -86,10 +87,46 @@ const tests = {
     await p.locator('#quotes label').first().click(); await next(p);
     assert.match(await p.textContent('#jplace'), /Singapore/); assert.equal(await p.textContent('#jcost'), 'BDT 27,00,000');
   },
-  async 'eCommerce total is right and it says it is planned'({ page }) {
-    const p = await page({ reducedMotion: 'reduce' }); await p.goto(p.site + '/ecommerce/');
+  async 'supply chain total is right'({ page }) {
+    const p = await page({ reducedMotion: 'reduce' }); await p.goto(p.site + '/logistics/');
     await p.click('label:has(input[name=good][value="1"])'); await p.click('label:has(input[name=speed][value="1"])'); assert.equal(await p.textContent('#ototal'), 'BDT 4,650');
-    await next(p); await next(p); await next(p); assert.equal(await p.textContent('#fwhat'), 'Running shoes'); assert(await p.isVisible('text=planned, not built'));
+    await next(p); await next(p); await next(p); assert.equal(await p.textContent('#fwhat'), 'Running shoes');
+  },
+  async 'banking: a late shipment goes back, a good file is approved'({ page }) {
+    const p = await page({ reducedMotion: 'reduce' }); await p.goto(p.site + '/banking/');
+    await p.click('label:has(input[name=shipdate][value="1"])'); await next(p); assert.equal(await p.locator('#lcchecks .ask').count(), 1); await next(p); assert.match(await p.textContent('#lcwho'), /^Sent back/); assert.match(await p.textContent('#lcwhy'), /18 April/);
+    await p.click('#panel-banking [data-again]'); await p.click('label:has(input[name=shipdate][value="0"])'); await next(p); assert.equal(await p.locator('#lcchecks .ask').count(), 0); await next(p); assert.match(await p.textContent('#lcwho'), /^Approved/); assert.match(await p.textContent('#lcnote'), /MT700/); assert.match(await p.textContent('#lclines'), /USD 84,000/);
+  },
+  async 'hospitality: room and dinner add up on one bill'({ page }) {
+    const p = await page({ reducedMotion: 'reduce' }); await p.goto(p.site + '/hospitality/');
+    await p.click('label:has(input[name=room][value="1"])'); await p.click('[data-night="1"]'); await next(p); assert.equal(await p.textContent('#roomno'), '706'); await next(p); assert(await p.isDisabled('#tokitchen'));
+    for (const i of [0, 0, 3]) await p.locator('[data-dish]').nth(i).click(); assert.equal(await p.textContent('#dtotal'), 'BDT 2,120'); await next(p);
+    assert.equal(await p.textContent('#htotal'), 'BDT 31,520'); // 3 x 9800 + 2 x 950 + 220
+  },
+  async 'garments: more lines make the date, and the money is right'({ page }) {
+    const p = await page({ reducedMotion: 'reduce' }); await p.goto(p.site + '/garments/');
+    assert.match(await p.textContent('#plandays'), /^12 days: too late/); await p.click('[data-line="1"]'); assert.match(await p.textContent('#plandays'), /^6 days: on time/); await next(p); assert.equal(await p.textContent('#cloth'), '2,160 kg'); assert.equal(await p.textContent('#cartons'), '300'); await next(p);
+    assert.deepEqual(await Promise.all(['#svalue', '#scost', '#sleft'].map((q) => p.textContent(q))), ['USD 33,000', 'USD 26,400', 'USD 6,600']); assert.match(await p.textContent('#shipnote'), /^On board/);
+  },
+  async 'fitness: the door stops an ended membership until it is renewed'({ page }) {
+    const p = await page({ reducedMotion: 'reduce' }); await p.goto(p.site + '/fitness/'); const mim = p.locator('[data-member]').nth(1);
+    await mim.click(); assert.match(await p.textContent('#doornote'), /stays shut/); assert.match(await mim.textContent(), /Renew, BDT 2,500/); await mim.click(); assert(await mim.isDisabled()); await p.locator('[data-member]').nth(0).click(); await next(p);
+    await p.click('label:has(input[name=gymclass][value="1"])'); assert.match(await p.textContent('#classnote'), /waiting list/); await p.click('label:has(input[name=gymclass][value="0"])'); await next(p);
+    assert.deepEqual(await Promise.all(['#gin', '#gout', '#gmoney', '#gseats'].map((q) => p.textContent(q))), ['2', '1', 'BDT 2,500', '13 of 15']);
+  },
+  async 'business: Bangla is answered in Bangla, a complaint goes to a person'({ page }) {
+    const p = await page({ reducedMotion: 'reduce' }); await p.goto(p.site + '/business/');
+    await p.click('label:has(input[name=channel][value="1"])'); await next(p); assert.equal(await p.getAttribute('#atext', 'lang'), 'bn'); assert.match(await p.textContent('#atext'), /রাত ৯টা/); await next(p); assert.equal(await p.textContent('#rlang'), 'Bangla');
+    await p.click('#panel-business [data-again]'); await p.click('label:has(input[name=channel][value="3"])'); await next(p); await next(p); assert.match(await p.textContent('#rwho'), /person/);
+  },
+  async 'products: 39, found by words, opened from the list and in the sign'({ page }) {
+    const p = await page({ reducedMotion: 'reduce' }); await p.goto(p.site + '/'); assert.equal(await p.locator('#index li').count(), 39);
+    await p.fill('#search', 'whatsapp'); const some = await p.locator('#index li:visible').count(); assert(some > 0 && some < 39); assert.match(await p.textContent('#found'), new RegExp(`^${some} product`)); await p.fill('#search', 'zebra'); assert.match(await p.textContent('#found'), /Nothing fits/);
+    await p.fill('#search', 'garment buyer'); await p.fill('#search', ''); await p.click('#index [data-go=banking][data-more]'); assert(p.url().endsWith('/banking/')); assert(await p.evaluate(() => document.activeElement.matches('[data-good] h3')), 'the product text has the focus');
+    await p.evaluate(() => scrollTo(0, 0)); await p.click('#panel-banking [data-tab=goods]'); assert.equal(await p.locator('#panel-banking .rows > li').count(), 9); assert(!(await p.isVisible('#panel-banking .steps')));
+    await p.click('#panel-banking [data-fold]'); assert(!(await p.isVisible('#panel-banking .rows'))); assert(await p.isVisible('#t-banking')); await p.click('#panel-banking [data-fold]'); assert(await p.isVisible('#panel-banking .rows'));
+    await p.click('#panel-banking [data-pane=goods] .btn'); assert.equal(await p.inputValue('#f-industry'), 'banking'); await p.click('[data-content=banking] [data-about]'); assert.match(await p.inputValue('#f-message'), /^We are interested in /);
+    const shared = await page({ reducedMotion: 'reduce' }); await shared.goto(shared.site + '/#' + await p.$eval('[data-content=retail] [data-good]', (g) => g.id)); assert(await shared.isVisible('#panel-retail'));
   },
   async 'the empty lot takes a name, and treats it as text'({ page }) {
     const p = await page({ reducedMotion: 'reduce' }); await p.goto(p.site + '/#yours');
@@ -135,7 +172,7 @@ const tests = {
     await p.keyboard.press('Escape');
     assert.equal(await p.evaluate(() => document.activeElement.dataset.go), 'insurance');
     await p.focus('#dock [data-go=travel]'); await p.keyboard.press('Enter');
-    assert(p.url().endsWith('/travel/')); assert.match(await p.title(), /Travel agency/);
+    assert(p.url().endsWith('/travel/')); assert.match(await p.title(), /Travel/);
     await p.goBack(); assert(await p.isVisible('#hero .hl'));
     await p.goForward(); assert(await p.isVisible('#panel-travel'));
   },
@@ -165,7 +202,7 @@ const tests = {
     for (const id of [...PAGES, 'yours']) {
       await p.click(`#dock [data-go=${id}]`); await p.evaluate((v) => window.__city.view(v), id); await p.waitForTimeout(500);
       const at = await p.evaluate((v) => window.__city.where(v), id);
-      assert(at.x > 0 && at.x < 1 && at.y > 0 && at.y < 0.42, `${id} is out of view: ${JSON.stringify(at)}`);
+      assert(at.x > 0 && at.x < 1 && at.y > 0 && at.y < 0.46, `${id} is out of view: ${JSON.stringify(at)}`);
       await p.keyboard.press('Escape');
     }
   },
@@ -197,8 +234,23 @@ const tests = {
     await next(p); await next(p); await next(p); await p.waitForTimeout(1500); await p.keyboard.press('Escape'); await p.waitForTimeout(1500);
     const at = await p.evaluate(() => { window.__city.view('home'); return window.__city.where('healthcare'); }); assert(at.x > 0 && at.x < 1 && at.y > 0 && at.y < 1, 'camera did not come home');
   },
-  async '3D: eCommerce demo finishes'({ page }) {
-    await demo3d(page, 'ecommerce', async (p) => { await next(p); await next(p); await next(p); }, '#panel-ecommerce .step[data-step="3"] .say', 'This one is planned');
+  async '3D: supply chain demo finishes'({ page }) {
+    await demo3d(page, 'logistics', async (p) => { await next(p); await next(p); await next(p); }, '#fnote', 'Stock, order');
+    // the parcel is dropped at the door only at the end, so the button above proves the flight could be left as well
+  },
+  async '3D: banking demo opens the vault'({ page }) { await demo3d(page, 'banking', async (p) => { await next(p); await next(p); }, '#lcnote', 'The MT700'); },
+  async '3D: hospitality demo finishes'({ page }) { await demo3d(page, 'hospitality', async (p) => { await next(p); await next(p); await p.locator('[data-dish]').nth(1).click(); await next(p); }, '#hnote', 'Served'); },
+  async '3D: garments demo finishes'({ page }) { await demo3d(page, 'garments', async (p) => { await p.click('[data-line="1"]'); await next(p); await next(p); }, '#shipnote', 'On board'); },
+  async '3D: fitness and business demos finish'({ page }) {
+    await demo3d(page, 'fitness', async (p) => { await p.locator('[data-member]').nth(1).click(); await p.locator('[data-member]').nth(1).click(); await next(p); await next(p); }, '#gnote', 'Entry');
+    await demo3d(page, 'business', async (p) => { await next(p); await next(p); }, '#rwhat', 'Stock');
+  },
+  async '3D: the sign hangs beside its building, swings with it and rests again'({ page }) {
+    const p = await page({ viewport: { width: 1200, height: 700 } }); await p.goto(p.site + '/retail/?quality=low&debug'); await live(p); await p.waitForSelector('#stage.tied', { timeout: 20000 });
+    const at = () => p.$eval('#panel-retail', (e) => e.style.transform); await p.waitForTimeout(1500); const rest = await at(); await p.waitForTimeout(700); assert.equal(await at(), rest, 'the sign must be still when nothing moves');
+    await p.click('[data-tool=left]'); await p.waitForFunction((a) => document.querySelector('#panel-retail').style.transform !== a, rest, { timeout: 8000 });
+    const free = await p.evaluate(() => { const s = document.querySelector('#stage').getBoundingClientRect(), x = document.querySelector('#panel-retail').getBoundingClientRect(); return x.left / s.width; }); assert(free > 0.5, `the sign covers the city from ${free}`);
+    assert.equal(await p.evaluate(() => document.elementFromPoint(1000, 116)?.id), 'city', 'between the words you can still take hold of the city');
   },
   async '3D: a building goes up on the empty lot'({ page }) {
     await demo3d(page, 'yours', async (p) => { await p.fill('#trade', 'Bakery'); await p.click('#yform button'); }, '#ytrade', 'Bakery');

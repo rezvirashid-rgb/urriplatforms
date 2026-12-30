@@ -48,7 +48,7 @@
 .s-retail { --acc: #ff9db0; --deep: #9c0f36; --face: 'Tilt Neon', sans-serif; --ts: clamp(72px, 7vw, 118px); --r: 24px; --glass: 38 10 48; }
 .stage:not([data-time=day]) .s-retail .word { color: #ffe9ed; text-shadow: 0 0 6px #ff6d8a, 0 0 22px #ff3d68, 0 0 58px rgb(255 61 104 / .8); } .s-retail .word i { animation: neon 1.5s both steps(1); } @keyframes neon { 0% { opacity: .12; } 22% { opacity: 1; } 27% { opacity: .2; } 41% { opacity: 1; } 47% { opacity: .35; } 55%, to { opacity: 1; } }
 /* supply chain: stencilled on a crate */
-.s-logistics { --acc: #ffb14a; --deep: #7a3500; --face: 'Saira Stencil One', sans-serif; --ts: clamp(42px, 4vw, 66px); --r: 0px; --glass: 34 20 30; }
+.s-logistics { --acc: #ffb14a; --deep: #7a3500; --face: 'Saira Stencil One', sans-serif; --ts: clamp(38px, 3.5vw, 56px); --r: 0px; --glass: 34 20 30; }
 .s-logistics .ptitle { text-transform: uppercase; padding-bottom: 14px; background: repeating-linear-gradient(-45deg, var(--acc) 0 12px, #1c1230 12px 24px) 0 100% / 100% 8px no-repeat; } .s-logistics .word i { animation-name: stampin; } @keyframes stampin { from { opacity: 0; scale: 1.9; } }
 /* insurance: a calm, formal hand */
 .s-insurance { --acc: #cfc0ff; --deep: #3a0c96; --face: 'DM Serif Display', serif; --ts: clamp(56px, 5.4vw, 90px); --r: 22px 22px 60px 22px; --glass: 34 18 88; }
@@ -124,3 +124,6 @@
   .s-healthcare .ptitle::after { height: 18px; }
   .stage:not([data-view=home])::before { background: linear-gradient(0deg, color-mix(in srgb, var(--shade) 88%, transparent), color-mix(in srgb, var(--shade) 48%, transparent) 38%, transparent 60%); }
 }
+/* the main button of a step stays in reach when the glass scrolls */
+.body .step > .btn.full { position: sticky; bottom: -2px; z-index: 1; box-shadow: 0 0 0 6px rgb(var(--glass) / .5); }
+.tabs > [data-tab]:first-child:nth-last-child(2) { display: none; }

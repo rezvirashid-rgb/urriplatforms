@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cue, hum } from '../cue';
 import { Kit, slab, type Materials } from '../kit';
 import { acts } from '../act';
 import { ITEMS } from '../../data/demos';
@@ -103,12 +104,13 @@ export function makeStore(mats: Materials, calm: boolean) {
       let seen = false;
       act.run(1.9, (u) => {
         if (u < 0.32) { const a = u / 0.32; item.position.set(THREE.MathUtils.lerp(from.x, -5, a), from.y + (1.35 - from.y) * a + Math.sin(a * Math.PI) * 1.6, from.z + (6 - from.z) * a); item.rotation.y = a * Math.PI; }
-        else if (u < 0.86) { const a = (u - 0.32) / 0.54; item.position.set(-5 + a * 9.4, 1.35, 6); item.rotation.y = 0; if (!seen && item.position.x > 0) { seen = true; flash = 1; } }
+        else if (u < 0.86) { const a = (u - 0.32) / 0.54; item.position.set(-5 + a * 9.4, 1.35, 6); item.rotation.y = 0; if (!seen && item.position.x > 0) { seen = true; flash = 1; cue('scan', item); } }
         else { const a = (u - 0.86) / 0.14; item.position.set(4.4 + a * 1.6, 1.35 + Math.sin(a * Math.PI) * 2.6 + a * 1.3, 6); item.scale.setScalar(1 - a * 0.7); }
-      }, { ease: 'none', done: () => { item.visible = false; act.run(0.35, (u) => { tillBag.scale.setScalar(0.52 * (1 + Math.sin(u * Math.PI) * 0.16)); }); } });
+      }, { ease: 'none', done: () => { item.visible = false; cue('bag', tillBag); act.run(0.35, (u) => { tillBag.scale.setScalar(0.52 * (1 + Math.sin(u * Math.PI) * 0.16)); }); } });
     },
     receipt(on: boolean) {
       receipt.visible = on;
+      if (on) cue('printer', receipt);
       if (on) act.run(1.5, (u) => { receipt.scale.y = Math.max(u, 0.01); }, { ease: 'power2.out' });
     },
     /** A van arrives and the empty places fill up. */
@@ -120,7 +122,7 @@ export function makeStore(mats: Materials, calm: boolean) {
           next.forEach((goal, p) => { for (let i = levels[p]; i < Math.min(goal, PER_SHELF); i++) {
             const to = slot(p, i); left++;
             const box = pool[nextItem++ % pool.length], own = left <= pool.length;
-            act.run(0.7, (u) => { if (own) { box.visible = u < 1; box.scale.setScalar(1); (box.material as THREE.MeshStandardMaterial).color.set(GOODS[p]); box.position.set(-4.4 + (to.x + 4.4) * u, 1.8 + (to.y - 1.8) * u + Math.sin(u * Math.PI) * 2, 8.4 + (to.z - 8.4) * u); } if (u === 1) put(p, i, 1); }, { delay: n++ * 0.14, done: () => { if (--left === 0) finish(); } });
+            act.run(0.7, (u) => { if (own) { box.visible = u < 1; box.scale.setScalar(1); (box.material as THREE.MeshStandardMaterial).color.set(GOODS[p]); box.position.set(-4.4 + (to.x + 4.4) * u, 1.8 + (to.y - 1.8) * u + Math.sin(u * Math.PI) * 2, 8.4 + (to.z - 8.4) * u); } if (u === 1) put(p, i, 1); }, { delay: n++ * 0.14, done: () => { cue('carton', box, { gain: 0.8 }); if (--left === 0) finish(); } });
           } levels[p] = Math.max(levels[p], Math.min(goal, PER_SHELF)); });
           const finish = () => { done(); act.run(2.4, (u) => { van.position.x = -3 + u * 14; van.scale.setScalar(Math.max(0.01, Math.min(1, (1 - u) * 5))); }, { delay: 0.6, ease: 'power2.in', done: () => { van.visible = false; } }); };
           if (!left) finish();
@@ -129,11 +131,12 @@ export function makeStore(mats: Materials, calm: boolean) {
     },
     reset() { act.stop(); pool.forEach((m) => { m.visible = false; }); receipt.visible = van.visible = false; tillBag.scale.setScalar(0.52); api.stock(ITEMS.map((i) => i.stock)); },
   };
+  let vx = van.position.x, roll = 0; hum('van', van, () => (van.visible ? 0.25 + Math.min(0.75, roll * 0.12) : 0), () => 0.85 + Math.min(0.7, roll * 0.06));
   const m = new THREE.Matrix4();
   return {
     group, api,
     tick(t: number, dt: number) {
-      flash = Math.max(0, flash - dt * 2.5);
+      flash = Math.max(0, flash - dt * 2.5); if (dt) { roll += (Math.abs(van.position.x - vx) / dt - roll) * 0.2; vx = van.position.x; }
       (beam.material as THREE.MeshBasicMaterial).opacity = 0.28 + Math.sin(t * 5) * 0.08 + flash * 0.6;
       roofBag.rotation.y = Math.sin(t * 0.5) * 0.7; roofBag.position.y = 9.2 + Math.sin(t * 1.1) * 0.12;
       for (let i = 0; i < N; i++) {

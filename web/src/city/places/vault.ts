@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cue, hum } from '../cue';
 import { Kit, slab, type Materials } from '../kit';
 import { acts, spring } from '../act';
 
@@ -91,18 +92,18 @@ export function makeVault(mats: Materials, calm: boolean) {
   const api = {
     /** The claim arrives from the city. */
     file() {
-      busy = true; doc.visible = true; doc.scale.setScalar(1);
+      busy = true; doc.visible = true; doc.scale.setScalar(1); cue('paper', doc, { delay: 0.2 }); cue('paper', doc, { delay: 1.3, gain: 0.7 });
       act.run(1.8, (u) => { const p = above(0); doc.position.set(-15 + (p.x + 15) * u, 13 + (p.y - 13) * u + Math.sin(u * Math.PI) * 2, 13 + (p.z - 13) * u); }, { ease: 'power2.out' });
       act.run(0.8, (u) => setOpen(openness * (1 - u)));
     },
     /** One rule has been checked. `ok` false means a person has to look. */
-    check(i: number, ok: boolean) { busy = true; doc.visible = true; from.copy(above(i)); const a = doc.position.clone(), b = from.clone(); act.run(0.5, (u) => { doc.position.lerpVectors(a, b, u); if (u > 0.7) lamp(i, ok ? YES : ASK); }); },
+    check(i: number, ok: boolean) { busy = true; doc.visible = true; cue(ok ? 'ok' : 'ask', lamps[i], { rate: 1 + i * 0.06, delay: calm ? 0 : 0.35 }); from.copy(above(i)); const a = doc.position.clone(), b = from.clone(); act.run(0.5, (u) => { doc.position.lerpVectors(a, b, u); if (u > 0.7) lamp(i, ok ? YES : ASK); }); },
     decide() {
-      busy = true;
+      busy = true; cue('dome', emblem);
       act.run(1.6, setOpen, { ease: spring });
       const a = doc.position.clone(); act.run(1.5, (u) => { doc.position.set(a.x * (1 - u), a.y + (6 - a.y) * u + Math.sin(u * Math.PI) * 6, a.z * (1 - u)); doc.scale.setScalar(1 - u * 0.95); }, { delay: 0.4, done: () => { doc.visible = false; } });
     },
-    pay(done: () => void) { busy = true; doc.visible = false; setOpen(1); coins.visible = true; act.run(3.2, pour, { ease: 'none', done }); },
+    pay(done: () => void) { busy = true; doc.visible = false; setOpen(1); coins.visible = true; cue('coins', emblem); act.run(3.2, pour, { ease: 'none', done }); },
     reset() { act.stop(); busy = false; doc.visible = coins.visible = false; lamps.forEach((_, i) => lamp(i, OFF)); setOpen(0); },
   };
   setOpen(0);

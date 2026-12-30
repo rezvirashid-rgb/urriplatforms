@@ -1,3 +1,4 @@
+import { cue } from '../city/cue';
 import { check, INDUSTRIES, type Field } from '../../../shared/enquiry';
 import { EMAIL } from '../data/places';
 
@@ -43,7 +44,7 @@ export function setupContact(calm: () => boolean, preview: boolean) {
   });
   function done(name: string, email: string) {
     $('sent-title').textContent = `Thank you, ${name}`; $('sent-to').textContent = email;
-    form.hidden = true; $('sent').hidden = false; $('sent-title').focus({ preventScroll: true });
+    cue('reply'); form.hidden = true; $('sent').hidden = false; $('sent-title').focus({ preventScroll: true });
     form.reset(); tried = chosen = false; last = ''; show({});
   }
   $('more').addEventListener('click', () => { $('sent').hidden = true; form.hidden = false; input('name').focus(); });
