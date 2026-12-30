@@ -1,6 +1,6 @@
 # Urri Platforms: 3D business district plan
 
-Status, 23 December 2026: phases 1 and 2 are built: all six buildings with their demos, plus day, sunset and night. From phase 3, the contact form, its service ([`service/`](../service/README.md)) and a privacy page are built and tested against a stand-in for HubSpot. The real HubSpot is connected when the server exists. Pages per product and phases 4 and 5 have not started. eCommerce is shown as an idea because no product exists yet.
+Status, 30 December 2026: phases 1 to 3 are built: eleven places (ten industries and the empty lot), 39 products, day, sunset and night, spatial sound, the contact form with its service ([`service/`](../service/README.md)) and a privacy page. The server drafts in `deploy/` are paused. Nothing is on urriplatforms.com yet.
 
 ## The idea
 
@@ -8,20 +8,24 @@ The home page is a small city at dusk. Each industry has its own building, shape
 
 ## The buildings
 
-| Industry | Building | Always moving | When clicked, the visitor can | Product behind it | Stage today |
-|---|---|---|---|---|---|
-| Travel | Airport terminal and control tower | Planes take off, route lines glow | Pick a destination and follow a trip from quote to ticket | Urri Travels CRM | Runs; outside services in sandbox |
-| Retail | Glass department store | Shoppers, shelves refilling | Scan items, print a receipt, see stock drop | RetailFlow | In development |
-| Insurance | Domed vault | A shield of light opens and closes | File a claim and watch it being decided | Rokkhok | Proof of concept done, core platform growing |
-| Healthcare | Hospital with helipad | Heartbeat line runs round the facade | Book a doctor, compare treatment abroad | ReVibe Care | Proof of concept |
-| eCommerce | Parcel warehouse | Conveyors and delivery drones | Place an order and follow the parcel | None found in the repositories opened | To be decided |
-| All industries | Urri Platforms tower, in the U shape of the Platforms mark | Light runs from the tower to every building | See how the systems connect, contact the team | ERP and custom work | ERP is in use internally |
-| "Many more" | Empty lots with cranes | A building rises on hover | Name their industry and send an enquiry | Contact form | New |
+| Industry | Building | Always moving | When clicked, the visitor can | Its sound |
+|---|---|---|---|---|
+| Travel | Airport terminal and control tower | Planes take off, route lines glow | Follow a trip from quote to ticket | Terminal hall, flap board, jet passing by |
+| Banking | Stepped bank with a vault door | A gold coin turns on the roof | Prepare a letter of credit and let an officer decide | Marble hall, clock, the vault door |
+| Retail | Glass department store | Shoppers, shelves refilling | Scan items, print a receipt, see stock drop | Shop floor, scanner, printer |
+| Supply chain | Parcel warehouse | Conveyors and delivery drones | Place an order and follow the parcel | Rollers, tape, drone |
+| Insurance | Domed vault | A shield of light opens and closes | File a claim and watch it being decided | Calm hall, glass, the dome opening |
+| Hospitality | Hotel with a terrace | A lift rides up the outside | Check a guest in, take dinner, print one bill | Restaurant, piano, bell and lift |
+| Healthcare | Hospital with helipad | Heartbeat line runs round the facade | Book a doctor, compare treatment abroad | Quiet ward, monitor, helicopter |
+| Garments | Mill with a giant needle and a ship | Shirts travel round the roof | Plan a line, sew an order, ship it | Sewing machines, containers, ship horn |
+| Fitness | Round gym with a track | Runners and a barbell | Let members in, fill a class | Treadmills, weights, music next door |
+| Business and AI | Urri Platforms tower | Light runs to every building | Let one inbox and an AI agent answer | High office, wind, soft messages |
+| Yours | Empty lot with a crane | A building rises | Name their industry and send an enquiry | Building site |
 
 Rules:
 
 - Product demos in the district are scripted, with made-up data, and are labelled as demos.
-- Each product shows its true stage. A proof of concept is never presented as a finished product.
+- The site says nothing about the stage of a product (owner's decision, 30 December 2026). A check fails if a status word appears.
 - No statistic, client name or review appears unless it is real.
 
 ## Using it
@@ -31,7 +35,8 @@ Rules:
 - Every building has its own address, such as `/travel`, that can be shared and opened directly.
 - "Skip 3D" is always visible. Visitors who ask their device for less motion get still images.
 - Text, menu and contact button appear first. The city loads after them.
-- Sound is off unless the visitor turns it on.
+- Sound starts with the visitor's first click, never before. A button and the M key turn it off, and that is remembered. Nothing is downloaded for it until then.
+- The words stand beside the building without a panel behind them, in lettering made for that industry, and swing with the building. "Hide text" clears the view.
 
 ## Brand
 
@@ -52,6 +57,7 @@ Taken from the Urri Travels and Urri Group websites, replacing the teal and blue
 | Buildings | Modelled in code, stylised | Small downloads and no 3D artist needed. An artist's models can replace them later |
 | Contact form | Small Fastify service with SQLite, in `service/` | Saves the enquiry first, then sends it to HubSpot, as urrigroup.com already does |
 | Server | Ubuntu LTS, Docker Compose, Caddy | Automatic HTTPS and easy rollback |
+| Sound | Web Audio, 98 sounds made by `web/sound/render.py` | No licences to clear; every sound sits at its place in 3D and is fired by the movement it belongs to |
 | Tests | Playwright | Checks clicks, keyboard use, phone layouts and fallback on every change |
 
 React is left out: it adds weight and this site does not need it.
@@ -103,12 +109,12 @@ Each phase ends with something to look at and a go-ahead.
 | 3D is slow on cheap phones | Quality levels, still-image fallback, tested from phase 1 |
 | Visitors enjoy the city but do not enquire | Contact button always visible; every demo ends with one clear next step |
 | Search engines cannot read 3D | All content exists as normal pages |
-| Early products oversold | Stage label on every product |
+| A visitor asks for a product that is not ready | The site shows no stages, so the team has to say it in the first reply |
 
 ## Needed from the owner
 
-1. Which products may be shown publicly, and under which names.
-2. What to show for eCommerce.
+1. Whether the bKash monitoring tool may carry that name. The site calls it Transaction Monitoring.
+2. Mail for `info@urriplatforms.com`: the domain has no mail server yet.
 3. An official Urri Platforms logo, or approval of the provisional U mark.
 4. VPS provider, size and operating system, before phase 4. No passwords in chat.
 5. Any real figures or client names that may be published.
