@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
+import { EMAIL } from '../data/places';
 ---
 <!-- Shown to visitors whose browser runs no JavaScript -->
 <Base title="Not sent | Urri Platforms" description="Your message was not sent." path="/not-sent/" hidden>
-  <body class="lost"><main><h1>Your message was not sent</h1><p>Please go back, check your name, email and message, and try again. You can also write to admin@urriplatforms.com.</p><a class="btn" href="/">Back to the city</a></main></body>
+  <body class="lost"><main><h1>Your message was not sent</h1><p>Please go back, check your name, email and message, and try again. You can also write to {EMAIL}.</p><a class="btn" href="/">Back to the city</a></main></body>
 </Base>

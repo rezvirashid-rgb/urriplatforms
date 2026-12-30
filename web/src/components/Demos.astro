@@ -1,10 +1,10 @@
 ---
 import Panel from './Panel.astro';
-import { ITEMS, CLAIMS, COVER, SLOTS, WARDS, GOODS_ONLINE, SPEEDS } from '../data/demos';
+import { ITEMS, CLAIMS, COVER, SLOTS, WARDS, GOODS_ONLINE, SPEEDS, IMPORTS, SHIPDATES, ROOMS, DISHES, SHIRTS, MEMBERS, CLASSES, CHANNELS } from '../data/demos';
 interface Props { view: string }
 const { view } = Astro.props;
 ---
-<Panel id="retail" name="Retail" lead="You are at the till. Scan what the customer brings." steps={['Till', 'Receipt', 'Shelves', 'Delivery']} view={view}>
+<Panel id="retail" lead="You are at the till. Scan what the customer brings." steps={['Till', 'Receipt', 'Shelves', 'Delivery']} view={view}>
   <div class="step" data-step="0">
     <div class="goods" role="group" aria-label="Scan an item">
       {ITEMS.map((it) => <button type="button" data-scan><svg viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="5" fill={it.tone} stroke="none" /></svg><b>{it.name}</b><small></small><i></i></button>)}
@@ -30,7 +30,7 @@ const { view } = Astro.props;
   </div>
 </Panel>
 
-<Panel id="insurance" name="Insurance" lead="A customer needs help today. File the claim and follow it to a decision." steps={['Claim', 'Checks', 'Decision', 'Payout']} view={view}>
+<Panel id="insurance" lead="A customer needs help today. File the claim and follow it to a decision." steps={['Claim', 'Checks', 'Decision', 'Payout']} view={view}>
   <div class="step" data-step="0">
     <fieldset class="cities"><legend>What happened?</legend>
       {CLAIMS.map((c, i) => <label><input type="radio" name="claim" value={i} checked={i === 0} /><span><b>{c.name}</b><small>Own share {c.share.toLocaleString('en-IN')}</small></span></label>)}
@@ -56,7 +56,7 @@ const { view } = Astro.props;
   </div>
 </Panel>
 
-<Panel id="healthcare" name="Healthcare" lead="Book a doctor for someone in the family, then see what comes next." steps={['Doctor', 'Visit', 'Compare', 'Journey']} view={view}>
+<Panel id="healthcare" lead="Book a doctor for someone in the family, then see what comes next." steps={['Doctor', 'Visit', 'Compare', 'Journey']} view={view}>
   <div class="step" data-step="0">
     <fieldset class="cities four"><legend>Who do they need to see?</legend>
       {WARDS.map((w, i) => <label><input type="radio" name="ward" value={i} checked={i === 0} /><span><b>{w.name}</b></span></label>)}
@@ -85,7 +85,7 @@ const { view } = Astro.props;
   </div>
 </Panel>
 
-<Panel id="ecommerce" name="eCommerce" lead="Order something and ride along with the parcel." steps={['Order', 'Pack', 'Track', 'Door']} view={view}>
+<Panel id="logistics" lead="Order something and ride along with the parcel." steps={['Order', 'Pack', 'Track', 'Door']} view={view}>
   <div class="step" data-step="0">
     <fieldset class="cities"><legend>What are you buying?</legend>
       {GOODS_ONLINE.map((g, i) => <label><input type="radio" name="good" value={i} checked={i === 0} /><span><b>{g.name}</b><small>BDT {g.price.toLocaleString('en-IN')}</small></span></label>)}
@@ -108,12 +108,12 @@ const { view } = Astro.props;
   </div>
   <div class="step" data-step="3" hidden>
     <div class="card"><b>Delivered</b><dl><div><dt>Parcel</dt><dd id="fwhat"></dd></div><div><dt>Delivery</dt><dd id="fspeed"></dd></div><div><dt>Paid at the door</dt><dd id="ftotal"></dd></div></dl></div>
-    <p class="say">This one is planned, not built. The drone is for fun; your own courier would carry it.</p>
-    <div class="two"><a class="btn" href="#contact" data-enquire="ecommerce">Talk to us</a><button type="button" class="btn ghost" data-again>Order again</button></div>
+    <p class="say" id="fnote">Stock, order and delivery all agree. The drone is for fun; your own vans would carry it.</p>
+    <div class="two"><a class="btn" href="#contact" data-enquire="logistics">Talk to us</a><button type="button" class="btn ghost" data-again>Order again</button></div>
   </div>
 </Panel>
 
-<Panel id="yours" name="Your industry" lead="This lot is empty. Tell us what you run and see it on the map." steps={['Name it', 'Built']} view={view}>
+<Panel id="yours" lead="This lot is empty. Tell us what you run and see it on the map." steps={['Name it', 'Built']} view={view}>
   <div class="step" data-step="0">
     <form id="yform" novalidate>
       <label class="field" for="trade">What do you run?<input id="trade" type="text" maxlength="24" autocomplete="off" placeholder="For example, a bakery" aria-describedby="yerr" /></label>
@@ -128,5 +128,113 @@ const { view } = Astro.props;
     <p class="huge" id="ytrade"></p>
     <p class="say">It is on the map. What it does inside is up to you: tell us what slows you down, and we will say what we would build.</p>
     <div class="two"><a class="btn" href="#contact" data-enquire="yours">Tell us more</a><button type="button" class="btn ghost" data-again>Change it</button></div>
+  </div>
+</Panel>
+
+<Panel id="banking" lead="A garment factory asks the bank to open a letter of credit. Prepare the file, then let an officer decide." steps={['File', 'Checks', 'Officer']} view={view}>
+  <div class="step" data-step="0">
+    <fieldset class="cities"><legend>What is being imported?</legend>
+      {IMPORTS.map((c, i) => <label><input type="radio" name="import" value={i} checked={i === 0} /><span><b>{c.name}</b><small>USD {c.usd.toLocaleString('en-US')}</small></span></label>)}
+    </fieldset>
+    <fieldset class="cities below"><legend>Latest shipment date</legend>
+      {SHIPDATES.map((d, i) => <label><input type="radio" name="shipdate" value={i} checked={i === 0} /><span><b>{d}</b></span></label>)}
+    </fieldset>
+    <p class="note up gap">The sample LC expires on 10 April.</p>
+    <button type="button" class="btn full" data-next>Read the documents</button>
+  </div>
+  <div class="step" data-step="1" hidden>
+    <p class="say">Four papers are read and compared.</p>
+    <ul class="ticks" id="lcchecks"><li></li><li></li><li></li><li></li></ul>
+    <button type="button" class="btn full" id="toofficer" data-next disabled>Give it to an officer</button>
+  </div>
+  <div class="step" data-step="2" hidden>
+    <p class="verdict"><b id="lcwho"></b><span id="lcwhy"></span></p>
+    <table class="quote"><caption class="sr">The file</caption><tbody id="lclines"></tbody></table>
+    <p class="say gap" id="lcnote"></p>
+    <div class="two"><a class="btn" href="#contact" data-enquire="banking">Talk to us</a><button type="button" class="btn ghost" data-again>Open another</button></div>
+    <p class="note">Sample file and dates.</p>
+  </div>
+</Panel>
+
+<Panel id="hospitality" lead="You are at the front desk on a busy evening. A guest has just walked in." steps={['Room', 'Key', 'Dinner', 'Bill']} view={view}>
+  <div class="step" data-step="0">
+    <fieldset class="cities three"><legend>Which room?</legend>
+      {ROOMS.map((r, i) => <label><input type="radio" name="room" value={i} checked={i === 0} /><span><b>{r.name}</b><small>{r.price.toLocaleString('en-IN')}</small></span></label>)}
+    </fieldset>
+    <div class="row"><span id="nightl">Nights</span><div class="count" role="group" aria-labelledby="nightl"><button type="button" data-night="-1" aria-label="One night fewer">−</button><output id="nights">2</output><button type="button" data-night="1" aria-label="One night more">+</button></div></div>
+    <button type="button" class="btn full" data-next>Check the guest in</button>
+  </div>
+  <div class="step" data-step="1" hidden>
+    <ul class="ticks" id="arrive"><li>ID scanned</li><li>Housekeeping says the room is ready</li><li>Key made for room <span id="roomno"></span></li></ul>
+    <p class="say" id="keynote"></p>
+    <button type="button" class="btn full" id="todinner" data-next disabled>Take a dinner order</button>
+  </div>
+  <div class="step" data-step="2" hidden>
+    <div class="goods" role="group" aria-label="Add to the order">{DISHES.map((d) => <button type="button" data-dish><b>{d.name}</b><small>BDT {d.price}</small><i></i></button>)}</div>
+    <p class="sum"><span id="dcount">Nothing yet</span><b id="dtotal">BDT 0</b></p>
+    <button type="button" class="btn full" id="tokitchen" data-next disabled>Send to the kitchen</button>
+  </div>
+  <div class="step" data-step="3" hidden>
+    <table class="quote"><caption>One bill for everything</caption><tbody id="hlines"></tbody><tfoot><tr class="total"><th scope="row">Total</th><td id="htotal"></td></tr></tfoot></table>
+    <p class="say gap" id="hnote"></p>
+    <div class="two"><a class="btn" href="#contact" data-enquire="hospitality">Talk to us</a><button type="button" class="btn ghost" data-again>Next guest</button></div>
+    <p class="note">Sample prices.</p>
+  </div>
+</Panel>
+
+<Panel id="garments" lead="A buyer wants T-shirts in 10 days. Plan the line, sew them and ship on time." steps={['Order', 'Line', 'Ship']} view={view}>
+  <div class="step" data-step="0">
+    <fieldset class="dyes"><legend>Colour</legend>{SHIRTS.map((c, i) => <label class={`dye d${i}`}><input type="radio" name="dye" value={i} checked={i === 0} /><span><em>{c}</em></span></label>)}</fieldset>
+    <label class="slider" for="pieces"><span>Pieces</span><output id="piecesv" for="pieces"></output><input type="range" id="pieces" min="2000" max="30000" step="1000" value="12000" /></label>
+    <div class="row"><span id="linel">Sewing lines</span><div class="count" role="group" aria-labelledby="linel"><button type="button" data-line="-1" aria-label="One line fewer">−</button><output id="lines">1</output><button type="button" data-line="1" aria-label="One line more">+</button></div></div>
+    <p class="verdict" id="plan"><b id="plandays"></b><span id="planwhy"></span></p>
+    <button type="button" class="btn full" data-next>Start the line</button>
+  </div>
+  <div class="step" data-step="1" hidden>
+    <ul class="ticks" id="sew"><li><span id="cloth"></span> of fabric issued from the store</li><li>Cut and sewn</li><li>Quality check: 3 pieces sent back</li><li><span id="cartons"></span> cartons packed</li></ul>
+    <button type="button" class="btn full" id="toship" data-next disabled>Load the ship</button>
+  </div>
+  <div class="step" data-step="2" hidden>
+    <div class="card"><b id="shipday"></b><dl><div><dt>Pieces</dt><dd id="spieces"></dd></div><div><dt>Order value</dt><dd id="svalue"></dd></div><div><dt>Making cost</dt><dd id="scost"></dd></div><div><dt>Left for you</dt><dd id="sleft"></dd></div></dl></div>
+    <p class="say" id="shipnote"></p>
+    <div class="two"><a class="btn" href="#contact" data-enquire="garments">Talk to us</a><button type="button" class="btn ghost" data-again>Next order</button></div>
+    <p class="note">Sample costs and speeds.</p>
+  </div>
+</Panel>
+
+<Panel id="fitness" lead="It is 6 pm and the door is busy. Let members in, then start a class." steps={['Door', 'Class', 'Tonight']} view={view}>
+  <div class="step" data-step="0">
+    <div class="offers people" role="group" aria-label="Who is at the door?">{MEMBERS.map((m, i) => <button type="button" data-member={i}><b>{m.name}</b><small>{m.note}</small><em></em></button>)}</div>
+    <p class="say gap" id="doornote">Tap a member to scan their card.</p>
+    <button type="button" class="btn full" id="toclass" data-next disabled>Open the classes</button>
+  </div>
+  <div class="step" data-step="1" hidden>
+    <fieldset class="offers"><legend class="sr">Which class?</legend>{CLASSES.map((c, i) => <label><input type="radio" name="gymclass" value={i} checked={i === 0} /><span><b>{c.name}</b><em>{c.taken} of {c.seats}</em><small>{c.coach}</small></span></label>)}</fieldset>
+    <p class="say gap" id="classnote"></p>
+    <button type="button" class="btn full" data-next>Finish the evening</button>
+  </div>
+  <div class="step" data-step="2" hidden>
+    <div class="card"><b id="gclass"></b><dl><div><dt>Let in</dt><dd id="gin"></dd></div><div><dt>Stopped at the door</dt><dd id="gout"></dd></div><div><dt>Renewed</dt><dd id="gmoney"></dd></div><div><dt>Seats taken</dt><dd id="gseats"></dd></div></dl></div>
+    <p class="say" id="gnote"></p>
+    <div class="two"><a class="btn" href="#contact" data-enquire="fitness">Talk to us</a><button type="button" class="btn ghost" data-again>Start again</button></div>
+    <p class="note">Sample members and prices.</p>
+  </div>
+</Panel>
+
+<Panel id="business" lead="Messages arrive from everywhere. Let one inbox and an AI agent answer them." steps={['Message', 'Answer', 'Record']} view={view}>
+  <div class="step" data-step="0">
+    <fieldset class="offers"><legend>Who is writing?</legend>{CHANNELS.map((c, i) => <label><input type="radio" name="channel" value={i} checked={i === 0} /><span><b>{c.name}</b><small lang={c.lang}>{c.ask}</small></span></label>)}</fieldset>
+    <button type="button" class="btn full gap" data-next>Let the agent answer</button>
+  </div>
+  <div class="step" data-step="1" hidden>
+    <ul class="ticks" id="answer"><li>Lands in the shared inbox</li><li>Earlier orders found</li><li id="ahow"></li><li id="asent"></li></ul>
+    <p class="verdict"><b id="awho"></b><span id="atext"></span></p>
+    <button type="button" class="btn full" id="torecord" data-next disabled>See what is kept</button>
+  </div>
+  <div class="step" data-step="2" hidden>
+    <div class="card"><b id="rwhat"></b><dl><div><dt>Came by</dt><dd id="rby"></dd></div><div><dt>Answered by</dt><dd id="rwho"></dd></div><div><dt>Language</dt><dd id="rlang"></dd></div><div><dt>Next step</dt><dd id="rnext"></dd></div></dl></div>
+    <p class="say" id="rnote">Every call and message stays on the customer’s record, so the next person knows the story.</p>
+    <div class="two"><a class="btn" href="#contact" data-enquire="business">Talk to us</a><button type="button" class="btn ghost" data-again>Another message</button></div>
+    <p class="note">Sample messages.</p>
   </div>
 </Panel>

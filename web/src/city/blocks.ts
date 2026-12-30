@@ -58,7 +58,7 @@ export function makeBlocks(mats: Materials, plots: { x: number; z: number; r?: n
     placed.push({ x, z, r });
     // lower towards the viewer so the landmarks stay visible
     const back = THREE.MathUtils.clamp((-z + 20) / 60, 0, 1);
-    const h = seen ? 2.2 + rnd() * 1.2 : 2.4 + rnd() * 3.2 + back * rnd() * 9;
+    const h = seen ? 2.2 + rnd() * 1.2 : 2.4 + rnd() * 3.2 + back * rnd() * 5.5;
     const wall = walls[Math.floor(rnd() * walls.length)];
     k.origin({ at: [x, 0, z], rot: [0, -a + Math.PI / 2, 0] });
     building(k, rnd, w, h, dp, wall);

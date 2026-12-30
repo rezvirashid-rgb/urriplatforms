@@ -3,12 +3,21 @@ import '@fontsource/anton/latin-400.css';
 import '@fontsource/poppins/latin-400.css';
 import '@fontsource/poppins/latin-500.css';
 import '@fontsource/poppins/latin-600.css';
+import '@fontsource/b612-mono/latin-700.css';
+import '@fontsource/tilt-neon/latin-400.css';
+import '@fontsource/saira-stencil-one/latin-400.css';
+import '@fontsource/cinzel/latin-700.css';
+import '@fontsource/limelight/latin-400.css';
+import '@fontsource/bungee-inline/latin-400.css';
+import '@fontsource/nunito/latin-800.css';
+import '@fontsource/dm-serif-display/latin-400.css';
 import '../styles/site.css';
-import { EMAIL } from '../data/places';
+import '../styles/sign.css';
+import { EMAIL, PHONE } from '../data/places';
 interface Props { title: string; description: string; path: string; schema?: object; hidden?: boolean }
 const { title, description, path, schema, hidden } = Astro.props;
 const url = new URL(path, Astro.site).href;
-const org = { '@type': 'Organization', '@id': 'https://urriplatforms.com/#org', name: 'Urri Platforms', url: 'https://urriplatforms.com/', logo: 'https://urriplatforms.com/favicon.svg', email: EMAIL };
+const org = { '@type': 'Organization', '@id': 'https://urriplatforms.com/#org', name: 'Urri Platforms', url: 'https://urriplatforms.com/', logo: 'https://urriplatforms.com/favicon.svg', email: EMAIL, telephone: PHONE.dial, contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: PHONE.dial, email: EMAIL, availableLanguage: ['en', 'bn'] } };
 const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [org, { '@type': 'WebPage', url, name: title, description, publisher: { '@id': org['@id'] } }, ...(schema ? [schema] : [])] }).replace(/</g, '\\u003c');
 ---
 <!doctype html>

@@ -1,4 +1,4 @@
-import { ITEMS, REORDER, CLAIMS, COVER, OFFICER_LIMIT, WARDS, GOODS_ONLINE, SPEEDS } from '../data/demos';
+import { ITEMS, REORDER, CLAIMS, COVER, OFFICER_LIMIT, WARDS, GOODS_ONLINE, SPEEDS, IMPORTS, SHIPDATES, ROOMS, DISHES, SHIRTS, LINE_A_DAY, DEADLINE, FOB, MAKING, FABRIC_KG, PER_CARTON, MEMBERS, RENEWAL, CLASSES, CHANNELS } from '../data/demos';
 import { stepper, bdt, rows, type Demo } from './stepper';
 import type { City } from '../city/city';
 
@@ -115,12 +115,12 @@ const healthcare: Setup = (getCity, calm, say) => {
   return quiet(s, (on) => { muted = on; });
 };
 
-const ecommerce: Setup = (getCity, calm, say) => {
+const logistics: Setup = (getCity, calm, say) => {
   let muted = false;
-  const city = () => (muted ? null : getCity()?.demo.ecommerce);
+  const city = () => (muted ? null : getCity()?.demo.logistics);
   const sum = () => { const g = GOODS_ONLINE[picked('good')], d = SPEEDS[picked('speed')]; return { g, d, total: g.price + d.fee }; };
   const show = () => { const { total } = sum(); s.find('#ototal').textContent = bdt(total); };
-  const s = stepper('ecommerce', calm, (n) => {
+  const s = stepper('logistics', calm, (n) => {
     const { g, d, total } = sum(), i = picked('good');
     if (n === 0) city()?.choose(i);
     if (n === 1) { const b = s.find<HTMLButtonElement>('#ship'); b.disabled = true; s.find('#pwhat').textContent = g.name; city()?.pack(i); s.tick('#packing', 850, () => {}, () => { b.disabled = false; say('Packed and labelled.'); }); }
@@ -152,4 +152,119 @@ const yours: Setup = (getCity, calm, say) => {
   return quiet(s, (on) => { muted = on; });
 };
 
-export const DEMOS: Record<string, Setup> = { retail, insurance, healthcare, ecommerce, yours };
+const usd = (n: number) => `USD ${new Intl.NumberFormat('en-US').format(Math.round(n))}`, num = (n: number) => new Intl.NumberFormat('en-IN').format(n);
+
+const banking: Setup = (getCity, calm, say) => {
+  let muted = false;
+  const city = () => (muted ? null : getCity()?.demo.banking);
+  const s = stepper('banking', calm, (n) => {
+    const c = IMPORTS[picked('import')], late = picked('shipdate') === 1, date = SHIPDATES[picked('shipdate')];
+    if (n === 0) city()?.reset();
+    if (n === 1) {
+      const lines = ['Amount matches the invoice', `${c.name} matches the purchase order`, late ? `Shipment on ${date} is after the LC expires` : `Shipment on ${date} is before the LC expires`, 'Limit and name screening are clear'], b = s.find<HTMLButtonElement>('#toofficer');
+      s.panel.querySelectorAll('#lcchecks li').forEach((li, i) => { li.textContent = lines[i]; li.classList.toggle('ask', i === 2 && late); });
+      b.disabled = true; city()?.file(); s.after(1500, () => s.tick('#lcchecks', 750, (i) => city()?.check(i, !(i === 2 && late)), () => { b.disabled = false; say(late ? 'One problem found.' : 'All checks are clear.'); }));
+    }
+    if (n === 2) {
+      s.find('#lcwho').textContent = late ? 'Sent back by the officer' : 'Approved by the officer';
+      s.find('#lcwhy').textContent = late ? `An LC that expires on 10 April cannot cover a shipment on ${date}.` : 'The AI prepared the file. A person decided.';
+      s.find('#lclines').replaceChildren(...rows([['Goods', c.name], ['Amount', usd(c.usd)], ['Latest shipment', date], ['Expiry', '10 April']]));
+      const end = late ? 'Nothing left the bank. The importer already knows which date to change.' : 'The MT700 is on its way to the other bank, and every step is on record.';
+      s.find('#lcnote').textContent = late ? end : 'The vault is opening.';
+      const done = () => { s.find('#lcnote').textContent = end; say(end); }, k = city(); if (k) k.decide(!late, done); else done();
+    }
+  });
+  return quiet(s, (on) => { muted = on; });
+};
+
+const hospitality: Setup = (getCity, calm, say) => {
+  let muted = false, nights = 2, order = DISHES.map(() => 0);
+  const city = () => (muted ? null : getCity()?.demo.hospitality), room = () => ROOMS[picked('room')], food = () => order.reduce((t, q, i) => t + q * DISHES[i].price, 0);
+  function draw() {
+    const n = order.reduce((a, b) => a + b, 0); s.panel.querySelectorAll('[data-dish] i').forEach((e, i) => { e.textContent = order[i] ? String(order[i]) : ''; });
+    s.find('#dcount').textContent = n ? `${n} ${n === 1 ? 'dish' : 'dishes'}` : 'Nothing yet'; s.find('#dtotal').textContent = bdt(food()); s.find<HTMLButtonElement>('#tokitchen').disabled = !n;
+  }
+  const s = stepper('hospitality', calm, (n) => {
+    if (n === 0) city()?.reset();
+    if (n === 1) {
+      const b = s.find<HTMLButtonElement>('#todinner'); b.disabled = true; s.find('#roomno').textContent = String(room().no); s.find('#keynote').textContent = '';
+      s.tick('#arrive', 700, () => {}, () => { const done = () => { b.disabled = false; const m = `The light in ${room().no} is on. The guest is hungry.`; s.find('#keynote').textContent = m; say(m); }, k = city(); if (k) k.checkin(picked('room'), done); else done(); });
+    }
+    if (n === 2) { order = DISHES.map(() => 0); draw(); }
+    if (n === 3) {
+      s.find('#hlines').replaceChildren(...rows([[`${room().name} room, ${nights} ${nights === 1 ? 'night' : 'nights'}`, bdt(room().price * nights)], ...DISHES.flatMap((d, i) => (order[i] ? [[`${d.name} × ${order[i]}`, bdt(d.price * order[i])] as [string, string]] : []))]));
+      s.find('#htotal').textContent = bdt(room().price * nights + food()); s.find('#hnote').textContent = 'Dinner is on its way from the kitchen.';
+      const done = () => { const m = 'Served. Room and dinner are on one bill, and the kitchen stock is already updated.'; s.find('#hnote').textContent = m; say(m); }, k = city(); if (k) k.dinner(done); else done();
+    }
+  });
+  onPick('room', () => city()?.pick(picked('room')));
+  s.panel.querySelectorAll<HTMLElement>('[data-night]').forEach((b) => b.addEventListener('click', () => { nights = Math.min(14, Math.max(1, nights + Number(b.dataset.night))); s.find('#nights').textContent = String(nights); }));
+  s.panel.querySelectorAll<HTMLElement>('[data-dish]').forEach((b, i) => b.addEventListener('click', () => { order[i] = Math.min(9, order[i] + 1); draw(); say(`${DISHES[i].name} added.`); }));
+  return quiet(s, (on) => { muted = on; });
+};
+
+const garments: Setup = (getCity, calm, say) => {
+  let muted = false, lines = 1;
+  const city = () => (muted ? null : getCity()?.demo.garments), pieces = () => Number(s.find<HTMLInputElement>('#pieces').value), days = () => Math.ceil(pieces() / (lines * LINE_A_DAY));
+  function plan() {
+    const d = days(), late = d > DEADLINE; s.find('#piecesv').textContent = num(pieces()); s.find('#lines').textContent = String(lines);
+    s.find('#plandays').textContent = late ? `${d} days: too late` : `${d} ${d === 1 ? 'day' : 'days'}: on time`; s.find('#planwhy').textContent = late ? `The ship leaves after ${DEADLINE} days. Add a sewing line.` : `Ready before the ship leaves on day ${DEADLINE}.`; s.find('#plan').classList.toggle('late', late);
+  }
+  const s = stepper('garments', calm, (n) => {
+    const c = SHIRTS[picked('dye')], q = pieces(), d = days(), late = d > DEADLINE;
+    if (n === 0) { city()?.reset(); plan(); }
+    if (n === 1) { const b = s.find<HTMLButtonElement>('#toship'); b.disabled = true; s.find('#cloth').textContent = `${num(Math.round(q * FABRIC_KG))} kg`; s.find('#cartons').textContent = num(Math.ceil(q / PER_CARTON)); city()?.line(picked('dye')); s.tick('#sew', 1100, () => {}, () => { b.disabled = false; say('Packed and ready to load.'); }); }
+    if (n === 2) {
+      s.find('#shipday').textContent = late ? `${d - DEADLINE} ${d - DEADLINE === 1 ? 'day' : 'days'} late` : `Ready on day ${d}`; s.find('#spieces').textContent = `${num(q)}, ${c.toLowerCase()}`; s.find('#svalue').textContent = usd(q * FOB); s.find('#scost').textContent = usd(q * MAKING); s.find('#sleft').textContent = usd(q * (FOB - MAKING)); s.find('#shipnote').textContent = 'Loading the containers.';
+      const done = () => { const m = late ? 'This order missed its ship and waits for the next one. The plan showed it before a single shirt was cut.' : 'On board and on time. The packing list and the export papers went with it.'; s.find('#shipnote').textContent = m; say(m); }, k = city(); if (k) k.ship(done); else done();
+    }
+  });
+  onPick('dye', () => city()?.dye(picked('dye'))); s.find('#pieces').addEventListener('input', plan);
+  s.panel.querySelectorAll<HTMLElement>('[data-line]').forEach((b) => b.addEventListener('click', () => { lines = Math.min(4, Math.max(1, lines + Number(b.dataset.line))); plan(); })); plan();
+  return quiet(s, (on) => { muted = on; });
+};
+
+const fitness: Setup = (getCity, calm, say) => {
+  let muted = false, inside = new Set<number>(), stopped = 0, renewed = false;
+  const city = () => (muted ? null : getCity()?.demo.fitness), buttons = () => [...s.panel.querySelectorAll<HTMLButtonElement>('[data-member]')];
+  function draw() {
+    buttons().forEach((b, i) => { b.disabled = inside.has(i); b.querySelector('em')!.textContent = inside.has(i) ? 'Inside' : i === 1 && stopped ? `Renew, ${bdt(RENEWAL)}` : ''; });
+    s.find<HTMLButtonElement>('#toclass').disabled = !inside.size && !stopped;
+  }
+  const s = stepper('fitness', calm, (n) => {
+    const c = CLASSES[picked('gymclass')], full = c.taken >= c.seats;
+    if (n === 0) { inside = new Set(); stopped = 0; renewed = false; s.find('#doornote').textContent = 'Tap a member to scan their card.'; draw(); city()?.reset(); }
+    if (n === 1) join();
+    if (n === 2) {
+      s.find('#gclass').textContent = `${c.name} class`; s.find('#gin').textContent = String(inside.size); s.find('#gout').textContent = String(stopped); s.find('#gmoney').textContent = renewed ? bdt(RENEWAL) : 'Nobody'; s.find('#gseats').textContent = `${full ? c.taken : c.taken + 1} of ${c.seats}`;
+      const m = 'Entry, classes and money agree, and nobody wrote anything down.'; s.find('#gnote').textContent = m; say(m);
+    }
+  });
+  function join() { const c = CLASSES[picked('gymclass')], m = c.taken >= c.seats ? `${c.name} is full, so the next member goes on the waiting list.` : `One more seat is booked in ${c.name}.`; s.find('#classnote').textContent = m; city()?.train(picked('gymclass')); say(m); }
+  onPick('gymclass', join);
+  buttons().forEach((b, i) => b.addEventListener('click', () => {
+    let m: string;
+    if (i === 1 && !stopped) { stopped = 1; city()?.scan(false); m = `The door stays shut. ${MEMBERS[1].name}’s membership ended last week, so a renewal link goes to their phone.`; }
+    else { if (i === 1) renewed = true; inside.add(i); city()?.scan(true); m = i === 1 ? `${MEMBERS[1].name} renewed at the door and walks in.` : `Welcome, ${MEMBERS[i].name}. The visit is counted.`; }
+    s.find('#doornote').textContent = m; say(m); draw(); if (b.disabled) s.find<HTMLButtonElement>('#toclass').focus({ preventScroll: true });
+  }));
+  return quiet(s, (on) => { muted = on; });
+};
+
+const business: Setup = (getCity, calm, say) => {
+  let muted = false;
+  const city = () => (muted ? null : getCity()?.demo.business);
+  const s = stepper('business', calm, (n) => {
+    const c = CHANNELS[picked('channel')], words = s.find('#atext');
+    if (n === 0) city()?.reset();
+    if (n === 1) {
+      const b = s.find<HTMLButtonElement>('#torecord'); b.disabled = true; s.find('#ahow').textContent = c.how; s.find('#asent').textContent = c.sent; s.find('#awho').textContent = `${c.who} answers`; words.textContent = '…'; words.lang = c.lang;
+      city()?.read(); s.tick('#answer', 800, (i) => { if (i === 2) words.textContent = c.text; }, () => { city()?.reply(); b.disabled = false; say(`${c.who} answered.`); });
+    }
+    if (n === 2) { s.find('#rwhat').textContent = c.topic; s.find('#rby').textContent = c.name; s.find('#rwho').textContent = c.who; s.find('#rlang').textContent = c.spoken; s.find('#rnext').textContent = c.next; }
+  });
+  onPick('channel', () => city()?.ask(picked('channel')));
+  return quiet(s, (on) => { muted = on; });
+};
+
+export const DEMOS: Record<string, Setup> = { banking, hospitality, garments, fitness, business,  retail, insurance, healthcare, logistics, yours };

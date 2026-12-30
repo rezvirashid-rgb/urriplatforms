@@ -6,15 +6,25 @@ import { makeVault } from './places/vault';
 import { makeHospital } from './places/hospital';
 import { makeDepot } from './places/depot';
 import { makeLot } from './places/lot';
+import { makeBank } from './places/bank';
+import { makeHotel } from './places/hotel';
+import { makeMill } from './places/mill';
+import { makeGym } from './places/gym';
 
-export type PlotId = 'retail' | 'insurance' | 'healthcare' | 'ecommerce' | 'yours';
+export type PlotId = 'retail' | 'insurance' | 'healthcare' | 'logistics' | 'yours' | FarId;
+/** These four stand on small islands of their own and look out to sea. */
+export type FarId = 'banking' | 'hospitality' | 'garments' | 'fitness';
+const far = (deg: number, h: number, turn = 0) => { const a = (deg * Math.PI) / 180, x = Math.cos(a) * 78, z = Math.sin(a) * 78; return { x, z, h, face: Math.atan2(x, z) + turn }; };
+const FAR = { garments: far(-20, 18), fitness: far(-52, 17), hospitality: far(-82, 24), banking: far(-105, 26) };
+export const FAR_IDS = Object.keys(FAR) as FarId[];
 /** Where each building stands, how tall it is, and which way its front looks (`face`, in radians). */
 export const PLOTS: Record<PlotId, { x: number; z: number; h: number; face: number }> = {
   yours: { x: -3, z: 36, h: 9, face: -0.15 },
   retail: { x: -33, z: 19, h: 13, face: -0.6 },
   insurance: { x: -35, z: -17, h: 13, face: -0.5 },
   healthcare: { x: -3, z: -38, h: 17, face: -0.75 },
-  ecommerce: { x: 33, z: -20, h: 9, face: 0.5 },
+  logistics: { x: 33, z: -20, h: 9, face: 0.5 },
+  ...FAR,
 };
 /** The house where the sample parcel is delivered. */
 export const HOME = { x: -18, z: 43, r: 4.6 };
@@ -30,9 +40,10 @@ const box = (w: number, h: number, d: number, x = 0, y = 0, z = 0): Part => [new
 export function makePlots(mats: Materials, calm: boolean) {
   const group = new THREE.Group();
   const store = makeStore(mats, calm), vault = makeVault(mats, calm), hospital = makeHospital(mats, calm), lot = makeLot(mats, calm);
-  const depot = makeDepot(mats, calm, toPlace('ecommerce', HOME.x, 0, HOME.z));
-  depot.api.route([[43, 13, -2], [40, 20, 16], [22, 23, 33], [2, 20, 42], [-12, 13, 45]].map(([x, y, z]) => toPlace('ecommerce', x, y, z)));
-  const places = { retail: store, insurance: vault, healthcare: hospital, ecommerce: depot, yours: lot };
+  const depot = makeDepot(mats, calm, toPlace('logistics', HOME.x, 0, HOME.z));
+  depot.api.route([[43, 13, -2], [40, 20, 16], [22, 23, 33], [2, 20, 42], [-12, 13, 45]].map(([x, y, z]) => toPlace('logistics', x, y, z)));
+  const bank = makeBank(mats, calm), hotel = makeHotel(mats, calm), mill = makeMill(mats, calm), gym = makeGym(mats, calm);
+  const places = { banking: bank, hospitality: hotel, garments: mill, fitness: gym, retail: store, insurance: vault, healthcare: hospital, logistics: depot, yours: lot };
   for (const [id, p] of Object.entries(places) as [PlotId, { group: THREE.Group }][]) { p.group.position.set(PLOTS[id].x, 0, PLOTS[id].z); p.group.rotation.y = PLOTS[id].face; group.add(p.group); }
 
   // The empty lot
@@ -74,7 +85,7 @@ export function makePlots(mats: Materials, calm: boolean) {
   halo.rotation.x = -Math.PI / 2; halo.visible = false; group.add(halo);
 
   return {
-    group, store: store.api, vault: vault.api, hospital: hospital.api, depot: depot.api, lot: lot.api,
+    group, store: store.api, vault: vault.api, hospital: hospital.api, depot: depot.api, lot: lot.api, bank: bank.api, hotel: hotel.api, mill: mill.api, gym: gym.api,
     highlight(id: string | null) {
       const p = PLOTS[id as PlotId]; halo.visible = !!p; if (p) halo.position.set(p.x, 0.32, p.z);
       uniforms.uGain.value = id === 'yours' ? 2.2 : 1;
@@ -83,7 +94,7 @@ export function makePlots(mats: Materials, calm: boolean) {
     soft(on: boolean) { uniforms.uSoft.value = on ? 1 : 0; },
     tick(t: number, dt: number) {
       uniforms.uTime.value = t; arm.rotation.y = Math.sin(t * 0.11) * 1.1 - 0.4; drawing.visible = !lot.built();
-      store.tick(t, dt); vault.tick(t); hospital.tick(t, dt); depot.tick(t);
+      store.tick(t, dt); vault.tick(t); hospital.tick(t, dt); depot.tick(t); bank.tick(t); hotel.tick(t); mill.tick(t, dt); gym.tick(t, dt);
     },
   };
 }

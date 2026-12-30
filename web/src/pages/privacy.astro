@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
-import { EMAIL } from '../data/places';
+import { EMAIL, PHONE } from '../data/places';
 ---
 <Base title="Privacy | Urri Platforms" description="What Urri Platforms does with the details you send us, and how to have them removed." path="/privacy/">
   <body>
@@ -17,9 +17,9 @@ import { EMAIL } from '../data/places';
       <h2>How long we keep it</h2>
       <p>For as long as we need it for the reasons above, or until you ask us to delete it.</p>
       <h2>Cookies and tracking</h2>
-      <p>This website sets no cookies and has no visitor tracking. Your browser remembers two choices on your own device: whether 3D is on, and the time of day in the city. To stop abuse, our server counts how many forms come from one internet address for a few minutes. We do not save that address with your message.</p>
+      <p>This website sets no cookies and has no visitor tracking. Your browser remembers three choices on your own device: whether 3D is on, whether sound is on, and the time of day in the city. To stop abuse, our server counts how many forms come from one internet address for a few minutes. We do not save that address with your message.</p>
       <h2>Your choices</h2>
-      <p>Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a> to see, correct or delete what we hold about you.</p>
+      <p>Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a> or call {PHONE.show} to see, correct or delete what we hold about you.</p>
       <p><a class="btn" href="/">Back to the city</a></p>
     </div></main>
   </body>

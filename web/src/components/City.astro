@@ -2,7 +2,7 @@
 import Logo from './Logo.astro';
 import Panel from './Panel.astro';
 import Demos from './Demos.astro';
-import { PLACES, TOWER, TRIPS } from '../data/places';
+import { PLACES, TRIPS } from '../data/places';
 interface Props { view: string }
 const { view } = Astro.props;
 const Hero = view === 'home' ? 'h1' : 'h2';
@@ -10,13 +10,14 @@ const Hero = view === 'home' ? 'h1' : 'h2';
 <section class="stage" id="stage" data-view={view} data-time="dusk" aria-label="The Urri Platforms city">
   <picture class="poster">
     <source media="(max-aspect-ratio: 19/20)" srcset="/city-tall.webp" />
-    <img src="/city-wide.webp" alt="An island city at dusk. A tall U-shaped tower stands in the middle, with an airport, a department store, a domed vault, a hospital and a warehouse around it." width="1600" height="900" fetchpriority="high" />
+    <img src="/city-wide.webp" alt="An island city at dusk. A tall U-shaped tower stands in the middle, with an airport, a department store, a domed vault, a hospital and a warehouse around it, and four small islands behind." width="1600" height="900" fetchpriority="high" />
   </picture>
   <canvas id="city" tabindex="-1" aria-hidden="true"></canvas>
   <div class="shade" aria-hidden="true"></div>
+  <svg class="leader" id="leader" aria-hidden="true"><path /><circle r="5" /></svg>
 
   <div class="labels" id="labels" aria-hidden="true">
-    {[TOWER, ...PLACES].map((p) => (
+    {PLACES.map((p) => (
       <button type="button" tabindex="-1" class:list={['label', { hq: p.id === 'tower' }]} data-go={p.id}>
         <span>{p.name}</span>
       </button>
@@ -31,14 +32,15 @@ const Hero = view === 'home' ? 'h1' : 'h2';
         <button type="button" data-time="dusk" aria-pressed="true" aria-label="Sunset" title="Sunset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16.5a5 5 0 0 1 10 0M2.5 16.5h2M19.5 16.5h2M12 6v2.6M4.9 9.4l1.8 1.8M19.1 9.4l-1.8 1.8M6 20.5h12" /></svg></button>
         <button type="button" data-time="night" aria-pressed="false" aria-label="Night" title="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2Z" /></svg></button>
       </div>
-      <a href="#industries">Industries</a>
+      <button type="button" class="sound" id="sound" aria-pressed="false" title="Sound (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" /><path class="on" d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.7 7.7 0 0 1 0 10.8" /><path class="off" d="m16 9.5 5 5M21 9.5l-5 5" /></svg><span>Sound off</span></button>
+      <a href="#industries">Products</a>
       <a class="btn small" href="#contact">Contact us</a>
     </nav>
   </header>
 
   <div class="hero" id="hero" hidden={view !== 'home'}>
     <Hero class="hl">Step inside your industry</Hero>
-    <p>Urri Platforms builds the software behind travel agencies, shops, insurers and clinics. Here, each industry is a building you can visit.</p>
+    <p>Urri Platforms builds the software behind banks, travel companies, shops, hospitals and factories. Here, each industry is a building you can visit.</p>
     <a class="btn" href="/travel/" data-go="travel">Enter the airport</a>
   </div>
 
@@ -62,7 +64,7 @@ const Hero = view === 'home' ? 'h1' : 'h2';
   <p class="slow" id="slow" hidden>3D is running slowly on this device. <button type="button" id="slowOff">Show a still picture</button></p>
 
   <div id="panels">
-  <Panel id="travel" name="Travel" lead="You run a travel agency for a minute. A customer in Dhaka has just asked for a trip." steps={['Enquiry', 'Quote', 'Booking', 'Take-off']} view={view}>
+  <Panel id="travel" lead="You run a travel agency for a minute. A customer in Dhaka has just asked for a trip." steps={['Enquiry', 'Quote', 'Booking', 'Take-off']} view={view}>
     <div class="step" data-step="0">
       <fieldset class="cities">
         <legend>Where do they want to go?</legend>
@@ -116,10 +118,6 @@ const Hero = view === 'home' ? 'h1' : 'h2';
     </div>
   </Panel>
   <Demos view={view} />
-  <Panel id="tower" name={TOWER.name} lead={TOWER.line} view={view}>
-    <p>Pick any building to see what we make for that industry, or build your own on the empty lot.</p>
-    <a class="btn" href="#contact" data-enquire="">Talk to us</a>
-  </Panel>
   </div>
   <p class="sr" id="live" role="status"></p>
 </section>

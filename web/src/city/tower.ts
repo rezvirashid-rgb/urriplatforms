@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { Kit, slab, seeded, type Materials } from './kit';
+import { acts } from './act';
+import { cue } from './cue';
 
 /** The Urri tower: a letter U made of stacked platforms. */
-export function makeTower(mats: Materials) {
+export function makeTower(mats: Materials, calm: boolean, homes: THREE.Vector3[]) {
   const k = new Kit();
   const rnd = seeded(7);
   const depth = 9, leg = 6.6, half = 10, floor = 1.05;
@@ -71,8 +73,28 @@ export function makeTower(mats: Materials) {
   beacon.position.set(-half + leg / 2, 52, 0);
   group.add(beacon);
 
+  // Messages fly in from the buildings, a ring of light reads them, and answers fly back
+  const act = acts(calm), TONES = ['#5cf0b8', '#ffc83d', '#ff8d7e', '#9db4ff'];
+  const notes = homes.map((h, i) => {
+    const n = new Kit(); n.glow(new THREE.BoxGeometry(2.3, 1.5, 0.3), TONES[i % 4], 1.5); n.glow(new THREE.BoxGeometry(1.5, 0.18, 0.34), '#ffffff', 1.6, { at: [0, 0.22, 0] }); n.glow(new THREE.BoxGeometry(1, 0.18, 0.34), '#ffffff', 1.6, { at: [-0.25, -0.2, 0] });
+    const g = n.build(mats, 'note'); g.visible = false; group.add(g);
+    return { g, path: new THREE.CatmullRomCurve3([new THREE.Vector3(h.x, h.y + 4, h.z), new THREE.Vector3(h.x * 0.6, 34 + (i % 3) * 5, h.z * 0.6), new THREE.Vector3(0, 27, 0)]) };
+  });
+  const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#5cf0b8').multiplyScalar(1.8), transparent: true, opacity: 0, depthWrite: false });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(12.6, 0.22, 6, 90), ringMat); ring.rotation.x = Math.PI / 2; ring.scale.y = 0.72; group.add(ring);
+  const api = {
+    /** Messages arrive from all over the city. The chosen channel sets the colour of the reading light. */
+    ask(ch: number) {
+      ringMat.color.set(TONES[ch]).multiplyScalar(1.8);
+      notes.forEach(({ g, path }, i) => { act.run(2, (u) => { g.visible = u < 1; path.getPointAt(u, g.position); g.rotation.y = u * 5; g.scale.setScalar(1.15 - u * 0.75); }, { delay: i * 0.18, ease: 'sine.in' }); cue('note', g, { delay: i * 0.18 + 1.8, rate: 0.9 + i * 0.07 }); });
+    },
+    read() { cue('scanup', group); act.run(2.6, (u) => { ring.position.y = 3 + u * 40; ringMat.opacity = Math.sin(u * Math.PI); }, { ease: 'sine.inOut' }); },
+    reply() { cue('reply', group); notes.forEach(({ g, path }, i) => act.run(2.2, (u) => { g.visible = u < 1; path.getPointAt(1 - u, g.position); g.rotation.y = -u * 4; g.scale.setScalar(0.4 + u * 0.75); }, { delay: i * 0.08, ease: 'power1.out' })); },
+    reset() { act.stop(); notes.forEach(({ g }) => { g.visible = false; }); ringMat.opacity = 0; },
+  };
+
   return {
-    group,
+    group, api,
     tick(t: number) {
       lifts.forEach((m, i) => { m.position.y = 14 + (Math.sin(t * (0.32 + i * 0.07) + i * 1.9) * 0.5 + 0.5) * (i % 2 ? 21 : 27); });
       (beacon.material as THREE.MeshBasicMaterial).color.set('#ff8d7e').multiplyScalar(0.6 + 2.4 * Math.max(0, Math.sin(t * 2.2)) ** 6);

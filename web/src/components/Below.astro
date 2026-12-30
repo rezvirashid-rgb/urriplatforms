@@ -1,36 +1,46 @@
 ---
 import Logo from './Logo.astro';
 import Contact from './Contact.astro';
-import { PLACES, PAGES } from '../data/places';
+import { PLACES, EMAIL, PHONE } from '../data/places';
+import { PRODUCTS, at } from '../data/products';
 interface Props { view: string }
 const { view } = Astro.props;
+const open = PLACES.filter((p) => p.open);
 ---
 <main id="content">
-  {Object.entries(PAGES).map(([id, p]) => (
-    <article data-content={id} class="band light" hidden={view !== id}>
+  {open.map((p) => (
+    <article data-content={p.id} class={`band light w-${p.id}`} hidden={view !== p.id}>
       <div class="wrap">
         <h2 class="big">{p.heading}</h2>
-        <div class="covers">{p.covers.map(([t, d]) => <section><h3>{t}</h3><p>{d}</p></section>)}</div>
-        <div class="honest"><h3>Where it stands today</h3><p>{p.today}</p></div>
+        <p class="intro">{p.intro}</p>
+        {at(p.id).map((g) => (
+          <section class="good" id={g.id} data-good>
+            <div class="what"><h3 tabindex="-1">{g.name}</h3><p>{g.what}</p><a href="#contact" data-enquire={p.id} data-about={g.name}>Ask about {g.name}</a></div>
+            <div><h4>What is inside</h4><ul class="parts">{g.parts.map((x) => <li>{x}</li>)}</ul></div>
+            <div class="swap"><div><h4>What it ends</h4><ul>{g.fixes.map((x) => <li>{x}</li>)}</ul></div><div class="after"><h4>What you get</h4><ul>{g.gains.map((x) => <li>{x}</li>)}</ul></div></div>
+            <p class="for"><b>Made for</b> {g.who.join(', ')}</p>
+          </section>
+        ))}
       </div>
     </article>
   ))}
 
-  <section class="band light" id="industries">
+  <section class="band pale" id="industries">
     <div class="wrap">
-      <h2 class="big">Who we build for</h2>
-      <ul class="places">
-        {PLACES.map((p) => (
-          <li>
-            <h3>{p.open ? <a href={`/${p.id}/`} data-go={p.id}>{p.name}</a> : p.name}</h3>
-            <p>{p.line}</p>
-            <span class:list={['tag', { on: p.stage === 'Running today' }]}>{p.stage}</span>
-          </li>
+      <h2 class="big">Find what you need</h2>
+      <p class="intro">{PRODUCTS.length} products for {open.length} industries. Type a problem or a kind of business, or pick a building.</p>
+      <div class="find" id="find" hidden><label for="search">What slows you down?</label><input id="search" type="search" autocomplete="off" placeholder="For example: late, dues, WhatsApp" /><p id="found" role="status"></p></div>
+      <div class="index" id="index">
+        {open.map((p) => (
+          <section class={`w-${p.id}`}>
+            <h3><a href={`/${p.id}/`} data-go={p.id}>{p.full}</a></h3>
+            <ul>{at(p.id).map((g) => <li data-words={[g.name, g.what, ...g.parts, ...g.fixes, ...g.gains, ...g.who, p.full].join(' ').toLowerCase()}><a href={`/${p.id}/#${g.id}`} data-go={p.id} data-more={g.id}>{g.name}</a></li>)}</ul>
+          </section>
         ))}
-      </ul>
+      </div>
     </div>
   </section>
 
   <Contact view={view} />
 </main>
-<footer class="foot"><div class="wrap"><span class="brand"><Logo size={28} /><span>Urri<br />Platforms</span></span><p>Software for travel, retail, insurance, healthcare and online shops.</p><a href="/privacy/">Privacy</a></div></footer>
+<footer class="foot"><div class="wrap"><span class="brand"><Logo size={28} /><span>Urri<br />Platforms</span></span><p><a href={`tel:${PHONE.dial}`}>{PHONE.show}</a><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p><a href="/privacy/">Privacy</a></div></footer>

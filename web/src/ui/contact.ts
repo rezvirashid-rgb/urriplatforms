@@ -55,7 +55,7 @@ export function setupContact(calm: () => boolean, preview: boolean) {
     ask(about?: string, trade?: string) {
       if (about) { chosen = false; this.place(about); chosen = true; }
       $('sent').hidden = true; form.hidden = false;
-      const m = input('message'); if (trade && !m.value.trim()) m.value = `We run: ${trade}\n`;
+      const m = input('message'); if (trade && !m.value.trim()) m.value = `${trade}\n`;
       $('contact').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' });
       (FIELDS.map(input).find((i) => !i.value && i.required) ?? m).focus({ preventScroll: true });
     },

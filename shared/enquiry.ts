@@ -1,5 +1,8 @@
 /** The rules for an enquiry. The form and the server both use this file, so they can never disagree. */
-export const INDUSTRIES = { travel: 'Travel', retail: 'Retail', insurance: 'Insurance', healthcare: 'Healthcare', ecommerce: 'Online shop', other: 'Something else' } as const;
+export const INDUSTRIES = {
+  travel: 'Travel', banking: 'Banking', retail: 'Retail', logistics: 'Supply chain', insurance: 'Insurance', hospitality: 'Hotels and restaurants', healthcare: 'Healthcare',
+  garments: 'Garments and textile', fitness: 'Fitness', business: 'Business and AI', other: 'Something else',
+} as const;
 export type Industry = keyof typeof INDUSTRIES;
 
 export interface Enquiry { name: string; email: string; business: string; phone: string; industry: Industry; message: string }

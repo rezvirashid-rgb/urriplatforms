@@ -1,5 +1,5 @@
 ---
-import { EMAIL } from '../data/places';
+import { EMAIL, PHONE } from '../data/places';
 import { INDUSTRIES, LIMITS } from '../../../shared/enquiry';
 interface Props { view: string }
 const { view } = Astro.props;
@@ -9,7 +9,8 @@ const { view } = Astro.props;
     <div>
       <h2 class="big">Tell us what you run</h2>
       <p>Say what your business does and what slows it down. We will tell you which of our systems fits, or what we would build.</p>
-      <p class="mail">Rather write an email?<br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+      <p class="mail">Call us<br /><a href={`tel:${PHONE.dial}`}>{PHONE.show}</a></p>
+      <p class="mail">Write to us<br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
     </div>
     <div class="sheet">
       <form id="enquiry" method="post" action="/api/enquiry">

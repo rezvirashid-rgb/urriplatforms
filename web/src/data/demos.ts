@@ -27,3 +27,25 @@ export const GOODS_ONLINE = [
   { name: 'Desk lamp', price: 1850, tone: '#ffc83d' }, { name: 'Backpack', price: 2600, tone: '#5cc9b8' },
 ] as const;
 export const SPEEDS = [{ name: 'Tomorrow', fee: 70 }, { name: 'Today', fee: 150 }] as const;
+
+/** The LC expires on 10 April, so the second date cannot work. */
+export const IMPORTS = [{ name: 'Cotton yarn', usd: 84000 }, { name: 'Sewing machines', usd: 126000 }] as const;
+export const SHIPDATES = ['20 March', '18 April'] as const;
+
+export const ROOMS = [{ name: 'City', price: 6500, no: 214 }, { name: 'River', price: 9800, no: 706 }, { name: 'Suite', price: 18000, no: 1002 }] as const;
+export const DISHES = [{ name: 'Grilled hilsa', price: 950 }, { name: 'Chicken biryani', price: 480 }, { name: 'Dal and rice', price: 260 }, { name: 'Mango lassi', price: 220 }] as const;
+
+export const SHIRTS = ['Coral', 'Violet', 'Sun', 'Teal'] as const;
+/** One sewing line makes 1,000 pieces a day. Money in US dollars for one piece. */
+export const LINE_A_DAY = 1000, DEADLINE = 10, FOB = 2.75, MAKING = 2.2, FABRIC_KG = 0.18, PER_CARTON = 40;
+
+export const MEMBERS = [{ name: 'Tanvir', note: 'Paid until June' }, { name: 'Mim', note: 'Ended last week' }] as const;
+export const RENEWAL = 2500;
+export const CLASSES = [{ name: 'Spin', coach: 'With Coach Rafi', taken: 12, seats: 15 }, { name: 'Strength', coach: 'With Coach Lima', taken: 15, seats: 15 }, { name: 'Yoga', coach: 'With Coach Nila', taken: 6, seats: 15 }] as const;
+
+export const CHANNELS = [
+  { name: 'WhatsApp', lang: 'en', ask: 'Is the blue one still in stock?', how: 'Stock checked: 4 left', sent: 'Reply sent on WhatsApp', who: 'The AI agent', text: 'Yes, we have 4 in blue. Shall I keep one for you?', spoken: 'English', topic: 'Stock question', next: 'Keep one aside' },
+  { name: 'Phone call', lang: 'bn', ask: 'আপনারা কয়টা পর্যন্ত খোলা থাকেন?', how: 'Opening hours found', sent: 'Answered on the call', who: 'The AI voice agent', text: 'আমরা রাত ৯টা পর্যন্ত খোলা আছি।', spoken: 'Bangla', topic: 'Opening hours', next: 'None needed' },
+  { name: 'Instagram', lang: 'en', ask: 'How much for two?', how: 'Price list checked', sent: 'Reply sent on Instagram', who: 'The AI agent', text: 'Two come to BDT 3,700, delivery included. Want me to book it?', spoken: 'English', topic: 'Price question', next: 'Follow up tomorrow' },
+  { name: 'Email', lang: 'en', ask: 'My order arrived broken. I am not happy.', how: 'A complaint, so a person is needed', sent: 'Passed to Farhana with the full story', who: 'A person, Farhana', text: 'I am sorry about that. A new one leaves today, and we will collect the broken one.', spoken: 'English', topic: 'Complaint', next: 'Send a new one' },
+] as const;
