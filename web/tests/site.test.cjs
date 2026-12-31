@@ -95,6 +95,16 @@ const tests = {
       const text = plain(read(`products/${g.id}/index.html`)); [c.name, c.short, c.benefit, ...c.features].forEach((w) => assert(text.includes(w), `${c.name}: ${w}`));
     }
   },
+  async 'every product page is titled for what buyers search'() {
+    const all = await data(), seen = new Set();
+    for (const g of all) {
+      const html = read(`products/${g.id}/index.html`), title = plain(html.match(/<title>(.*?)<\/title>/)[1]), description = plain(html.match(/name="description" content="(.*?)"/)[1]);
+      const own = title.replace(' | Urri Platforms', ''), name = g.name.replace(/ (Software|System|App|Platform)$/, '');
+      assert(own.startsWith(name), `${g.name}: the title "${own}" does not lead with the name`); assert(own.length > g.name.length && own.length <= 62, `${g.name}: title is ${own.length} letters`);
+      assert(description.length >= 70 && description.length <= 160, `${g.name}: description is ${description.length} letters`);
+      assert(!seen.has(own) && !seen.has(description)); seen.add(own).add(description);
+    }
+  },
   async 'no invented claims, and no status words'() {
     const all = walk().filter((f) => f.endsWith('.html')).map(read).join().replace(/<script[^]*?<\/script>/g, '');
     assert(!/proof of concept|in development|coming soon|\bplanned\b|\bprototype\b|\bpilot\b|to confirm|not built|not in shops|available now|now live|already live|admin@/i.test(all), 'a status word is on the site');
@@ -236,7 +246,7 @@ const tests = {
     await p.waitForTimeout(300); assert.deepEqual(sent, [{ e: 'view', p: '/products/pos-software/' }, { e: 'request-demo', p: '/products/pos-software/' }]);
     const quiet = await page({ reducedMotion: 'reduce' }); let n = 0; await quiet.addInitScript(() => Object.defineProperty(navigator, 'doNotTrack', { get: () => '1' })); await quiet.route('**/api/seen', (r) => { n++; return r.fulfill({ status: 204 }); });
     await quiet.goto(quiet.site + '/'); await quiet.waitForTimeout(500); assert.equal(n, 0);
-    assert.equal(await quiet.locator('.social a').count(), 0, 'no icon may point nowhere'); assert.equal(await quiet.locator('.social li:visible').count(), 0);
+    assert.equal(await quiet.locator('.social a').count(), 0, 'no icon may point nowhere'); assert.equal(await quiet.locator('.social li:visible').count(), 8, 'four channels in the contact area and four in the footer');
   },
   async 'the empty lot takes a name, and treats it as text'({ page }) {
     const p = await page({ reducedMotion: 'reduce' }); await p.goto(p.site + '/#yours');

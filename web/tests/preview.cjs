@@ -31,8 +31,7 @@ for (const [address, name] of pages) {
     .replace(/href="(\/[^"#?]*)(#[^"]*)?"/g, (all, to_, hash = '') => (pages.has(to_) ? `href="./${pages.get(to_)}${hash}"` : all))
     .replace(/(src|href)="\/(_astro\/|cards\/|city-|favicon|og)/g, '$1="./$2')
     .replace(/srcset="([^"]*)"/g, (all, set) => `srcset="${set.replace(/(^|,\s*)\//g, '$1./')}"`)
-    .replaceAll('./_astro/', './files/')
-    .replaceAll('class="social-off"', 'class="social-on"').replace(/(data-social="\w+") hidden/g, '$1'); // show the four icons, to judge the design
+    .replaceAll('./_astro/', './files/');
   const left = html.match(/(?:src|href)="\/[^"]*"/g); if (left) { console.error(name, 'absolute paths left:', left.slice(0, 5)); bad++; }
   fs.writeFileSync(path.join(to, name), html);
 }

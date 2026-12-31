@@ -2,13 +2,95 @@
  * Every product, in the order of the owner's catalogue. `short`, `top` and `benefit` are the catalogue's own words;
  * `what`, `parts`, `fixes`, `gains` and `who` are the longer description of the same product.
  */
-export interface Product { id: string; place: string; name: string; short: string; top: string[]; benefit: string; what: string; parts: string[]; fixes: string[]; gains: string[]; who: string[] }
+export interface Product { id: string; place: string; name: string; short: string; top: string[]; benefit: string; what: string; parts: string[]; fixes: string[]; gains: string[]; who: string[]; title: string; description: string }
 
 /** The address of a product's page is made from its name. */
 export const slug = (name: string) => name.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const list = (s: string) => s.split('; ');
 const p = (place: string, name: string, short: string, top: string, benefit: string, what: string, parts: string, fixes: string, gains: string, who: string): Product =>
-  ({ id: slug(name), place, name, short, top: list(top), benefit, what, parts: list(parts), fixes: list(fixes), gains: list(gains), who: list(who) });
+  ({ id: slug(name), place, name, short, top: list(top), benefit, what, parts: list(parts), fixes: list(fixes), gains: list(gains), who: list(who), title: SEARCH[slug(name)][0], description: SEARCH[slug(name)][1] });
+
+/** What a search result shows for each product: its name with the words buyers look for, and one sentence. Nothing here may claim more than the product's own text. */
+const SEARCH: Record<string, [title: string, description: string]> = {
+  'b2b-travel-platform': ['B2B Travel Platform and Booking Portal for Agents',
+    'A B2B booking portal for travel companies selling to agents and sub-agents, with agent wallets, credit limits, markup rules and refunds.'],
+  'b2c-travel-platform': ['B2C Travel Platform: Travel Website with Online Payment',
+    'Your own branded travel booking website, where travellers search, book and pay online for flights, hotels, visas and holidays.'],
+  'b2b-b2c-travel-platform': ['B2B + B2C Travel Platform for Agent and Direct Sales',
+    'One travel booking system for agent sales and direct customer sales, with shared inventory, channel pricing and a single admin panel.'],
+  'travel-crm': ['Travel CRM for Tour Operators and Travel Agencies',
+    'A travel CRM with lead capture, itinerary and quotation building, supplier rates and WhatsApp follow-up, from first enquiry to return.'],
+  'travel-erp': ['Travel ERP: Accounting and Operations for Agencies',
+    'Travel agency accounting and operations software with automatic GDS ticket capture, invoicing, and Hajj and Umrah management.'],
+  'airline-and-airport-systems': ['Airline & Airport Systems for GSA, PSA and Flight Ops',
+    'Software for airline representatives, flight operations and airport services, including GSA and PSA companies and lounge providers.'],
+  'lc-automation': ['LC Automation: AI Import Letter of Credit Processing',
+    'AI prepares and checks import letter of credit files with UCP 600 checks and an MT700 draft. Bank officers approve every step.'],
+  'trade-operations': ['Trade Operations Software for Import Case Tracking',
+    'Track import cases from LC to close-out with milestones, overdue alerts and an importer portal, for bank trade operations teams.'],
+  'retail-banking-agents': ['Retail Banking Agents: AI for KYC and Loan Files',
+    'AI assistants that prepare KYC profiles and loan files for retail and SME banking teams. The bank’s own officers make each decision.'],
+  'loan-recovery-agent': ['Loan Recovery Agent for Banks and Lenders',
+    'Prepare recovery files and notices for overdue loans, with overdue flags and a case timeline. Officers approve before anything is sent.'],
+  'ekyc': ['eKYC: Digital Identity Verification for Account Opening',
+    'Digital identity checks for opening accounts and policies, with national ID capture, face match and screening.'],
+  'transaction-monitoring': ['Transaction Monitoring for Banking Apps and USSD',
+    'Runs real test transactions on app and USSD all day and alerts operations when a step fails, for mobile money, banks and telecoms.'],
+  'swap-app': ['Swap App: Swap Trade Filings, Market Data and DV01 Risk',
+    'Turns public swap trade filings into market and risk data, with a filing feed, market view and DV01 risk for trading and treasury teams.'],
+  'risk-agent': ['Risk Agent: Real-Time Trading Position Risk Scoring',
+    'Scores the risk of open trading positions in real time, with live monitoring over a read-only link, for traders and small funds.'],
+  'remittance-app': ['Remittance App to Send Money Home from Abroad',
+    'A remittance app for Bangladeshis and Indians abroad, with money transfer, tiered KYC checks and a mobile app.'],
+  'insurance-management-system': ['Insurance Management System for Policies and Claims',
+    'Insurance software for policies, premiums, underwriting, claims, commissions and renewals, for life and non-life insurers and brokers.'],
+  'pos-software': ['POS Software for Retail Shops and Branches',
+    'Point of sale software for shops and chains, with billing, stock control, accounts and branch reports at the sales counter.'],
+  'warehouse-management-system': ['Warehouse Management System: Receiving to Dispatch',
+    'Warehouse software for receiving, location tracking, picking and dispatch, for distributors, manufacturers, e-commerce and 3PL.'],
+  'distribution-management-system': ['Distribution Management System for Consumer Goods',
+    'Connect sales reps, delivery vans and the owner, with shop visits, offline orders and credit limits, for consumer goods distributors.'],
+  'grocery-shop-management-system': ['Grocery Shop Management System with WhatsApp Orders',
+    'Take grocery orders on WhatsApp through a simple link, with delivery slots, customer dues and a rider app, for shops and mini-marts.'],
+  'fleet-management-system': ['Fleet Management System with Live Vehicle Tracking',
+    'Live tracking for owned and hired vehicles, with map and arrival times, trip replay and zone alerts for supply chain visibility.'],
+  'virtual-try-on-eyewear-store': ['Virtual Try-On Eyewear Store for Sunglasses Online',
+    'An online eyewear store with virtual try-on, a catalogue and ordering, so buyers can find the best-fitting sunglasses before buying.'],
+  'hotel-property-management-system': ['Hotel / Property Management System (PMS)',
+    'Hotel management software for reservations, front desk, housekeeping, billing and staff, for hotels, resorts and serviced apartments.'],
+  'restaurant-management-software': ['Restaurant Management Software for Tables and Kitchens',
+    'Connect table orders, kitchen tickets, billing, stock and recipe costing, for restaurants, cafes and cloud kitchens.'],
+  'ai-camera-monitoring': ['AI Camera Monitoring for Restaurant Performance',
+    'Cameras show how a restaurant is performing: service timing, table status and alerts that help managers check service and customer mood.'],
+  'pharmacy-management-system': ['Pharmacy Management System from Counter to Accounts',
+    'Pharmacy software with fast billing, expiry alerts, smart reordering and accounts, for retail, chain and hospital pharmacies.'],
+  'hospital-management-system': ['Hospital Management System for OPD, IPD, Lab and Billing',
+    'Run patients, doctors, billing and pharmacy in one system, including outpatients, inpatients, lab and accounts, for hospitals and clinics.'],
+  'ai-health-companion': ['AI Health Companion in Bangla and English',
+    'A symptom guide with lab reports and prescriptions, in Bangla and English. It guides patients and does not replace a doctor.'],
+  'brand-management-system': ['Brand Management System and Social Media Management',
+    'Manage a brand from setup to content planning, Meta ads and weekly reports, for SMEs, marketing agencies and corporate teams.'],
+  'education-consultancy-management-system': ['Education Consultancy Management System (Study Abroad CRM)',
+    'A CRM for student consultancies and study-abroad companies, with lead capture, applications, deadlines and a partner portal.'],
+  'event-management-system': ['Event Management System from Client Brief to Event Day',
+    'Plan and run events with 3D floor plans, vendor quotes and budgets, bringing clients, suppliers and your team together.'],
+  'legal-assistance': ['Legal Assistance: Legal Documents, Deadlines and Cases',
+    'Keep company legal documents, deadlines and cases in order, with a law finder, contract checks and guidance in Bangla and English.'],
+  'accounting-and-bookkeeping': ['Accounting & Bookkeeping: AI Finance Workspace',
+    'A business workspace with AI for invoicing, payroll, inventory, finance and operations, for SMEs and trading companies.'],
+  'ai-app-bundle': ['AI App Bundle: One AI Subscription and Developer Gateway',
+    'One subscription for selected AI apps with central access, and one managed gateway for developers, for teams and software companies.'],
+  'ai-voice-calling-agent': ['AI Voice Calling Agent in Bangla and English',
+    'An AI agent that makes and answers calls in Bangla and English, handles follow-ups and passes difficult calls to a person.'],
+  'omnichannel-messaging-platform': ['Omnichannel Messaging Platform with Shared Inbox',
+    'One inbox for all customer messages, including WhatsApp, with a shared team inbox, campaigns and CRM connection.'],
+  'rmg-management-system': ['RMG Management System: Garment and Textile ERP',
+    'A garment ERP covering costing, production planning and commercial documents, from order to shipment, for factories and textile mills.'],
+  'hrms': ['HRMS: Attendance and Payroll Software',
+    'One HR platform for the employee lifecycle, attendance, payroll, self-service and compliance, for SMEs, factories and service companies.'],
+  'gym-management-system': ['Gym Management System for Memberships and Access Control',
+    'Gym software for memberships, auto-renewals, billing, class scheduling, trainers and access control, for gyms and fitness studios.'],
+};
 
 export const PRODUCTS: Product[] = [
   // ---- travel and aviation

@@ -12,6 +12,6 @@ const icons: Record<Social, string> = {
   {(Object.keys(names) as Social[]).map((k) => (
     SITE.social[k]
       ? <li><a href={SITE.social[k]} aria-label={`Urri Platforms on ${names[k]}`} rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[k]} /></a></li>
-      : <li class="social-off" data-social={k} hidden><span title={names[k]}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[k]} /></span></li>
+      : <li data-social={k}><span role="img" aria-label={names[k]} title={names[k]}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[k]} /></span></li>
   ))}
 </ul>

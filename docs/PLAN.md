@@ -33,7 +33,7 @@ On first opening, only the industry names are over the city. The menu sits above
 | Industries, their titles and descriptions | `industries.ts` |
 | Products | `products.ts` |
 
-A social icon appears only once its address is filled in. After changing the city or the names on it, run `npm run build && npm run pictures && npm run build`. On the server, `npm run visits` in `service/` shows the visit counts.
+The four social icons always show; each becomes a link once its address is filled in. Each product's search title and description are in the `SEARCH` table in `products.ts`. After changing the city or the names on it, run `npm run build && npm run pictures && npm run build`. On the server, `npm run visits` in `service/` shows the visit counts.
 
 ## The idea
 
