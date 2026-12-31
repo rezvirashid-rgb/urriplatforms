@@ -4,13 +4,14 @@ import { randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { check } from '../../shared/enquiry.ts';
 import { readConfig } from '../src/config.ts';
 import { makeApp, network } from '../src/app.ts';
 import { fakeHubSpot } from './hubspot-double.ts';
 
 const cleanup: (() => unknown)[] = []; after(async () => { for (const f of cleanup.reverse()) await f(); });
-const good = { name: 'Nadia Karim', email: 'nadia@example.com', business: 'Karim Stores', phone: '+880 1700-000000', industry: 'retail', message: 'We run three shops and lose track of stock.' };
+const good = { name: 'Nadia Karim', email: 'nadia@example.com', business: 'Karim Stores', phone: '+880 1700-000000', industry: 'retail-distribution-supply-chain', message: 'We run three shops and lose track of stock.' };
 async function start(env: Record<string, string> = {}) {
   const hs = await fakeHubSpot(), dir = mkdtempSync(join(tmpdir(), 'urri-'));
   const made = await makeApp(readConfig({ DATA_DIR: dir, HUBSPOT_API_BASE: hs.url, HUBSPOT_TOKEN: 'test-token', ...env }), true);
@@ -26,7 +27,7 @@ test('an enquiry becomes a contact, a deal and a note', async () => {
   assert.equal(r.statusCode, 201); assert.deepEqual(r.json(), { ok: true }); await s.post.wake();
   const [c] = [...s.hs.contacts.values()], [d] = [...s.hs.deals.values()];
   assert.deepEqual([c!.firstname, c!.lastname, c!.email, c!.lifecyclestage, c!.hubspot_owner_id], ['Nadia', 'Karim', 'nadia@example.com', 'lead', '42']);
-  assert.equal(d!.dealname, 'Urri Platforms, Retail: Karim Stores'); assert.equal(d!.dealstage, 'appointmentscheduled');
+  assert.equal(d!.dealname, 'Urri Platforms, Retail, distribution and supply chain: Karim Stores'); assert.equal(d!.dealstage, 'appointmentscheduled');
   assert.match(s.hs.notes[0]!.body, /lose track of stock/); assert.ok(s.store.all()[0]!.sent_at);
 });
 test('nothing is lost while HubSpot is down, and nothing is doubled afterwards', async () => {
@@ -109,4 +110,29 @@ test('words are cleaned gently: Bangla and emoji stay whole', () => {
 test('the file is private, the token must travel encrypted, and forgetting works', async () => {
   const s = await start(); await s.send(); assert.equal(statSync(join(s.dir, 'enquiries.db')).mode & 0o777, 0o600);
   assert.throws(() => readConfig({ HUBSPOT_API_BASE: 'http://api.example.com' })); await s.post.wake(); assert.equal(s.store.forget('NADIA@example.com'), 1); assert.equal(s.store.all().length, 0);
+});
+test('a demo request needs no message, and carries the product through to HubSpot', async () => {
+  const s = await start(); assert.equal((await s.send({ topic: 'demo', product: 'POS Software', message: '' })).statusCode, 201); await s.post.wake();
+  assert.deepEqual([s.store.all()[0]!.topic, s.store.all()[0]!.product], ['demo', 'POS Software']);
+  assert.equal([...s.hs.deals.values()][0]!.dealname, 'Urri Platforms, POS Software: Karim Stores');
+  assert.match(s.hs.notes[0]!.body, /Request a demo/); assert.match(s.hs.notes[0]!.body, /POS Software/);
+  assert.equal((await s.send({ topic: 'sales', message: '' })).statusCode, 422); assert.equal((await s.send({ topic: 'free money' })).statusCode, 422);
+});
+test('enquiries saved by the first version are kept and still sent', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'urri-old-')), db = new DatabaseSync(join(dir, 'enquiries.db'));
+  db.exec(`CREATE TABLE enquiries (id INTEGER PRIMARY KEY, ref TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL, name TEXT NOT NULL, email TEXT NOT NULL, business TEXT NOT NULL, phone TEXT NOT NULL, industry TEXT NOT NULL, message TEXT NOT NULL,
+    spam TEXT, contact_id TEXT, deal_id TEXT, note_id TEXT, sent_at INTEGER, tries INTEGER NOT NULL DEFAULT 0, next_try INTEGER NOT NULL DEFAULT 0, last_error TEXT) STRICT;
+    INSERT INTO enquiries (ref, created_at, name, email, business, phone, industry, message) VALUES ('old', 1, 'Old Friend', 'old@example.com', '', '', 'retail', 'From before the change.');`);
+  db.close();
+  const hs = await fakeHubSpot(), made = await makeApp(readConfig({ DATA_DIR: dir, HUBSPOT_API_BASE: hs.url, HUBSPOT_TOKEN: 'test-token' }), true);
+  cleanup.push(() => rmSync(dir, { recursive: true }), () => hs.close(), () => made.app.close());
+  await made.post.wake(); assert.equal(made.store.all()[0]!.name, 'Old Friend'); assert.ok(made.store.all()[0]!.sent_at); assert.equal([...hs.deals.values()][0]!.dealname, 'Urri Platforms, retail: Old Friend');
+});
+test('visit counts keep a page, an event and a total, and nothing about the visitor', async () => {
+  const s = await start(), ours = { 'sec-fetch-site': 'same-origin' };
+  const see = (payload: object, headers: Record<string, string> = ours) => s.app.inject({ method: 'POST', url: '/api/seen', headers, payload });
+  for (const r of [await see({ e: 'view', p: '/' }), await see({ e: 'view', p: '/' }), await see({ e: 'whatsapp', p: '/products/pos-software/' })]) assert.equal(r.statusCode, 204);
+  await see({ e: 'view', p: '/made-up/' }); await see({ e: 'hacked', p: '/' }); await see({ e: 'view', p: '/' }, { 'sec-fetch-site': 'cross-site' }); await see({ e: 'view', p: '/' }, { ...ours, dnt: '1' }); await see({ e: 'view', p: '/' }, { ...ours, 'sec-gpc': '1' });
+  assert.deepEqual(s.store.visits('2000-01-01').map((r) => [r.page, r.event, r.n]), [['/', 'view', 2], ['/products/pos-software/', 'whatsapp', 1]]);
+  assert.deepEqual(Object.keys(s.store.visits('2000-01-01')[0]!), ['day', 'page', 'event', 'n']);
 });
