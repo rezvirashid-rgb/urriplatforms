@@ -147,6 +147,7 @@ CONF
 # ---- enquiries and backups ------------------------------------------------
 
 enquiries() { running; compose exec -T service node --disable-warning=ExperimentalWarning src/enquiries.ts "$@"; }
+visits() { running; compose exec -T service node --disable-warning=ExperimentalWarning src/visits.ts "$@"; }
 
 backup_env() { [ -f $ETC/backup.env ] || die "backups are not set up yet. Run: sudo urri backup-setup"; set -a; . $ETC/backup.env; set +a; export RESTIC_CACHE_DIR=/var/cache/urri-restic; }
 backup_setup() {
@@ -227,6 +228,7 @@ case ${1:-} in
   domain) domain "${2:-}" ;;
   hubspot) hubspot ;;
   enquiries) shift; enquiries "$@" ;;
+  visits) shift; visits "$@" ;;
   deploy-key) deploy_key ;;
   lock-ssh) lock_ssh ;;
   rollback) rollback ;;
@@ -239,6 +241,7 @@ case ${1:-} in
   *) cat <<'TXT'
 sudo urri status              is everything all right?
 sudo urri enquiries           what came in, and whether HubSpot has it
+sudo urri visits [DAYS]       page views and button presses, no cookies
 sudo urri rollback            go back to the version before
 sudo urri logs                recent problems
 

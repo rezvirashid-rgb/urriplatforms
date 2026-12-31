@@ -1,41 +1,62 @@
-# Optional: auto-deploy to Spaceship hosting over FTP/FTPS on every push to main.
-#
-# This is OFF by default until you add the required repository secrets.
-# Add them under: GitHub repo → Settings → Secrets and variables → Actions
-#   FTP_SERVER    e.g. ftp.yourdomain.com   (from Spaceship hosting panel)
-#   FTP_USERNAME  your hosting FTP username
-#   FTP_PASSWORD  your hosting FTP password
-#
-# If you prefer Spaceship's built-in "Deploy from GitHub" feature, you can
-# delete this file — the repository already serves as a ready-to-publish site.
-
-name: Deploy to Spaceship Hosting
+# Checks the website and the enquiry service, then sends both to the server. See deploy/README.md.
+# The server accepts one thing from this key: two ready-made images for `urri receive`.
+name: Deploy
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    # Only run when FTP credentials are configured.
-    if: ${{ vars.ENABLE_FTP_DEPLOY == 'true' }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+permissions:
+  contents: read
 
-      - name: Deploy via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          # Publish everything except repo/dev files. Adjust server-dir to your
-          # hosting web root (commonly public_html/ on cPanel-style hosting).
-          server-dir: ./public_html/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/.github/**
-            README.md
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: Check the enquiry service
+        working-directory: service
+        run: npm ci --no-audit --no-fund && npm test && npm audit --omit=dev
+      - name: Check the website
+        working-directory: web
+        run: npm ci --no-audit --no-fund && npm run build && npm audit --omit=dev
+
+  send:
+    needs: check
+    # Nothing is sent until the server's address has been saved in the repository's variables.
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_HOST != ''
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Build the two images
+        run: |
+          version=${GITHUB_SHA::12}
+          docker build -f deploy/web.Dockerfile -t "urri-web:$version" .
+          docker build -f deploy/service.Dockerfile -t "urri-service:$version" .
+      - name: Send them to the server
+        env:
+          KEY: ${{ secrets.DEPLOY_KEY }}
+          HOST: ${{ vars.DEPLOY_HOST }}
+          HOST_KEY: ${{ vars.DEPLOY_HOST_KEY }}
+        run: |
+          set -o pipefail
+          umask 077
+          mkdir -p ~/.ssh
+          ip=${HOST%:*} port=${HOST##*:} version=${GITHUB_SHA::12}
+          if [ "$port" = 22 ]; then name=$ip; else name="[$ip]:$port"; fi
+          printf '%s %s\n' "$name" "$HOST_KEY" > ~/.ssh/known_hosts
+          printf '%s\n' "$KEY" > ~/.ssh/deploy
+          docker save "urri-web:$version" "urri-service:$version" | gzip \
+            | ssh -i ~/.ssh/deploy -p "$port" -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes "urrideploy@$ip"

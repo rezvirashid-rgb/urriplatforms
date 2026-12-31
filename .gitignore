@@ -6,7 +6,7 @@ Thumbs.db
 .vscode/
 *.swp
 
-# Dependencies (none required for this static site)
+# Dependencies
 node_modules/
 
 # Env / secrets — never commit hosting credentials

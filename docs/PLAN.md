@@ -1,6 +1,6 @@
 # Urri Platforms: 3D business district plan
 
-Status, 31 December 2026: the site is built around six industries, with a page for each of the 39 products, the 3D city with its eleven places, a demo request form with its service ([`service/`](../service/README.md)), cookie-free visit counts and a privacy page. The server drafts in `deploy/` are paused. Nothing is on urriplatforms.com yet.
+Status, 31 December 2026: the site is built around six industries, with a page for each of the 39 products, the 3D city with its eleven places, a demo request form with its service ([`service/`](../service/README.md)), cookie-free visit counts and a privacy page. The server files and launch steps are in [`deploy/`](../deploy/README.md); nothing is on urriplatforms.com until those steps are done.
 
 ## What the site says
 
