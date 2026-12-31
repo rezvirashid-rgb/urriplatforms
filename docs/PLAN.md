@@ -1,6 +1,39 @@
 # Urri Platforms: 3D business district plan
 
-Status, 30 December 2026: phases 1 to 3 are built: eleven places (ten industries and the empty lot), 39 products, day, sunset and night, spatial sound, the contact form with its service ([`service/`](../service/README.md)) and a privacy page. The server drafts in `deploy/` are paused. Nothing is on urriplatforms.com yet.
+Status, 31 December 2026: the site is built around six industries, with a page for each of the 39 products, the 3D city with its eleven places, a demo request form with its service ([`service/`](../service/README.md)), cookie-free visit counts and a privacy page. The server drafts in `deploy/` are paused. Nothing is on urriplatforms.com yet.
+
+## What the site says
+
+Urri Platforms is a global technology and business transformation solutions provider.
+Headline: **Transform Operations. Accelerate Growth.**
+Supporting line: *We help organisations increase revenue, reduce operational costs and improve business efficiency through intelligent technology solutions.*
+Next steps offered everywhere: Request a Demo, Contact Sales, Explore Solutions, WhatsApp.
+
+## Pages and addresses
+
+| Page | Address | Buildings in it |
+|---|---|---|
+| Home | `/` | the whole city |
+| Travel & Aviation | `/travel-aviation/` | Airport |
+| Banking, Insurance & Financial Services | `/banking-insurance-finance/` | Bank, Insurance (`#insurance`) |
+| Retail, Distribution & Supply Chain | `/retail-distribution-supply-chain/` | Store, Warehouse (`#logistics`) |
+| Hospitality & Healthcare | `/hospitality-healthcare/` | Hotel, Hospital (`#healthcare`) |
+| Business, Education & AI Services | `/business-education-ai/` | Tower |
+| Manufacturing, Workforce & Wellness | `/manufacturing-workforce-wellness/` | Garment mill, Gym (`#fitness`) |
+| Each product | `/products/<name>/` | none, so it opens fast |
+| All products | `/products/` | none |
+
+On first opening, only the industry names are over the city. The menu sits above it and the headline and buttons below it.
+
+## Where to change things
+
+| What | File in `web/src/data/` |
+|---|---|
+| Phone, WhatsApp, email, social page addresses, search verification codes, currency | `site.ts` |
+| Industries, their titles and descriptions | `industries.ts` |
+| Products | `products.ts` |
+
+A social icon appears only once its address is filled in. After changing the city or the names on it, run `npm run build && npm run pictures && npm run build`. On the server, `npm run visits` in `service/` shows the visit counts.
 
 ## The idea
 
@@ -32,8 +65,8 @@ Rules:
 
 - Click, tap, drag and pinch, plus a visible list of industries that does the same job.
 - Full keyboard control. Escape always returns to the city.
-- Every building has its own address, such as `/travel`, that can be shared and opened directly.
-- "Skip 3D" is always visible. Visitors who ask their device for less motion get still images.
+- Every industry and product has its own address that can be shared and opened directly; a second building in an industry is reached with a `#`.
+- "Skip 3D" is always visible. Visitors who ask their device for less motion, or to save data, get still images.
 - Text, menu and contact button appear first. The city loads after them.
 - Sound starts with the visitor's first click, never before. A button and the M key turn it off, and that is remembered. Nothing is downloaded for it until then.
 - The words stand beside the building without a panel behind them, in lettering made for that industry, and swing with the building. "Hide text" clears the view.
@@ -64,7 +97,7 @@ React is left out: it adds weight and this site does not need it.
 
 ### Performance targets
 
-Targets, to be measured in every phase:
+Targets, to be measured in every phase. Measured on 31 December 2026 on a simulated slow phone (processor slowed four times, about 1.6 Mbit/s, software graphics): home page text in 1.4 s with nothing jumping, a product page in 0.8 s and 120 KB. The longest freeze while the city builds is about 2 s, down from 5.4 s; about 1.2 s of it is the test machine drawing in software. It still needs measuring on a real phone.
 
 - Main text visible within 2.5 seconds on a mid-range phone on 4G.
 - City download under 1.5 MB; each building's demo loads only when opened.
@@ -90,7 +123,7 @@ Each phase ends with something to look at and a go-ahead.
 
 1. **Prototype.** Real brand, night sky, Urri tower and the Travel airport, fully clickable, on desktop and phone. Fixes the known faults below. *Decision: is this the right look?*
 2. **Full district.** Remaining buildings, each with its own animation and demo, plus day and night.
-3. **Pages and content.** A page per industry and product, search markup, contact form into HubSpot.
+3. **Pages and content.** A page per industry and product, search markup, demo form into HubSpot. *Done.*
 4. **Server and launch.** Harden the VPS, automatic deploys, backups, monitoring, test on real phones, go live.
 5. **After launch.** Links to live product demos, Bangla version, more industries.
 
@@ -117,4 +150,8 @@ Each phase ends with something to look at and a go-ahead.
 2. Mail for `info@urriplatforms.com`: the domain has no mail server yet.
 3. An official Urri Platforms logo, or approval of the provisional U mark.
 4. VPS provider, size and operating system, before phase 4. No passwords in chat.
-5. Any real figures or client names that may be published.
+5. Any real figures, client names, testimonials or certifications that may be published.
+6. The addresses of the Facebook, LinkedIn, Instagram and YouTube pages.
+7. Office address and company registration details, if they should be shown.
+8. For the Remittance App, which licensed partner moves the money.
+9. After launch: sign in to Google Search Console and Bing Webmaster Tools to confirm the site and submit the site map.
