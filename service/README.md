@@ -26,6 +26,7 @@ If HubSpot asks for another scope, `npm run enquiries` shows its message next to
 
 ```
 npm run enquiries                     # what came in, and whether HubSpot has it
+npm run visits -- 30                  # daily visit and button counts for the last 30 days (no cookies, nothing about who)
 npm run enquiries -- release 12       # number 12 was held back as spam but is real: send it
 npm run enquiries -- retry            # try everything that is waiting again now
 npm run enquiries -- forget a@b.com   # delete everything from this address (delete it in HubSpot too)
