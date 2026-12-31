@@ -88,7 +88,7 @@ function more(id: string) {
 
 /** The building an address points at: /industry/, /industry/#building or /industry/#product. */
 const fromAddress = (): ViewId => {
-  const h = location.hash.slice(1), page = INDUSTRIES.find((i) => i.id === location.pathname.split('/')[1]);
+  const h = location.hash.slice(1), page = INDUSTRIES.find((i) => location.pathname.replace(/\.html$/, '').split('/').includes(i.id));
   if (h) {
     if (!page) unpack();
     const good = document.getElementById(h)?.matches('[data-good]') ? document.getElementById(h)! : null;
@@ -242,8 +242,8 @@ $('slowOff').addEventListener('click', () => { store.set('off'); still(); });
 
 // The page opens on its industry's first building. A # in the address may name another one, or a product.
 demo(view);
-if (!preview && location.hash && fromAddress() !== view) open(fromAddress(), 'first');
-if (!preview && document.getElementById(location.hash.slice(1))?.matches('[data-good]')) more(location.hash.slice(1));
+if (location.hash && fromAddress() !== view) open(fromAddress(), 'first');
+if (document.getElementById(location.hash.slice(1))?.matches('[data-good]')) more(location.hash.slice(1));
 // Someone saving data gets the still picture, unless they asked for 3D.
 const saving = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 const choice = store.get();
