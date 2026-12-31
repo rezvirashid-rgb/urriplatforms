@@ -18,7 +18,7 @@ const tests = {
   async 'silent and not even loaded until the first click, then it follows the visitor'({ page }) {
     const p = await page({ viewport: { width: 640, height: 400 } }), got = []; p.on('request', (r) => { if (/\.mp3|\/sound\./.test(r.url())) got.push(r.url()); });
     await p.goto(p.site + '/?quality=low&debug'); await live(p); await p.mouse.move(300, 200); await p.waitForTimeout(900); assert.deepEqual(got, [], 'nothing may load before a click'); assert.equal(await state(p), null); assert.equal(await p.textContent('#sound span'), 'Sound off');
-    await p.click('#dock [data-go=retail]'); await bed(p, 'retail'); assert.equal(await p.textContent('#sound span'), 'Sound on'); assert.equal((await state(p)).context, 'running'); assert.equal((await state(p)).room, 'room');
+    await p.click('#labels [data-go=retail]'); await bed(p, 'retail'); assert.equal(await p.textContent('#sound span'), 'Sound on'); assert.equal((await state(p)).context, 'running'); assert.equal((await state(p)).room, 'room');
     assert(!got.some((u) => /garments|fitness|hospitality/.test(u)), 'sounds of other buildings must wait'); assert(got.every((u) => u.startsWith(p.site)), 'only from our own address');
     await p.waitForTimeout(2600); const m = await measure(p, 1500); assert(m.rms > -48 && m.rms < -12, `level ${m.rms}`); assert(m.peak < 1, `peak ${m.peak}`);
     await p.keyboard.press('Escape'); await bed(p, 'city-dusk'); await p.click('.times [data-time=night]'); await bed(p, 'city-night'); await p.waitForFunction(() => window.__sound.state().music === 'pad-night', null, { timeout: 12000 });
@@ -26,23 +26,23 @@ const tests = {
   async 'mute works by button and key, is really silent, and is remembered'({ page }) {
     const p = await page({ reducedMotion: 'reduce' }); await p.goto(p.site + '/?debug'); await p.click('#sound'); await bed(p, 'city-dusk'); await p.waitForTimeout(1500); assert((await measure(p, 500)).rms > -60);
     await p.click('#sound'); assert.equal(await p.textContent('#sound span'), 'Sound off'); await p.waitForFunction(() => window.__sound.state().context === 'suspended', null, { timeout: 5000 });
-    await p.click('#dock [data-go=travel]'); await p.waitForTimeout(400); assert.equal((await state(p)).context, 'suspended');
-    await p.goto(p.site + '/?debug'); await p.click('#dock [data-go=travel]'); await p.waitForTimeout(700); assert.equal(await state(p), null, 'muted stays muted on the next visit');
+    await p.click('#labels [data-go=travel]'); await p.waitForTimeout(400); assert.equal((await state(p)).context, 'suspended');
+    await p.goto(p.site + '/?debug'); await p.click('#labels [data-go=travel]'); await p.waitForTimeout(700); assert.equal(await state(p), null, 'muted stays muted on the next visit');
     await p.keyboard.press('m'); await bed(p, 'travel'); await p.keyboard.press('m'); assert.equal(await p.textContent('#sound span'), 'Sound off');
     await p.fill('#f-name', ''); await p.type('#f-name', 'mim'); assert.equal(await p.inputValue('#f-name'), 'mim'); assert.equal(await p.textContent('#sound span'), 'Sound off', 'typing an m is not a command');
   },
   async 'scrolling down to read turns the city down'({ page }) {
-    const p = await page({ reducedMotion: 'reduce' }); await p.goto(p.site + '/logistics/?debug'); await p.click('#sound'); await bed(p, 'logistics'); await p.waitForTimeout(3500); const near = await measure(p, 1200);
+    const p = await page({ reducedMotion: 'reduce' }); await p.goto(p.site + '/retail-distribution-supply-chain/?debug#logistics'); await p.click('#sound'); await bed(p, 'logistics'); await p.waitForTimeout(3500); const near = await measure(p, 1200);
     await p.evaluate(() => document.getElementById('contact').scrollIntoView()); await p.waitForFunction(() => window.__sound.state().away, null, { timeout: 4000 }); await p.waitForTimeout(2500); const far = await measure(p, 1200); assert(far.rms < near.rms - 6, `${near.rms} then ${far.rms}`);
     await p.evaluate(() => scrollTo(0, 0)); await p.waitForFunction(() => !window.__sound.state().away);
   },
   async 'engines are heard while they run: plane, drone, sewing machine'({ page }) {
-    const p = await page({ viewport: { width: 640, height: 400 } }); await p.goto(p.site + '/logistics/?quality=low&debug'); await live(p); await p.click('#sound'); await bed(p, 'logistics'); await p.waitForFunction(() => window.__sound.state().voices > 0, null, { timeout: 12000 });
+    const p = await page({ viewport: { width: 640, height: 400 } }); await p.goto(p.site + '/retail-distribution-supply-chain/?quality=low&debug#logistics'); await live(p); await p.click('#sound'); await bed(p, 'logistics'); await p.waitForFunction(() => window.__sound.state().voices > 0, null, { timeout: 12000 });
     await next(p); await next(p); await next(p); await p.waitForTimeout(2500); const m = await measure(p, 2500); assert(m.peak < 1 && m.rms > -48, JSON.stringify(m)); const s = await state(p); assert(s.loaded.includes('h-drone') && s.voices <= 8, JSON.stringify(s));
   },
   async 'loud moments stay clean: the vault, the ship horn'({ page }) {
-    for (const id of ['banking', 'garments']) {
-      const p = await page({ viewport: { width: 640, height: 400 } }); await p.goto(`${p.site}/${id}/?quality=low&debug`); await live(p); await p.click('#sound'); await bed(p, id); await next(p); await next(p); const m = await measure(p, 4500); assert(m.peak < 1, `${id} clips at ${m.peak}`); assert(m.rms > -36 && m.rms < -15, `${id} is at ${m.rms} dB`); console.log(`      ${id}: ${m.rms.toFixed(1)} dB, peak ${m.peak.toFixed(2)}`); await p.close();
+    for (const [id, at] of [['banking', 'banking-insurance-finance'], ['garments', 'manufacturing-workforce-wellness']]) {
+      const p = await page({ viewport: { width: 640, height: 400 } }); await p.goto(`${p.site}/${at}/?quality=low&debug`); await live(p); await p.click('#sound'); await bed(p, id); await next(p); await next(p); const m = await measure(p, 4500); assert(m.peak < 1, `${id} clips at ${m.peak}`); assert(m.rms > -36 && m.rms < -15, `${id} is at ${m.rms} dB`); console.log(`      ${id}: ${m.rms.toFixed(1)} dB, peak ${m.peak.toFixed(2)}`); await p.close();
     }
   },
 };

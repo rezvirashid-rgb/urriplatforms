@@ -21,7 +21,7 @@ const retail: Setup = (getCity, calm, say) => {
     if (n === 0) { basket = ITEMS.map(() => 0); city()?.till(left()); draw(); }
     if (n === 1) {
       const sold = ITEMS.map((it, i) => ({ it, q: basket[i] })).filter(({ q }) => q);
-      const total = sold.reduce((t, { it, q }) => t + it.price * q, 0), given = Math.ceil(total / 500) * 500;
+      const total = sold.reduce((t, { it, q }) => t + it.price * q, 0), given = Math.ceil(total / 50) * 50;
       s.find('#rlines').replaceChildren(...rows(sold.map(({ it, q }) => [`${it.name} × ${q}`, money(it.price * q)])));
       s.find('#rtotal').textContent = money(total); s.find('#rgiven').textContent = money(given); s.find('#rchange').textContent = money(given - total);
       city()?.receipt(left()); say(`Sold. Total ${money(total)}.`);

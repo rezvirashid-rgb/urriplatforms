@@ -8,43 +8,51 @@ const person = (p) => p.waitForFunction(() => performance.now() > 2100); // quic
 
 const tests = {
   async 'a visitor sends an enquiry from a building'({ page, s }) {
-    const p = await page({ reducedMotion: 'no-preference', viewport: { width: 640, height: 400 } }); await p.goto(p.site + '/retail/?quality=low'); assert.equal(await p.inputValue('#f-industry'), 'retail');
+    const p = await page({ reducedMotion: 'no-preference', viewport: { width: 640, height: 400 } }); await p.goto(p.site + '/retail-distribution-supply-chain/?quality=low'); assert.equal(await p.inputValue('#f-industry'), 'retail-distribution-supply-chain'); assert.equal(await p.inputValue('#f-topic'), 'demo');
     await fill(p, { business: 'Karim Stores', phone: '+880 1700 000000' }); await person(p); await p.click('#send'); await p.waitForSelector('#sent:not([hidden])');
     assert.equal(await p.textContent('#sent-title'), 'Thank you, Nadia Karim'); assert.equal(await p.textContent('#sent-to'), 'nadia@example.com'); assert.equal(await p.evaluate(() => document.activeElement.id), 'sent-title');
-    await s.post.wake(); assert.equal([...s.hs.deals.values()][0].dealname, 'Urri Platforms, Retail: Karim Stores'); assert.equal(s.store.all()[0].spam, null);
+    await s.post.wake(); assert.equal([...s.hs.deals.values()][0].dealname, 'Urri Platforms, Retail, distribution and supply chain: Karim Stores'); assert.equal(s.store.all()[0].spam, null);
     await p.click('#more'); assert.equal(await p.inputValue('#f-name'), ''); assert(!(await visible(p, '#e-name')));
   },
   async 'mistakes are explained next to the field'({ page, s }) {
     const p = await page(); await p.goto(p.site + '/'); assert.equal(await p.inputValue('#f-industry'), ''); await p.click('#send');
-    for (const f of ['name', 'email', 'industry', 'message']) assert(await visible(p, `#e-${f}`), f);
+    for (const f of ['name', 'email', 'industry']) assert(await visible(p, `#e-${f}`), f);
+    assert(!(await visible(p, '#e-message')), 'a demo needs no message'); await p.selectOption('#f-topic', 'sales'); assert(await visible(p, '#e-message'));
     assert.equal(await p.evaluate(() => document.activeElement.id), 'f-name'); assert.equal(await p.getAttribute('#f-name', 'aria-invalid'), 'true');
     await p.fill('#f-name', 'Nadia'); assert(!(await visible(p, '#e-name'))); assert.equal(await p.getAttribute('#f-name', 'aria-invalid'), null);
     assert.equal(s.store.all().length, 0);
   },
   async 'after a lost connection the words stay, and trying again sends once'({ page, s }) {
-    const p = await page(); await p.goto(p.site + '/travel/'); await fill(p); await person(p);
+    const p = await page(); await p.goto(p.site + '/travel-aviation/'); await fill(p); await person(p);
     let first = true; // the enquiry arrives, the answer does not
     await p.route('**/api/enquiry', async (r) => { if (first) { first = false; await r.fetch(); await r.abort(); } else await r.continue(); });
     await p.click('#send'); await p.waitForSelector('#oops:not([hidden])'); assert.equal(await p.inputValue('#f-message'), 'We run three shops and lose track of stock.');
     const mail = new URL(await p.getAttribute('#oops a', 'href')); assert.equal(mail.pathname, 'info@urriplatforms.com'); assert(mail.searchParams.get('body').includes('lose track of stock'));
     await p.click('#send'); await p.waitForSelector('#sent:not([hidden])'); assert.equal(s.store.all().length, 1); p.errors.length = 0; // the cut connection is reported by the browser
   },
+  async 'a demo request from a product page reaches HubSpot with the product'({ page, s }) {
+    const p = await page(); await p.goto(p.site + '/products/pos-software/'); assert.equal(await p.textContent('#about-name'), 'POS Software');
+    await fill(p, { message: '' }); await person(p); await p.click('#send'); await p.waitForSelector('#sent:not([hidden])'); await s.post.wake();
+    assert.equal([...s.hs.deals.values()][0].dealname, 'Urri Platforms, POS Software: Nadia Karim'); assert.deepEqual([s.store.all()[0].topic, s.store.all()[0].product], ['demo', 'POS Software']);
+    assert.deepEqual(s.store.visits('2000-01-01').map((r) => [r.page, r.event, r.n]), [['/products/pos-software/', 'form-sent', 1], ['/products/pos-software/', 'view', 1]]);
+    await p.click('#more'); assert.equal(await p.inputValue('#f-product'), 'POS Software');
+  },
   async 'every demo leads to the form with its industry chosen'({ page }) {
-    const p = await page(); await p.goto(p.site + '/');
-    const ids = ['travel', 'banking', 'retail', 'logistics', 'insurance', 'hospitality', 'healthcare', 'garments', 'fitness', 'business'];
-    assert.deepEqual([...new Set(await p.$$eval('.panel .step [data-enquire]', (l) => l.map((a) => a.dataset.enquire)))].sort(), [...ids, 'yours'].sort());
+    const p = await page(); await p.goto(p.site + '/'); await p.click('#labels [data-go=travel]'); await p.keyboard.press('Escape');
+    const ids = { travel: 'travel-aviation', banking: 'banking-insurance-finance', retail: 'retail-distribution-supply-chain', logistics: 'retail-distribution-supply-chain', insurance: 'banking-insurance-finance', hospitality: 'hospitality-healthcare', healthcare: 'hospitality-healthcare', garments: 'manufacturing-workforce-wellness', fitness: 'manufacturing-workforce-wellness', business: 'business-education-ai' };
+    assert.deepEqual([...new Set(await p.$$eval('.panel .step [data-enquire]', (l) => l.map((a) => a.dataset.enquire)))].sort(), [...Object.keys(ids), 'yours'].sort());
     assert.equal(await p.locator('.panel a[href^="mailto:"]').count(), 0);
-    for (const id of ids) { await p.$eval(`.panel [data-enquire=${id}]`, (a) => a.click()); assert.equal(await p.inputValue('#f-industry'), id); }
+    for (const [id, industry] of Object.entries(ids)) { await p.$eval(`.panel [data-enquire=${id}]`, (a) => a.click()); assert.equal(await p.inputValue('#f-industry'), industry, id); }
     assert.equal(await p.evaluate(() => document.activeElement.id), 'f-name'); assert.equal(new URL(p.url()).hash, '');
     const top = await p.$eval('#contact', (e) => e.getBoundingClientRect().top); assert(Math.abs(top) < 200, `the form is ${top}px away`);
   },
   async 'it works without JavaScript'({ page, s }) {
-    const p = await page({ javaScriptEnabled: false }); await p.goto(p.site + '/insurance/'); await fill(p); await Promise.all([p.waitForURL('**/thanks/'), p.click('#send')]);
-    assert.match(await p.textContent('h1'), /with our team/); assert.equal(s.store.all()[0].industry, 'insurance'); assert.equal(s.store.all()[0].spam, null);
+    const p = await page({ javaScriptEnabled: false }); await p.goto(p.site + '/banking-insurance-finance/'); await fill(p); await Promise.all([p.waitForURL('**/thanks/'), p.click('#send')]);
+    assert.match(await p.textContent('h1'), /with our team/); assert.equal(s.store.all()[0].industry, 'banking-insurance-finance'); assert.equal(s.store.all()[0].spam, null);
   },
   async 'keyboard only, on a phone screen'({ page, s }) {
-    const p = await page({ viewport: { width: 360, height: 740 } }); await p.goto(p.site + '/healthcare/'); await p.focus('#f-name');
-    for (const t of ['Nadia', 'nadia@example.com', '', '', null, 'Patients wait too long for a slot.']) { if (t) await p.keyboard.type(t); await p.keyboard.press('Tab'); }
+    const p = await page({ viewport: { width: 360, height: 740 } }); await p.goto(p.site + '/hospitality-healthcare/'); await p.focus('#f-name');
+    for (const t of ['Nadia', 'nadia@example.com', null, '', '', null, 'Patients wait too long for a slot.']) { if (t) await p.keyboard.type(t); await p.keyboard.press('Tab'); }
     assert.equal(await p.evaluate(() => document.activeElement.id), 'send', 'the hidden field must be skipped'); await person(p); await p.keyboard.press('Enter'); await p.waitForSelector('#sent:not([hidden])'); assert.equal(s.store.all()[0].spam, null);
   },
 };

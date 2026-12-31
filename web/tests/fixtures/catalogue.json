@@ -1,0 +1,431 @@
+[
+ {
+  "industry": "Travel & Aviation",
+  "name": "B2B Travel Platform",
+  "short": "A booking portal for your agents and sub-agents.",
+  "features": [
+   "Agent wallet",
+   "Markup rules",
+   "Refunds"
+  ],
+  "benefit": "More agents, same team"
+ },
+ {
+  "industry": "Travel & Aviation",
+  "name": "B2C Travel Platform",
+  "short": "Your own branded travel website with online payment.",
+  "features": [
+   "Search and book",
+   "Payments",
+   "SEO content"
+  ],
+  "benefit": "Sales open 24/7"
+ },
+ {
+  "industry": "Travel & Aviation",
+  "name": "B2B + B2C Travel Platform",
+  "short": "Agent and direct sales in one system.",
+  "features": [
+   "Shared inventory",
+   "Channel pricing",
+   "One admin"
+  ],
+  "benefit": "One team, two channels"
+ },
+ {
+  "industry": "Travel & Aviation",
+  "name": "Travel CRM",
+  "short": "Takes a trip from first enquiry to return.",
+  "features": [
+   "Lead capture",
+   "Quotations",
+   "WhatsApp"
+  ],
+  "benefit": "Faster quotes, more conversions"
+ },
+ {
+  "industry": "Travel & Aviation",
+  "name": "Travel ERP",
+  "short": "Accounting and operations for travel businesses.",
+  "features": [
+   "GDS auto-capture",
+   "Invoicing",
+   "Hajj and Umrah"
+  ],
+  "benefit": "Profit per ticket and tour"
+ },
+ {
+  "industry": "Travel & Aviation",
+  "name": "Airline & Airport Systems",
+  "short": "Software for airline, flight and airport services.",
+  "features": [
+   "GSA / PSA",
+   "Flight ops",
+   "Cargo data"
+  ],
+  "benefit": "Every service billed"
+ },
+ {
+  "industry": "Banking, Insurance & Financial Services",
+  "name": "LC Automation",
+  "short": "AI prepares and checks import LC files.",
+  "features": [
+   "UCP 600 checks",
+   "MT700 draft",
+   "Maker-checker"
+  ],
+  "benefit": "Shorter LC turnaround"
+ },
+ {
+  "industry": "Banking, Insurance & Financial Services",
+  "name": "Trade Operations",
+  "short": "Tracks import cases from LC to close-out.",
+  "features": [
+   "Milestones",
+   "Overdue alerts",
+   "Importer portal"
+  ],
+  "benefit": "Fewer overdue cases"
+ },
+ {
+  "industry": "Banking, Insurance & Financial Services",
+  "name": "Retail Banking Agents",
+  "short": "AI assistants that prepare KYC and loan files.",
+  "features": [
+   "KYC profiles",
+   "Credit files",
+   "Approvals"
+  ],
+  "benefit": "Faster onboarding"
+ },
+ {
+  "industry": "Banking, Insurance & Financial Services",
+  "name": "Loan Recovery Agent",
+  "short": "Prepares recovery files and notices.",
+  "features": [
+   "Overdue flags",
+   "Notice drafts",
+   "Case timeline"
+  ],
+  "benefit": "Earlier recovery action"
+ },
+ {
+  "industry": "Banking, Insurance & Financial Services",
+  "name": "eKYC",
+  "short": "Digital identity checks for account opening.",
+  "features": [
+   "NID capture",
+   "Face match",
+   "Screening"
+  ],
+  "benefit": "Quicker account opening"
+ },
+ {
+  "industry": "Banking, Insurance & Financial Services",
+  "name": "Transaction Monitoring",
+  "short": "Runs real test transactions on app and USSD.",
+  "features": [
+   "Real SIM tests",
+   "Step timing",
+   "Alerts"
+  ],
+  "benefit": "Faults found earlier"
+ },
+ {
+  "industry": "Banking, Insurance & Financial Services",
+  "name": "Swap App",
+  "short": "Turns public swap filings into market and risk data.",
+  "features": [
+   "Filing feed",
+   "Market view",
+   "DV01 risk"
+  ],
+  "benefit": "Quicker trading insight"
+ },
+ {
+  "industry": "Banking, Insurance & Financial Services",
+  "name": "Risk Agent",
+  "short": "Scores the risk of open positions in real time.",
+  "features": [
+   "Live risk score",
+   "Monitoring",
+   "Read-only link"
+  ],
+  "benefit": "Earlier risk warning"
+ },
+ {
+  "industry": "Banking, Insurance & Financial Services",
+  "name": "Remittance App",
+  "short": "Send money home from abroad.",
+  "features": [
+   "Money transfer",
+   "Tiered KYC",
+   "Mobile app"
+  ],
+  "benefit": "Convenient transfers"
+ },
+ {
+  "industry": "Banking, Insurance & Financial Services",
+  "name": "Insurance Management System",
+  "short": "Policies, premiums, claims and renewals in one.",
+  "features": [
+   "Underwriting",
+   "Claims",
+   "Commissions"
+  ],
+  "benefit": "Higher renewal rates"
+ },
+ {
+  "industry": "Retail, Distribution & Supply Chain",
+  "name": "POS Software",
+  "short": "Sales counter software with stock and accounts.",
+  "features": [
+   "Billing",
+   "Stock control",
+   "Branch reports"
+  ],
+  "benefit": "Faster checkout"
+ },
+ {
+  "industry": "Retail, Distribution & Supply Chain",
+  "name": "Warehouse Management System",
+  "short": "Controls goods from receiving to dispatch.",
+  "features": [
+   "Receiving",
+   "Location tracking",
+   "Picking"
+  ],
+  "benefit": "Less stock loss"
+ },
+ {
+  "industry": "Retail, Distribution & Supply Chain",
+  "name": "Distribution Management System",
+  "short": "Connects reps, delivery vans and owner.",
+  "features": [
+   "Shop visits",
+   "Offline orders",
+   "Credit limits"
+  ],
+  "benefit": "Better cash collection"
+ },
+ {
+  "industry": "Retail, Distribution & Supply Chain",
+  "name": "Grocery Shop Management System",
+  "short": "WhatsApp grocery ordering through a simple link.",
+  "features": [
+   "Delivery slots",
+   "Customer dues",
+   "Rider app"
+  ],
+  "benefit": "More repeat orders"
+ },
+ {
+  "industry": "Retail, Distribution & Supply Chain",
+  "name": "Fleet Management System",
+  "short": "Live tracking for owned and hired vehicles.",
+  "features": [
+   "Live map and ETA",
+   "Trip replay",
+   "Zone alerts"
+  ],
+  "benefit": "Lower fuel and idle cost"
+ },
+ {
+  "industry": "Retail, Distribution & Supply Chain",
+  "name": "Virtual Try-On Eyewear Store",
+  "short": "Find the best-fitting sunglasses for your face.",
+  "features": [
+   "Virtual try-on",
+   "Online catalogue",
+   "Ordering"
+  ],
+  "benefit": "See before you buy"
+ },
+ {
+  "industry": "Hospitality & Healthcare",
+  "name": "Hotel / Property Management System",
+  "short": "Rooms, guests, billing and staff together.",
+  "features": [
+   "Reservations",
+   "Front desk",
+   "Housekeeping"
+  ],
+  "benefit": "All charges captured"
+ },
+ {
+  "industry": "Hospitality & Healthcare",
+  "name": "Restaurant Management Software",
+  "short": "Connects tables, kitchen, billing and stock.",
+  "features": [
+   "Table orders",
+   "Kitchen tickets",
+   "Recipe costing"
+  ],
+  "benefit": "Lower food cost"
+ },
+ {
+  "industry": "Hospitality & Healthcare",
+  "name": "AI Camera Monitoring",
+  "short": "Cameras show how your restaurant is performing.",
+  "features": [
+   "Service timing",
+   "Table status",
+   "Alerts"
+  ],
+  "benefit": "Quicker service recovery"
+ },
+ {
+  "industry": "Hospitality & Healthcare",
+  "name": "Pharmacy Management System",
+  "short": "Pharmacy software from counter to accounts.",
+  "features": [
+   "Fast billing",
+   "Expiry alerts",
+   "Smart reorder"
+  ],
+  "benefit": "Less expiry loss"
+ },
+ {
+  "industry": "Hospitality & Healthcare",
+  "name": "Hospital Management System",
+  "short": "Patients, doctors, billing and pharmacy in one.",
+  "features": [
+   "OPD and IPD",
+   "Lab",
+   "Billing"
+  ],
+  "benefit": "Faster patient service"
+ },
+ {
+  "industry": "Hospitality & Healthcare",
+  "name": "AI Health Companion",
+  "short": "AI-based healthcare solutions in Bangla and English.",
+  "features": [
+   "Symptom guide",
+   "Lab reports",
+   "Prescriptions"
+  ],
+  "benefit": "Better informed patients"
+ },
+ {
+  "industry": "Business, Education & AI Services",
+  "name": "Brand Management System",
+  "short": "Brand and social media management, end to end.",
+  "features": [
+   "Content planning",
+   "Meta ads",
+   "Weekly reports"
+  ],
+  "benefit": "Consistent brand"
+ },
+ {
+  "industry": "Business, Education & AI Services",
+  "name": "Education Consultancy Management System",
+  "short": "CRM for student consultancy and study abroad.",
+  "features": [
+   "Lead capture",
+   "Applications",
+   "Partner portal"
+  ],
+  "benefit": "Fewer missed deadlines"
+ },
+ {
+  "industry": "Business, Education & AI Services",
+  "name": "Event Management System",
+  "short": "Runs events from client brief to event day.",
+  "features": [
+   "3D floor plan",
+   "Vendor quotes",
+   "Budget"
+  ],
+  "benefit": "Smoother delivery"
+ },
+ {
+  "industry": "Business, Education & AI Services",
+  "name": "Legal Assistance",
+  "short": "Keeps legal documents, deadlines and cases in order.",
+  "features": [
+   "Law finder",
+   "Deadlines",
+   "Contract checks"
+  ],
+  "benefit": "Fewer penalties"
+ },
+ {
+  "industry": "Business, Education & AI Services",
+  "name": "Accounting & Bookkeeping",
+  "short": "AI workspace for finance and operations.",
+  "features": [
+   "Invoicing",
+   "Payroll",
+   "Inventory"
+  ],
+  "benefit": "One view of the business"
+ },
+ {
+  "industry": "Business, Education & AI Services",
+  "name": "AI App Bundle",
+  "short": "One subscription for selected AI apps.",
+  "features": [
+   "Many AI apps",
+   "Developer gateway",
+   "Central access"
+  ],
+  "benefit": "Simpler AI cost"
+ },
+ {
+  "industry": "Business, Education & AI Services",
+  "name": "AI Voice Calling Agent",
+  "short": "Makes and answers calls in Bangla and English.",
+  "features": [
+   "Follow-ups",
+   "Lead checks",
+   "Call logs"
+  ],
+  "benefit": "Answers 24/7"
+ },
+ {
+  "industry": "Business, Education & AI Services",
+  "name": "Omnichannel Messaging Platform",
+  "short": "One inbox for all customer messages.",
+  "features": [
+   "WhatsApp",
+   "Shared inbox",
+   "Campaigns"
+  ],
+  "benefit": "Faster response"
+ },
+ {
+  "industry": "Manufacturing, Workforce & Wellness",
+  "name": "RMG Management System",
+  "short": "Order-to-shipment ERP for garment and textile units.",
+  "features": [
+   "Costing",
+   "Production planning",
+   "Commercial docs"
+  ],
+  "benefit": "On-time delivery"
+ },
+ {
+  "industry": "Manufacturing, Workforce & Wellness",
+  "name": "HRMS",
+  "short": "Employees, attendance and payroll on one platform.",
+  "features": [
+   "Attendance",
+   "Payroll",
+   "Self-service"
+  ],
+  "benefit": "Accurate payroll"
+ },
+ {
+  "industry": "Manufacturing, Workforce & Wellness",
+  "name": "Gym Management System",
+  "short": "Memberships, billing, classes and access control.",
+  "features": [
+   "Auto-renewals",
+   "Access control",
+   "Scheduling"
+  ],
+  "benefit": "Predictable revenue"
+ }
+]

@@ -16,7 +16,7 @@ const path = `/products/${g.id}/`;
 const related = [...at(g.place), ...industry.places.filter((p) => p !== g.place).flatMap((p) => at(p))].filter((x) => x.id !== g.id).slice(0, 4);
 const schema = [crumbs([['Home', '/'], [industry.name, `/${industry.id}/`], [g.name, path]]), software(g, industry.name)];
 ---
-<Base title={`${g.name} | Urri Platforms`} description={g.short} path={path} image={`/share/${industry.id}.jpg`} schema={schema}>
+<Base title={`${g.name} | Urri Platforms`} description={`${g.short} ${g.benefit.replace(/[.!]$/, '')}.`} path={path} image={`/share/${industry.id}.jpg`} schema={schema}>
   <body class="page">
     <a class="skip" href="#content">Skip to the text</a>
     <Top />
