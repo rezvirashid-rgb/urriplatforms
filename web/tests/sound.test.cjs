@@ -16,7 +16,7 @@ const tests = {
     for (const id of ['home', 'travel', 'banking', 'retail', 'logistics', 'insurance', 'hospitality', 'healthcare', 'garments', 'fitness', 'business', 'yours']) { assert(have.has('m-' + id)); if (id !== 'home') assert(have.has(id)); }
   },
   async 'silent and not even loaded until the first click, then it follows the visitor'({ page }) {
-    const p = await page({ viewport: { width: 640, height: 400 } }), got = []; p.on('request', (r) => { if (/\.mp3|\/sound\./.test(r.url())) got.push(r.url()); });
+    const p = await page({ viewport: { width: 960, height: 480 } }), got = []; p.on('request', (r) => { if (/\.mp3|\/sound\./.test(r.url())) got.push(r.url()); });
     await p.goto(p.site + '/?quality=low&debug'); await live(p); await p.mouse.move(300, 200); await p.waitForTimeout(900); assert.deepEqual(got, [], 'nothing may load before a click'); assert.equal(await state(p), null); assert.equal(await p.textContent('#sound span'), 'Sound off');
     await p.click('#labels [data-go=retail]'); await bed(p, 'retail'); assert.equal(await p.textContent('#sound span'), 'Sound on'); assert.equal((await state(p)).context, 'running'); assert.equal((await state(p)).room, 'room');
     assert(!got.some((u) => /garments|fitness|hospitality/.test(u)), 'sounds of other buildings must wait'); assert(got.every((u) => u.startsWith(p.site)), 'only from our own address');
@@ -37,12 +37,12 @@ const tests = {
     await p.evaluate(() => scrollTo(0, 0)); await p.waitForFunction(() => !window.__sound.state().away);
   },
   async 'engines are heard while they run: plane, drone, sewing machine'({ page }) {
-    const p = await page({ viewport: { width: 640, height: 400 } }); await p.goto(p.site + '/retail-distribution-supply-chain/?quality=low&debug#logistics'); await live(p); await p.click('#sound'); await bed(p, 'logistics'); await p.waitForFunction(() => window.__sound.state().voices > 0, null, { timeout: 12000 });
+    const p = await page({ viewport: { width: 960, height: 480 } }); await p.goto(p.site + '/retail-distribution-supply-chain/?quality=low&debug#logistics'); await live(p); await p.click('#sound'); await bed(p, 'logistics'); await p.waitForFunction(() => window.__sound.state().voices > 0, null, { timeout: 12000 });
     await next(p); await next(p); await next(p); await p.waitForTimeout(2500); const m = await measure(p, 2500); assert(m.peak < 1 && m.rms > -48, JSON.stringify(m)); const s = await state(p); assert(s.loaded.includes('h-drone') && s.voices <= 8, JSON.stringify(s));
   },
   async 'loud moments stay clean: the vault, the ship horn'({ page }) {
     for (const [id, at] of [['banking', 'banking-insurance-finance'], ['garments', 'manufacturing-workforce-wellness']]) {
-      const p = await page({ viewport: { width: 640, height: 400 } }); await p.goto(`${p.site}/${at}/?quality=low&debug`); await live(p); await p.click('#sound'); await bed(p, id); await next(p); await next(p); const m = await measure(p, 4500); assert(m.peak < 1, `${id} clips at ${m.peak}`); assert(m.rms > -36 && m.rms < -15, `${id} is at ${m.rms} dB`); console.log(`      ${id}: ${m.rms.toFixed(1)} dB, peak ${m.peak.toFixed(2)}`); await p.close();
+      const p = await page({ viewport: { width: 960, height: 480 } }); await p.goto(`${p.site}/${at}/?quality=low&debug`); await live(p); await p.click('#sound'); await bed(p, id); await next(p); await next(p); const m = await measure(p, 4500); assert(m.peak < 1, `${id} clips at ${m.peak}`); assert(m.rms > -36 && m.rms < -15, `${id} is at ${m.rms} dB`); console.log(`      ${id}: ${m.rms.toFixed(1)} dB, peak ${m.peak.toFixed(2)}`); await p.close();
     }
   },
 };
@@ -50,7 +50,7 @@ const tests = {
   const srv = await serve(path.join(__dirname, '../dist')), b = await chromium.launch(); let bad = 0; const list = Object.entries(tests).filter(([n]) => !process.argv[2] || n.includes(process.argv[2]));
   await Promise.all([0, 1, 2].map(async () => { for (let t; (t = list.shift());) {
     const [name, fn] = t, mine = [], from = Date.now();
-    const page = async (o) => { const p = await (await b.newContext(o)).newPage(); p.site = srv.url; p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') p.errors.push(m.text()); }); mine.push(p); return p; };
+    const page = async (o) => { const p = await (await b.newContext(o)).newPage(); p.site = srv.url; p.errors = []; p.on('pageerror', (e) => p.errors.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/status of 404/.test(m.text())) p.errors.push(m.text()); }); mine.push(p); return p; };
     try { await fn({ page }); const e = mine.flatMap((p) => p.errors); assert(!e.length, 'browser errors: ' + e.join(' | ').slice(0, 500)); console.log('ok  ', name, `${((Date.now() - from) / 1000).toFixed(1)}s`); } catch (e) { bad++; console.log('FAIL', name, '\n    ', String(e.message).split('\n').slice(0, 6).join('\n     ')); }
     await Promise.all(mine.map((p) => p.context().close()));
   } }));

@@ -312,7 +312,7 @@ const tests = {
     await p.click(label('travel')); assert(await p.isVisible('#panel-travel .step[data-step="0"]'));
   },
   async '3D: day turns to night through sunset, also in the middle of a demo'({ page }) {
-    const p = await page({ viewport: { width: 640, height: 400 } }); await p.goto(p.site + to('insurance', '?quality=low&debug&time=day')); await live(p);
+    const p = await page({ viewport: { width: 960, height: 480 } }); await p.goto(p.site + to('insurance', '?quality=low&debug&time=day')); await live(p);
     assert.equal(await p.evaluate(() => window.__city.hour()), 0); await next(p);
     await p.click('.times [data-time=night]'); await p.waitForFunction(() => { const h = window.__city.hour(); return h > 0.2 && h < 1.8; }, null, { timeout: 9000 });
     await p.waitForFunction(() => window.__city.hour() === 2, null, { timeout: 15000 });
