@@ -41,7 +41,7 @@ If it warns that the host key changed, that is the reinstall: run `ssh-keygen -R
 
 ```
 apt-get update && apt-get install -y git
-git clone https://github.com/rezvirashid-rgb/urriplatforms.git
+git clone -b main https://github.com/rezvirashid-rgb/urriplatforms.git
 cd urriplatforms/deploy
 bash setup.sh
 ```
