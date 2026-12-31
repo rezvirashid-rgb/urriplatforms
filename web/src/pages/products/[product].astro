@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import Top from '../../components/Top.astro';
+import Contact from '../../components/Contact.astro';
+import Foot from '../../components/Foot.astro';
+import { PRODUCTS, at, type Product } from '../../data/products';
+import { PLACES } from '../../data/places';
+import { industryOf } from '../../data/industries';
+import { address } from '../../data/address';
+import { wa } from '../../data/site';
+import { crumbs, software } from '../../data/schema';
+export const getStaticPaths = () => PRODUCTS.map((g) => ({ params: { product: g.id }, props: { product: g } }));
+const { product: g } = Astro.props as { product: Product };
+const industry = industryOf(g.place)!, place = PLACES.find((p) => p.id === g.place)!;
+const path = `/products/${g.id}/`;
+const related = [...at(g.place), ...industry.places.filter((p) => p !== g.place).flatMap((p) => at(p))].filter((x) => x.id !== g.id).slice(0, 4);
+const schema = [crumbs([['Home', '/'], [industry.name, `/${industry.id}/`], [g.name, path]]), software(g, industry.name)];
+---
+<Base title={`${g.name} | Urri Platforms`} description={g.short} path={path} image={`/share/${industry.id}.jpg`} schema={schema}>
+  <body class="page">
+    <a class="skip" href="#content">Skip to the text</a>
+    <Top />
+    <main id="content">
+      <article class="band light product">
+        <div class="wrap">
+          <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href={`/${industry.id}/`}>{industry.name}</a></li><li aria-current="page">{g.name}</li></ol></nav>
+          <h1 class="big">{g.name}</h1>
+          <p class="intro lede">{g.short}</p>
+          <p class="benefit">{g.benefit}</p>
+          <p class="cta"><a class="btn" href="#contact" data-topic="demo">Request a Demo</a><a class="btn ghost" href={wa(g.name)} data-event="whatsapp">WhatsApp us</a></p>
+
+          <section class="block"><h2>What is {g.name}?</h2><p>{g.what}</p></section>
+          <div class="good">
+            <div><h2 class="sub">Key features</h2><ul class="parts">{g.top.map((x) => <li>{x}</li>)}</ul><h2 class="sub more">What is inside</h2><ul class="parts">{g.parts.map((x) => <li>{x}</li>)}</ul></div>
+            <div class="swap wide2"><div><h2 class="sub">Problems it solves</h2><ul>{g.fixes.map((x) => <li>{x}</li>)}</ul></div><div class="after"><h2 class="sub">Business benefits</h2><ul>{g.gains.map((x) => <li>{x}</li>)}</ul></div></div>
+          </div>
+          <section class="block"><h2>Who is it for?</h2><ul class="who">{g.who.map((x) => <li>{x}</li>)}</ul></section>
+          <section class="block see"><h2>See it in the city</h2><p>Walk into the {place.name} building and try the demo, with made-up sample data.</p><a class="btn ghost" href={address(g.place)}>Open the {place.name} demo</a></section>
+          <section class="block"><h2>Related solutions</h2><ul class="related">{related.map((x) => <li><a href={`/products/${x.id}/`}><b>{x.name}</b><span>{x.short}</span></a></li>)}</ul><p><a href={`/${industry.id}/`}>All {industry.name} solutions</a></p></section>
+        </div>
+      </article>
+      <Contact view={industry.id} product={g.name} />
+    </main>
+    <Foot about={g.name} />
+    <script>import '../../ui/page';</script>
+  </body>
+</Base>

@@ -1,3 +1,4 @@
+import { spread as arrange, type Tag } from '../ui/labels';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -170,7 +171,7 @@ export function createCity(opt: CityOptions) {
   function shotFor(name: string): Shot {
     const s = { ...SHOTS[name] };
     if (portrait()) {
-      s.r *= name === 'home' ? 1.3 : name === 'route' ? 1.35 : name === 'travel' || name === 'quote' ? 1.12 : 1.2;
+      s.r *= name === 'home' ? 1.14 : name === 'route' ? 1.35 : name === 'travel' || name === 'quote' ? 1.12 : 1.2;
       if (name === 'home') { s.x = 3; s.y = 18; s.az = -0.3; s.el = 0.26; }
     } else if (W / H < 1.35) s.r *= 1.18;
     return s;
@@ -178,8 +179,8 @@ export function createCity(opt: CityOptions) {
   function offsets(name: string) {
     const css = getComputedStyle(stage);
     const px = (v: string) => parseFloat(css.getPropertyValue(v)) || 0;
-    if (name === 'home') return portrait() ? { ox: 0, oy: -0.1 } : { ox: -0.175, oy: 0 };
-    return portrait() ? { ox: 0, oy: (px('--sheet') - 66) / 2 / H } /* the space between the header and the sheet */ : { ox: px('--panel') / 2 / W, oy: 0 };
+    if (name === 'home') return { ox: 0, oy: 0 }; // nothing stands in front of the city
+    return portrait() ? { ox: 0, oy: px('--sheet') / 2 / H } /* the space above the sheet */ : { ox: px('--panel') / 2 / W, oy: 0 };
   }
   function go(name: string, seconds = 2.4, ease = 'power2.inOut') {
     shotNow = name;
@@ -365,6 +366,7 @@ export function createCity(opt: CityOptions) {
     if ((view === 'travel') !== (id === 'travel')) trip.reset();
     if (view !== id) { gsap.killTweensOf(follow); if (follow.v) gsap.to(follow, { v: 0, duration: opt.calm ? 0 : 1.2 }); if (view in demo) demo[view as keyof typeof demo].reset(); }
     view = id; stage.dataset.view = id;
+    if (stage.clientWidth !== W || stage.clientHeight !== H) resize();
     plots.highlight(null);
     go(id, instant ? 0 : 2.6);
   }
@@ -417,17 +419,15 @@ export function createCity(opt: CityOptions) {
   function zoom(f: number) { drag.tzoom = THREE.MathUtils.clamp(drag.tzoom * f, 0.45, 1.35); }
 
   // ---- labels ----
-  const lp = new THREE.Vector3(), widths = new Map<string, number>(), words = { right: 0, top: 0, bottom: 0 };
-  function placeLabels() {
-    opt.labels.forEach((el, id) => {
-      const a = ANCHORS[id as keyof typeof ANCHORS];
-      lp.set(...a).project(camera);
-      const half = (widths.get(id) ?? 0) / 2 + 8; // keep every label fully on screen
-      const x = Math.min(Math.max(((lp.x + 1) / 2) * W, half), W - half);
-      el.style.transform = `translate(${x.toFixed(1)}px, ${(((1 - lp.y) / 2) * H).toFixed(1)}px) translate(-50%, -100%)`;
-      const y = ((1 - lp.y) / 2) * H;
-      el.classList.toggle('off', lp.z > 1 || (x - half < words.right && y > words.top && y - 40 < words.bottom));
-    });
+  const lp = new THREE.Vector3(), tags: (Tag & { id: string })[] = [...opt.labels].map(([id, el]) => ({ id, el, x: 0, y: 0, w: 0, h: 0, lift: 0 }));
+  function placeLabels(dt: number) {
+    if (view !== 'home') return;
+    for (const t of tags) {
+      lp.set(...ANCHORS[t.id as keyof typeof ANCHORS]).project(camera);
+      t.x = ((lp.x + 1) / 2) * W; t.y = ((1 - lp.y) / 2) * H;
+      t.el.classList.toggle('off', lp.z > 1 || t.x < -30 || t.x > W + 30);
+    }
+    arrange(tags, W, H, 1 - Math.exp(-dt * 10));
   }
 
   // ---- the sign beside the open building ----
@@ -462,7 +462,7 @@ export function createCity(opt: CityOptions) {
     links.forEach((l) => { l.mat.uniforms.uTime.value = clock; });
     route.mat.uniforms.uTime.value = clock;
     if (plane.mode === 'loop') plane.loop += dt * 0.32;
-    idleFlight(clock); posePlane(); placeCamera(clock, dt); placeLabels(); placeSign(); opt.onFrame?.(camera, dt); render();
+    idleFlight(clock); posePlane(); placeCamera(clock, dt); placeLabels(dt); placeSign(); opt.onFrame?.(camera, dt); render();
     watch(real);
   }
   /** Lower the quality before the movement starts to stutter. */
@@ -487,10 +487,7 @@ export function createCity(opt: CityOptions) {
   }
   function resize() {
     W = stage.clientWidth || 1; H = stage.clientHeight || 1;
-    opt.labels.forEach((el, id) => widths.set(id, el.offsetWidth));
-    // labels never sit on top of the headline
-    const hero = stage.querySelector<HTMLElement>('.hero')?.getBoundingClientRect(), top = stage.getBoundingClientRect().top;
-    if (hero?.width) Object.assign(words, { right: portrait() ? 0 : hero.right - 20, top: hero.top - top, bottom: hero.bottom - top });
+    for (const t of tags) { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; }
     const cap = { high: 1.75, medium: 1.25, low: 0.9 }[tier];
     const dpr = Math.min(window.devicePixelRatio || 1, cap);
     renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);

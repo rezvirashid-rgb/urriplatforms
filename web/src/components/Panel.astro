@@ -1,15 +1,19 @@
 ---
 import { PLACES } from '../data/places';
 import { at } from '../data/products';
-interface Props { id: string; lead?: string; steps?: string[]; view: string }
-const { id, steps, view } = Astro.props;
-const place = PLACES.find((p) => p.id === id)!, goods = at(id), lead = Astro.props.lead ?? place.line;
-const Title = view === id ? 'h1' : 'h2';
+import { industryOf } from '../data/industries';
+import { address } from '../data/address';
+interface Props { id: string; lead?: string; steps?: string[]; view: string; part: 'here' | 'away' }
+const { id, steps, view, part } = Astro.props;
+const place = PLACES.find((p) => p.id === id)!, goods = at(id), lead = Astro.props.lead ?? place.line, industry = industryOf(id);
+const here = !!industry && industry.id === view;
+const pair = industry && industry.places.length > 1 ? industry.places.map((x) => PLACES.find((p) => p.id === x)!) : [];
 ---
-<aside class={`panel s-${id}`} id={`panel-${id}`} data-panel={id} data-title={`${place.title} | Urri Platforms`} hidden={view !== id} aria-labelledby={`t-${id}`}>
+{here === (part === 'here') && <aside class={`panel s-${id}`} id={`panel-${id}`} data-panel={id} hidden={!here || industry!.places[0] !== id} aria-labelledby={`t-${id}`}>
   <div class="head">
     <button type="button" class="close" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>Back to the city</button>
-    <Title id={`t-${id}`} tabindex="-1" class="ptitle"><span class="sr">{place.name}</span><span class="word" aria-hidden="true">{[...place.name].map((c) => (c === " " ? <i class="gap" /> : <i data-l={c} />))}</span></Title>
+    {pair.length > 0 && <nav class="pair" aria-label={`${industry!.name}: buildings`}>{pair.map((p) => <a href={address(p.id)} data-go={p.id} aria-current={p.id === id ? 'true' : undefined}>{p.name}</a>)}</nav>}
+    <h2 id={`t-${id}`} tabindex="-1" class="ptitle"><span class="sr">{place.name}</span><span class="word" aria-hidden="true">{[...place.name].map((c) => (c === " " ? <i class="gap" /> : <i data-l={c} />))}</span></h2>
     <p class="lead">{place.line}</p>
   </div>
   <div class="tabs" role="group" aria-label={`${place.name}: what to show`}>
@@ -27,10 +31,10 @@ const Title = view === id ? 'h1' : 'h2';
       {goods.map((g, i) => (
         <li><details name={`goods-${id}`} open={goods.length === 1}>
           <summary><i aria-hidden="true">{String(i + 1).padStart(2, '0')}</i><b>{g.name}</b></summary>
-          <div class="fact"><p>{g.what}</p><ul>{g.gains.map((x) => <li>{x}</li>)}</ul><a href={`#${g.id}`} data-more={g.id}>Everything it does</a></div>
+          <div class="fact"><p>{g.short}</p><ul>{g.top.map((x) => <li>{x}</li>)}</ul><a href={`/products/${g.id}/`}>Full details</a> <a href={`#${g.id}`} data-more={g.id}>Everything it does</a></div>
         </details></li>
       ))}
     </ul>
-    <a class="btn full" href="#contact" data-enquire={id}>Ask about these</a>
+    <a class="btn full" href="#contact" data-topic="demo" data-enquire={id}>Request a Demo</a>
   </div>}
-</aside>
+</aside>}

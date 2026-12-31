@@ -1,0 +1,26 @@
+---
+import Logo from './Logo.astro';
+import Social from './Social.astro';
+import { SITE, wa } from '../data/site';
+import { INDUSTRIES } from '../data/industries';
+interface Props { about?: string }
+const { about } = Astro.props;
+---
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div><a class="brand" href="/" aria-label="Urri Platforms, home"><Logo size={28} /><span>Urri<br />Platforms</span></a><p class="foot-line">{SITE.tagline}</p><Social /></div>
+      <nav aria-label="Solutions by industry"><h2>Solutions</h2><ul>{INDUSTRIES.map((i) => <li><a href={`/${i.id}/`}>{i.name}</a></li>)}<li><a href="/products/">All solutions</a></li></ul></nav>
+      <div><h2>Contact</h2><ul>
+        <li><a href={`tel:${SITE.phone.dial}`}>{SITE.phone.show}</a></li>
+        <li><a href={wa(about)} data-event="whatsapp">WhatsApp</a></li>
+        <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+      </ul></div>
+    </div>
+  </div>
+</footer>
+<div class="actbar" id="actbar">
+  <a class="btn" href="#contact" data-topic="demo">Request a Demo</a>
+  <a class="btn ghost" href={wa(about)} data-event="whatsapp">WhatsApp</a>
+</div>

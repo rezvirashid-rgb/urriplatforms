@@ -6,6 +6,12 @@ import type { Demo } from './stepper';
 import { setupContact } from './contact';
 import { setupSign } from './sign';
 import { setupFinder } from './finder';
+import { setupChrome } from './chrome';
+import { seen } from './seen';
+import { spread, type Tag } from './labels';
+import spots from '../data/labels.json';
+import { address } from '../data/address';
+import { industryOf, INDUSTRIES } from '../data/industries';
 import type { Sound } from './sound';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -20,32 +26,44 @@ let city: City | null = null;
 let view = (stage.dataset.view ?? 'home') as ViewId;
 let opener: HTMLElement | null = null, over: string | null = null;
 let sound: Sound | null = null;
-/** Page titles, written into the page so that both ways of arriving show the same one. */
-const titles = new Map([...document.querySelectorAll<HTMLElement>('#panels [data-title]')].map((p) => [p.dataset.panel, p.dataset.title!]));
-const hasPage = (id: string) => !!document.querySelector(`#dock a[data-go="${id}"]`);
+const homeTitle = 'Urri Platforms: technology and business transformation solutions';
 
 const contact = setupContact(() => reduced.matches, preview);
 const say = (t: string) => { $('live').textContent = t; };
 const sign = setupSign(stage);
 setupFinder();
-const demos: Record<string, Demo> = { travel: setupTrip(() => city, () => reduced.matches, say) };
-for (const [id, setup] of Object.entries(DEMOS)) demos[id] = setup(() => city, () => reduced.matches, say);
+const demos: Record<string, Demo> = {};
+/** A demo is set up the first time its building is opened. */
+function demo(id: string) {
+  if (demos[id] || !document.getElementById(`panel-${id}`)) return demos[id];
+  const setup = id === 'travel' ? setupTrip : DEMOS[id];
+  return (demos[id] = setup(() => city, () => reduced.matches, say));
+}
+/** The page arrives with the words and signs of its own industry only. The rest are unpacked on the first walk elsewhere. */
+function unpack() {
+  for (const [from, to] of [['tpl-panels', 'panels'], ['tpl-texts', 'texts']]) {
+    const t = document.getElementById(from) as HTMLTemplateElement | null;
+    if (t) { $(to).append(t.content); t.remove(); }
+  }
+}
 
 function open(id: ViewId, how: 'click' | 'history' | 'first' = 'click') {
   const from = view;
+  if (id !== 'home' && !document.getElementById(`panel-${id}`)) unpack();
   view = id; stage.dataset.view = id;
-  $('hero').hidden = id !== 'home';
+  const own = id === 'home' ? undefined : industryOf(id);
+  document.querySelectorAll<HTMLElement>('#hero, [data-home-only]').forEach((e) => { e.hidden = id !== 'home'; });
   document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== id; });
-  document.querySelectorAll<HTMLElement>('[data-content]').forEach((c) => { c.hidden = c.dataset.content !== id; });
-  document.querySelectorAll<HTMLElement>('#dock [data-go]').forEach((b) => { if (b.dataset.go === id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-  tab(id, 'try'); demos[id]?.begin(); contact.place(id); sign.open(id);
+  document.querySelectorAll<HTMLElement>('[data-content]').forEach((c) => { c.hidden = c.dataset.content !== own?.id; });
+  if (id !== 'home') { demo(id); tab(id, 'try'); demos[id]?.begin(); }
+  contact.place(id); sign.open(id); pin();
   sound?.go(id); city?.show(id, how === 'first');
-  document.title = id === 'home' ? 'Urri Platforms: software for travel, banking, retail and more' : titles.get(id)!;
+  document.title = own ? `${own.title} | Urri Platforms` : id === 'home' ? homeTitle : document.title;
   if (how === 'click') {
-    if (!preview) history.pushState({ view: id }, '', hasPage(id) ? `/${id}/` : id === 'home' ? '/' : `/#${id}`);
+    if (!preview) { history.pushState({ view: id }, '', address(id)); seen('view'); }
     if (scrollY > 40) scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' });
     if (id !== 'home') $(`t-${id}`).focus({ preventScroll: true });
-    else if (from !== 'home') (opener?.isConnected && opener.offsetParent ? opener : document.querySelector<HTMLElement>(`#dock [data-go="${from}"]`))?.focus({ preventScroll: true });
+    else if (from !== 'home') (opener?.isConnected && opener.offsetParent ? opener : document.querySelector<HTMLElement>(`#labels [data-go="${from}"]`))?.focus({ preventScroll: true });
   }
 }
 /** Switches a sign between its demo and its products. */
@@ -65,41 +83,37 @@ function fold(p: HTMLElement, on: boolean) {
 function more(id: string) {
   const g = document.getElementById(id); if (!g) return;
   document.querySelectorAll('.good.shown').forEach((x) => x.classList.remove('shown')); g.classList.add('shown');
-  requestAnimationFrame(() => { g.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' }); g.querySelector<HTMLElement>('h3')!.focus({ preventScroll: true }); });
+  requestAnimationFrame(() => { g.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' }); g.querySelector<HTMLElement>('.gname')!.focus({ preventScroll: true }); });
 }
-document.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab(b.closest<HTMLElement>('.panel')!.dataset.panel!, b.dataset.tab!); }));
-document.querySelectorAll<HTMLElement>('[data-fold]').forEach((b) => b.addEventListener('click', () => { const p = b.closest<HTMLElement>('.panel')!; fold(p, !p.classList.contains('folded')); }));
 
+/** The building an address points at: /industry/, /industry/#building or /industry/#product. */
 const fromAddress = (): ViewId => {
-  const h = location.hash.slice(1), good = h && document.getElementById(h)?.closest<HTMLElement>('[data-content]');
-  if (good) return good.dataset.content as ViewId;
-  if (h && document.getElementById(`panel-${h}`)) return h as ViewId;
-  const page = location.pathname.split('/')[1];
-  return page && hasPage(page) ? (page as ViewId) : 'home';
+  const h = location.hash.slice(1), page = INDUSTRIES.find((i) => i.id === location.pathname.split('/')[1]);
+  if (h) {
+    if (!page) unpack();
+    const good = document.getElementById(h)?.matches('[data-good]') ? document.getElementById(h)! : null;
+    if (good) return good.dataset.place as ViewId;
+    if (document.querySelector(`#labels [data-go="${CSS.escape(h)}"]`)) return h as ViewId;
+  }
+  return (page?.places[0] ?? 'home') as ViewId;
 };
 
 document.addEventListener('click', (e) => {
-  // Links to a part of this page only scroll. The address stays, so the building and its demo stay as they are.
-  const part = (e.target as Element).closest<HTMLAnchorElement>('a[href="#contact"], a[href="#industries"]');
-  if (part) {
-    e.preventDefault();
-    if (part.hash === '#contact') contact.ask(part.dataset.enquire, part.dataset.enquire === 'yours' ? `We run: ${$('ytrade').textContent!}` : part.dataset.about && `We are interested in ${part.dataset.about}.`);
-    else $('industries').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
-    return;
-  }
-  const good = (e.target as Element).closest<HTMLElement>('a[data-more]');
-  if (good && !(e as MouseEvent).metaKey && !(e as MouseEvent).ctrlKey) {
-    e.preventDefault(); const go = good.dataset.go as ViewId | undefined;
-    if (go && go !== view) { open(go, 'click'); }
-    more(good.dataset.more!); return;
-  }
-  const el = (e.target as Element).closest<HTMLElement>('[data-go]');
-  if (!el || (e as MouseEvent).metaKey || (e as MouseEvent).ctrlKey) return;
+  const at = e.target as Element, plain = !(e as MouseEvent).metaKey && !(e as MouseEvent).ctrlKey && !(e as MouseEvent).shiftKey;
+  const tabbed = at.closest<HTMLElement>('[data-tab]'); if (tabbed) { tab(tabbed.closest<HTMLElement>('.panel')!.dataset.panel!, tabbed.dataset.tab!); return; }
+  const folding = at.closest<HTMLElement>('[data-fold]'); if (folding) { const p = folding.closest<HTMLElement>('.panel')!; fold(p, !p.classList.contains('folded')); return; }
+  const dish = at.closest<HTMLElement>('[data-dish]'); if (dish) sound?.ui('tap', { rate: 0.95 + [...dish.parentElement!.children].indexOf(dish) * 0.09 });
+  const good = at.closest<HTMLElement>('a[data-more]');
+  if (good && plain) { e.preventDefault(); more(good.dataset.more!); return; }
+  if (at.closest('[data-next]')) seen('demo');
+  const el = at.closest<HTMLElement>('[data-go]');
+  if (!el || !plain) return;
   e.preventDefault();
   const id = el.dataset.go as ViewId;
   if (id !== 'home' && !el.closest('.labels')) opener = el;
   if (id !== view) open(id); else scrollTo({ top: 0 });
 });
+setupChrome(contact, () => reduced.matches, (place) => (place === 'yours' ? `We run: ${document.getElementById('ytrade')?.textContent ?? ''}` : ''));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && view !== 'home') open('home'); });
 if (!preview) addEventListener('popstate', () => open(fromAddress(), 'history'));
 
@@ -163,7 +177,22 @@ addEventListener('scroll', reading, { passive: true });
 document.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('button, .btn, summary, a[href]'); if (b && b !== ear && !b.matches('[data-dish], [data-member]')) sound?.ui('tap', { rate: b.matches('.btn') ? 0.88 : 1.05 }); });
 let ticked = 0;
 document.addEventListener('input', (e) => { const t = e.target as HTMLInputElement; if (t.type === 'range' && performance.now() - ticked > 45) { ticked = performance.now(); sound?.ui('tick', { rate: 0.75 + ((Number(t.value) - Number(t.min)) / (Number(t.max) - Number(t.min))) * 0.6 }); } else if (t.type === 'radio') sound?.ui('tap', { rate: 1.2, gain: 0.8 }); });
-document.querySelectorAll<HTMLElement>('[data-dish]').forEach((b, i) => b.addEventListener('click', () => sound?.ui('tap', { rate: 0.95 + i * 0.09 })));
+
+// ---- names on the still picture ----
+/** Puts each building's name where that building is in the picture behind it, however the picture is cropped. */
+function pin() {
+  if (stage.dataset.mode === 'live' || view !== 'home') return;
+  const W = stage.clientWidth, H = stage.clientHeight, tall = matchMedia('(max-aspect-ratio: 19/20)').matches;
+  const { size: [iw, ih], at } = (spots as unknown as Record<'wide' | 'tall', { size: number[]; at: Record<string, { x: number; y: number }> }>)[tall ? 'tall' : 'wide'];
+  const k = Math.max(W / iw, H / ih), left = (W - iw * k) / 2, top = (H - ih * k) / 2;
+  const tags: Tag[] = [...document.querySelectorAll<HTMLElement>('#labels [data-go]')].flatMap((el) => {
+    const s = at[el.dataset.go!]; el.classList.toggle('off', !s);
+    return s ? [{ el, x: left + (s.x / 100) * iw * k, y: top + (s.y / 100) * ih * k, w: el.offsetWidth, h: el.offsetHeight, lift: 0 }] : [];
+  });
+  spread(tags, W, H);
+}
+new ResizeObserver(pin).observe(stage);
+void document.fonts.ready.then(pin);
 
 // ---- 3D on and off ----
 const toggle = $<HTMLButtonElement>('toggle3d');
@@ -171,10 +200,10 @@ function still(note?: string) {
   city?.destroy(); city = null; poster(); sign.drop();
   stage.classList.remove('live'); stage.dataset.mode = 'still';
   toggle.textContent = 'Turn on 3D'; $('slow').hidden = true;
-  if (note) say(note);
+  pin(); if (note) say(note);
 }
 async function start() {
-  stage.dataset.mode = 'loading'; toggle.textContent = 'Skip 3D';
+  stage.dataset.mode = 'loading'; toggle.textContent = 'Skip 3D'; pin();
   try {
     const { createCity } = await import('../city/city');
     if (stage.dataset.mode !== 'loading') return;
@@ -194,7 +223,7 @@ async function start() {
       onFrame: (camera, dt) => sound?.frame(camera, dt),
     });
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); still('The 3D view stopped, so a still picture is shown.'); });
-    sign.open(view); if (view === 'home') city.intro(); else { city.show(view, true); demos[view]?.rejoin(); }
+    sign.open(view); if (view === 'home') city.intro(); else { city.show(view, true); demo(view)?.rejoin(); }
     stage.dataset.mode = 'live';
     requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('live')));
     if (debug) (window as unknown as Record<string, unknown>).__city = city;
@@ -206,6 +235,8 @@ async function start() {
 toggle.addEventListener('click', () => { if (stage.dataset.mode === 'still') { store.set('on'); void start(); } else { store.set('off'); still(); } });
 $('slowOff').addEventListener('click', () => { store.set('off'); still(); });
 
+// The page opens on its industry's first building. A # in the address may name another one, or a product.
+demo(view);
 if (!preview && location.hash && fromAddress() !== view) open(fromAddress(), 'first');
 if (!preview && document.getElementById(location.hash.slice(1))?.matches('[data-good]')) more(location.hash.slice(1));
 const choice = store.get();

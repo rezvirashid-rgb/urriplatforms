@@ -1,6 +1,7 @@
 import { TRIPS } from '../data/places';
 import type { City } from '../city/city';
-import { stepper, bdt, rows, type Demo } from './stepper';
+import { stepper, rows, type Demo } from './stepper';
+import { money } from '../data/site';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -16,10 +17,10 @@ export function setupTrip(getCity: () => City | null, calm: () => boolean, say: 
     const lines: [string, number][] = [['Return flights', t.cost.flight], [`Hotel, ${t.nights} nights`, t.cost.hotel], ['Airport transfers', t.cost.transfer], ['Visa service', t.cost.visa]];
     const cost = lines.reduce((s, [, n]) => s + n * pax, 0);
     $('qfor').textContent = `${t.city}, ${people()}`;
-    $('qlines').replaceChildren(...rows(lines.map(([name, n]) => [name, bdt(n * pax)])));
+    $('qlines').replaceChildren(...rows(lines.map(([name, n]) => [name, money(n * pax)])));
     $('marginv').textContent = `${Math.round(rate * 100)}%`;
-    $('qprofit').textContent = bdt(cost * rate);
-    $('qtotal').textContent = bdt(cost * (1 + rate));
+    $('qprofit').textContent = money(cost * rate);
+    $('qtotal').textContent = money(cost * (1 + rate));
   }
 
   const s = stepper('travel', calm, (n) => {

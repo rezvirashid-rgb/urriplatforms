@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Logo from '../components/Logo.astro';
-import { EMAIL, PHONE } from '../data/places';
+import { SITE } from '../data/site';
 ---
 <Base title="Privacy | Urri Platforms" description="What Urri Platforms does with the details you send us, and how to have them removed." path="/privacy/">
   <body>
@@ -9,7 +9,8 @@ import { EMAIL, PHONE } from '../data/places';
       <a class="brand" href="/" aria-label="Urri Platforms, home"><Logo /><span>Urri<br />Platforms</span></a>
       <h1 class="big">Privacy</h1>
       <h2>What we collect</h2>
-      <p>Only what you type into the contact form: your name, email address, industry and message, and your business name and phone number if you add them.</p>
+      <p>Only what you type into the contact form: your name, email address, what you need, industry, the product you asked about and your message, and your business name and phone number if you add them.</p>
+      <p>If you write to us on WhatsApp instead, WhatsApp handles that conversation under its own privacy terms.</p>
       <h2>What we use it for</h2>
       <p>To answer you and to talk about working together. We do not sell it, and we do not add you to a mailing list.</p>
       <h2>Where it is kept</h2>
@@ -17,9 +18,9 @@ import { EMAIL, PHONE } from '../data/places';
       <h2>How long we keep it</h2>
       <p>For as long as we need it for the reasons above, or until you ask us to delete it.</p>
       <h2>Cookies and tracking</h2>
-      <p>This website sets no cookies and has no visitor tracking. Your browser remembers three choices on your own device: whether 3D is on, whether sound is on, and the time of day in the city. To stop abuse, our server counts how many forms come from one internet address for a few minutes. We do not save that address with your message.</p>
+      <p>This website sets no cookies. To see which pages are useful, our own server counts page views and a few actions, such as opening WhatsApp, trying a demo or sending the form. It keeps only the day, the page, the action and a total. It does not keep your internet address or any identifier, and it counts nothing if your browser asks not to be tracked. No other company receives these counts. Your browser remembers three choices on your own device: whether 3D is on, whether sound is on, and the time of day in the city. To stop abuse, our server counts how many forms come from one internet address for a few minutes. We do not save that address with your message.</p>
       <h2>Your choices</h2>
-      <p>Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a> or call {PHONE.show} to see, correct or delete what we hold about you.</p>
+      <p>Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or call <a href={`tel:${SITE.phone.dial}`}>{SITE.phone.show}</a> to see, correct or delete what we hold about you.</p>
       <p><a class="btn" href="/">Back to the city</a></p>
     </div></main>
   </body>

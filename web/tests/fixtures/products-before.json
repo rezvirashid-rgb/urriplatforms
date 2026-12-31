@@ -1,0 +1,1139 @@
+[
+ {
+  "id": "b2b-travel",
+  "name": "B2B Travel Platform",
+  "what": "A booking portal where a travel company sells to its agents and sub-agents. The admin panel controls agents, prices, credit and reports.",
+  "parts": [
+   "Flight, hotel, visa and holiday",
+   "Agent wallet and credit limits",
+   "Markup and commission rules",
+   "Refund, void and reissue",
+   "Role-based access"
+  ],
+  "fixes": [
+   "Agent requests handled by phone and chat",
+   "Credit and dues that are hard to control",
+   "Fares and markups set by hand",
+   "Unclear refund status",
+   "No single sales report"
+  ],
+  "gains": [
+   "More agents served by the same team",
+   "Controlled credit exposure",
+   "Protected margin on each sale",
+   "Live view of sales and agents"
+  ],
+  "who": [
+   "Consolidators and wholesalers",
+   "IATA travel agencies",
+   "Online agencies with agent networks"
+  ]
+ },
+ {
+  "id": "b2c-travel",
+  "name": "B2C Travel Platform",
+  "what": "Your own-brand travel website, where travellers search, book and pay. The admin panel controls content, prices, bookings and payments.",
+  "parts": [
+   "Flight, hotel, visa and holiday search",
+   "Online payment",
+   "Offers and banners",
+   "Website content, blog and SEO",
+   "Customer accounts"
+  ],
+  "fixes": [
+   "No online sales channel",
+   "Customers lost after office hours",
+   "Dependence on third-party portals",
+   "Manual payment and confirmation"
+  ],
+  "gains": [
+   "Sales open day and night",
+   "Direct customers under your own brand",
+   "Lower cost per booking",
+   "Offers launched without a developer"
+  ],
+  "who": [
+   "Travel agencies going online",
+   "New online travel brands",
+   "Airline sales agents and tour brands"
+  ]
+ },
+ {
+  "id": "b2b-b2c-travel",
+  "name": "B2B + B2C Travel Platform",
+  "what": "One system for agent sales and direct customer sales, with a single admin panel for both channels.",
+  "parts": [
+   "All B2B and B2C modules",
+   "Shared suppliers and inventory",
+   "Separate pricing by channel",
+   "Joint finance and reconciliation",
+   "Agency and direct sales analytics"
+  ],
+  "fixes": [
+   "Two systems for two channels",
+   "Price conflict between agents and customers",
+   "Duplicate data entry",
+   "Accounts that do not match across channels"
+  ],
+  "gains": [
+   "One team runs both channels",
+   "Two revenue streams on one platform",
+   "Consistent price control",
+   "Lower software and support cost"
+  ],
+  "who": [
+   "Mid-size and large agencies",
+   "Online travel agencies",
+   "Travel groups with retail and agent sales"
+  ]
+ },
+ {
+  "id": "travel-crm",
+  "name": "Travel CRM",
+  "what": "Takes a trip from the first enquiry to the return flight. Built for tour operators, destination companies and travel agencies.",
+  "parts": [
+   "Lead capture and assignment",
+   "Itinerary and quotation builder",
+   "Hotel, transport and activity rates",
+   "Supplier management",
+   "WhatsApp, SMS, email and calls",
+   "Staff tracking"
+  ],
+  "fixes": [
+   "Enquiries lost across WhatsApp, calls and ads",
+   "Slow quotations",
+   "Supplier rates kept in staff files",
+   "Missed follow-ups",
+   "Business lost when staff leave"
+  ],
+  "gains": [
+   "Faster quotes and more conversions",
+   "Rates and customers stay with the company",
+   "Margin visible before quoting",
+   "Staff performance measured"
+  ],
+  "who": [
+   "Tour operators",
+   "Destination management companies",
+   "Travel agencies",
+   "Visa and holiday sellers"
+  ]
+ },
+ {
+  "id": "travel-erp",
+  "name": "Travel ERP",
+  "what": "Accounting and operations for travel businesses. It captures ticket data from the GDS automatically.",
+  "parts": [
+   "GDS ticket auto-capture",
+   "Invoicing and full accounting",
+   "Tour operations",
+   "Transport",
+   "Hajj and Umrah",
+   "Recruiting agency"
+  ],
+  "fixes": [
+   "Tickets re-typed into accounts",
+   "Unclear receivables and supplier dues",
+   "Separate tools for each service",
+   "Profit known only at month-end"
+  ],
+  "gains": [
+   "Less manual entry and fewer errors",
+   "Profit seen per ticket, tour and branch",
+   "Faster collection",
+   "One system for all services"
+  ],
+  "who": [
+   "IATA and non-IATA agencies",
+   "Tour operators",
+   "Hajj and Umrah agencies",
+   "Recruiting agencies"
+  ]
+ },
+ {
+  "id": "airline-airport",
+  "name": "Airline & Airport Systems",
+  "what": "Software for airline representatives, flight operations and airport services.",
+  "parts": [
+   "Airline sales agent management",
+   "Flight arrival and departure",
+   "Counter, gate and baggage belt",
+   "Cargo data",
+   "Meet and assist, lounge"
+  ],
+  "fixes": [
+   "Teams working on separate records",
+   "Late flight and gate updates",
+   "Sales and settlement done by hand",
+   "Missed service billing"
+  ],
+  "gains": [
+   "Better coordination between teams",
+   "Live operational data",
+   "Accurate airline settlement",
+   "All services billed"
+  ],
+  "who": [
+   "Airlines",
+   "GSA and PSA companies",
+   "Airports",
+   "Ground and lounge service providers"
+  ]
+ },
+ {
+  "id": "lc-automation",
+  "name": "LC Automation",
+  "what": "AI prepares and checks import letter of credit files. Bank officers review and approve every step.",
+  "parts": [
+   "Document reading",
+   "Discrepancy checks (UCP 600)",
+   "Screening and limit check",
+   "MT700 draft",
+   "Maker-checker and audit trail"
+  ],
+  "fixes": [
+   "Officers re-typing data from documents",
+   "Discrepancies found late",
+   "Files waiting between desks",
+   "Compliance checks that slow the LC"
+  ],
+  "gains": [
+   "Shorter LC turnaround",
+   "Fewer document errors",
+   "More files per officer",
+   "Full audit evidence"
+  ],
+  "who": [
+   "Commercial banks",
+   "Islamic banks",
+   "Trade finance divisions"
+  ]
+ },
+ {
+  "id": "trade-operations",
+  "name": "Trade Operations",
+  "what": "Follows import cases after the LC until close-out, and supports customs and compliance follow-up.",
+  "parts": [
+   "Import milestone tracking",
+   "Bill of entry checks",
+   "Overdue alerts",
+   "Importer self-service portal",
+   "Early-warning signals"
+  ],
+  "fixes": [
+   "Bill of entry follow-up done by hand",
+   "Overdue cases seen late",
+   "Importers calling for status",
+   "Records spread across desks"
+  ],
+  "gains": [
+   "Lower regulatory risk",
+   "Fewer overdue cases",
+   "Better importer service",
+   "A clear view for management"
+  ],
+  "who": [
+   "Bank trade operations teams",
+   "Offshore banking units",
+   "Large importers"
+  ]
+ },
+ {
+  "id": "retail-banking",
+  "name": "Retail Banking Agents",
+  "what": "AI assistants that prepare KYC and loan files. The bank’s own officers decide.",
+  "parts": [
+   "KYC profile preparation",
+   "Credit file preparation",
+   "Staff copilot",
+   "Email reply drafts",
+   "Approval workflow"
+  ],
+  "fixes": [
+   "Slow account and loan files",
+   "Repeated data entry",
+   "Small loans that cost too much to process",
+   "Officers busy with paperwork"
+  ],
+  "gains": [
+   "Faster customer onboarding",
+   "More retail and SME loans per officer",
+   "Lower processing cost",
+   "Consistent files"
+  ],
+  "who": [
+   "Retail and SME banking divisions",
+   "Non-bank lenders",
+   "Digital banks"
+  ]
+ },
+ {
+  "id": "loan-recovery",
+  "name": "Loan Recovery Agent",
+  "what": "Prepares recovery files and notices for overdue loans. Officers approve before anything is sent.",
+  "parts": [
+   "Overdue flagging",
+   "Account and collateral summary",
+   "Recovery note draft",
+   "Notice draft",
+   "Case timeline"
+  ],
+  "fixes": [
+   "Overdue accounts acted on late",
+   "Files built by hand",
+   "Scattered history and collateral data",
+   "A weak follow-up record"
+  ],
+  "gains": [
+   "Earlier recovery action",
+   "Less file preparation time",
+   "Better control of bad loans",
+   "Complete case history"
+  ],
+  "who": [
+   "Bank recovery teams",
+   "Non-bank lenders",
+   "Microfinance institutions"
+  ]
+ },
+ {
+  "id": "ekyc",
+  "name": "eKYC",
+  "what": "A digital identity check for opening accounts and policies.",
+  "parts": [
+   "National ID capture and reading",
+   "Face match with liveness",
+   "Risk grading",
+   "Sanctions and PEP screening",
+   "Periodic KYC review"
+  ],
+  "fixes": [
+   "Paper forms and branch visits",
+   "Fake or borrowed identities",
+   "Regulatory deadlines",
+   "Reviews tracked in spreadsheets"
+  ],
+  "gains": [
+   "Quicker account opening",
+   "Lower onboarding cost",
+   "Less identity fraud",
+   "Audit-ready records"
+  ],
+  "who": [
+   "Banks and non-bank lenders",
+   "Mobile money providers",
+   "Insurers",
+   "Brokers and asset managers"
+  ]
+ },
+ {
+  "id": "transaction-monitoring",
+  "name": "Transaction Monitoring",
+  "what": "Runs real test transactions on app and USSD all day, and alerts operations when a step fails.",
+  "parts": [
+   "Real SIM and handset testing",
+   "App and USSD journeys",
+   "Five mobile networks",
+   "Step timing",
+   "Email and voice alerts"
+  ],
+  "fixes": [
+   "Outages first reported by customers",
+   "Networks that are hard to test",
+   "Slow fault finding",
+   "Failed transactions that hurt trust"
+  ],
+  "gains": [
+   "Faults found earlier",
+   "Less lost transaction revenue",
+   "Fewer complaints",
+   "Round-the-clock service evidence"
+  ],
+  "who": [
+   "Mobile money providers",
+   "Banks with apps",
+   "Telecom operators",
+   "Payment gateways"
+  ]
+ },
+ {
+  "id": "swap-tech",
+  "name": "Swap Tech",
+  "what": "Turns public swap trade filings into market and risk data.",
+  "parts": [
+   "DTCC and CFTC filing feed",
+   "Near real-time market view",
+   "DV01 risk measures"
+  ],
+  "fixes": [
+   "Raw filings that are hard to use",
+   "Slow market insight",
+   "Risk worked out in spreadsheets"
+  ],
+  "gains": [
+   "Quicker trading insight",
+   "Clearer interest-rate risk",
+   "Less analyst time on data cleaning"
+  ],
+  "who": [
+   "Trading desks",
+   "Hedge funds",
+   "Treasury teams",
+   "Market analysts"
+  ]
+ },
+ {
+  "id": "risk-agent",
+  "name": "Risk Agent",
+  "what": "Scores the risk of open trading positions in real time.",
+  "parts": [
+   "Live risk score",
+   "Position monitoring",
+   "Read-only encrypted account connection"
+  ],
+  "fixes": [
+   "Risk noticed after the loss",
+   "Many positions to watch",
+   "Fear of sharing account access"
+  ],
+  "gains": [
+   "Earlier risk warning",
+   "Better position control",
+   "Safer account connection"
+  ],
+  "who": [
+   "Active traders",
+   "Small funds",
+   "Proprietary trading teams"
+  ]
+ },
+ {
+  "id": "jaldipay",
+  "name": "JaldiPay",
+  "what": "A remittance app for Bangladeshis and Indians abroad.",
+  "parts": [
+   "Money transfer",
+   "Tiered KYC",
+   "Mobile app"
+  ],
+  "fixes": [
+   "Slow ways to send money home",
+   "Unclear transfer costs",
+   "Repeated identity checks"
+  ],
+  "gains": [
+   "Convenient mobile transfers",
+   "Access to diaspora customers",
+   "KYC matched to transfer level"
+  ],
+  "who": [
+   "Bangladeshi diaspora",
+   "Indian diaspora",
+   "Remittance partners"
+  ]
+ },
+ {
+  "id": "pos",
+  "name": "POS Software",
+  "what": "Sales counter software with stock and accounts, set up for different industries.",
+  "parts": [
+   "Billing and payments",
+   "Stock control",
+   "Purchase and suppliers",
+   "Accounts",
+   "Branch reports"
+  ],
+  "fixes": [
+   "Slow billing",
+   "Stock that does not match sales",
+   "Cash leakage",
+   "No branch-wise view"
+  ],
+  "gains": [
+   "Faster checkout",
+   "Accurate stock",
+   "Less leakage",
+   "Daily profit view"
+  ],
+  "who": [
+   "Retail shops and chains",
+   "Wholesalers",
+   "Fashion, electronics and grocery stores"
+  ]
+ },
+ {
+  "id": "grocery",
+  "name": "Grocery Shop Management System",
+  "what": "WhatsApp grocery ordering through a simple link. Orders go straight into the shop’s system.",
+  "parts": [
+   "Order link, no app needed",
+   "Delivery slots",
+   "Billing and payment",
+   "Customer dues",
+   "Rider app",
+   "Low-stock alerts"
+  ],
+  "fixes": [
+   "Orders lost in chat",
+   "Wrong items packed",
+   "Dues kept in notebooks",
+   "Unknown delivery status"
+  ],
+  "gains": [
+   "More repeat orders",
+   "Fewer order mistakes",
+   "Dues collected faster",
+   "Delivery without a costly app"
+  ],
+  "who": [
+   "Grocery shops",
+   "Mini-marts",
+   "Super shops",
+   "Neighbourhood delivery stores"
+  ]
+ },
+ {
+  "id": "eyecraft",
+  "name": "EyeCraft",
+  "what": "An online store for premium eyewear.",
+  "parts": [
+   "Online catalogue",
+   "Ordering"
+  ],
+  "fixes": [
+   "Limited premium choice nearby",
+   "A store visit just to see the range"
+  ],
+  "gains": [
+   "Online eyewear sales",
+   "More buyer confidence"
+  ],
+  "who": [
+   "Eyewear buyers",
+   "Optical shops",
+   "Eyewear brands"
+  ]
+ },
+ {
+  "id": "warehouse",
+  "name": "Warehouse Management System",
+  "what": "Controls goods from receiving to dispatch.",
+  "parts": [
+   "Goods receiving",
+   "Location tracking",
+   "Picking and dispatch",
+   "Stock count",
+   "Stock reports"
+  ],
+  "fixes": [
+   "Goods that are hard to locate",
+   "Wrong or late dispatch",
+   "Overstock and stock-outs",
+   "Manual stock counts"
+  ],
+  "gains": [
+   "Better use of space",
+   "Faster dispatch",
+   "Less stock loss",
+   "Lower stock holding cost"
+  ],
+  "who": [
+   "Distributors",
+   "Manufacturers",
+   "E-commerce companies",
+   "Third-party logistics operators"
+  ]
+ },
+ {
+  "id": "distribution",
+  "name": "Distribution Management System",
+  "what": "Connects sales reps, desk, delivery vans and owner. Built for consumer goods distribution.",
+  "parts": [
+   "Ranked shop visits",
+   "Mobile orders that work offline",
+   "Van loading and delivery",
+   "Dues and credit limits",
+   "Owner dashboard"
+  ],
+  "fixes": [
+   "No view of field activity",
+   "Orders lost or late",
+   "Shop dues that grow unnoticed",
+   "Reps who miss valuable shops"
+  ],
+  "gains": [
+   "Sales and risk on one screen",
+   "More orders per rep",
+   "Better cash collection",
+   "Lower delivery cost"
+  ],
+  "who": [
+   "Consumer goods distributors",
+   "Dealers",
+   "Consumer goods companies"
+  ]
+ },
+ {
+  "id": "fleet",
+  "name": "Fleet Management System",
+  "what": "Live fleet tracking and supply-chain visibility, for owned and hired vehicles.",
+  "parts": [
+   "Live map and arrival times",
+   "Trip replay",
+   "Site zones and alerts",
+   "Tracking links for transporters",
+   "Scheduled reports"
+  ],
+  "fixes": [
+   "No view after the truck leaves",
+   "Detours and long stops",
+   "Disputed transport bills",
+   "Long waits at gates and ports"
+  ],
+  "gains": [
+   "More trips per vehicle",
+   "Lower fuel and idle cost",
+   "Fewer billing disputes",
+   "Better on-time delivery"
+  ],
+  "who": [
+   "Cement and steel makers",
+   "Consumer goods companies",
+   "Importers",
+   "Transport and cold-chain companies"
+  ]
+ },
+ {
+  "id": "hotel",
+  "name": "Hotel & Property Management System",
+  "what": "Runs rooms, guests, billing and staff from one system.",
+  "parts": [
+   "Reservations",
+   "Front desk",
+   "Housekeeping",
+   "Billing and accounts",
+   "Restaurant and services",
+   "Reports"
+  ],
+  "fixes": [
+   "Double bookings",
+   "Slow check-in and check-out",
+   "Extra services not billed",
+   "No daily view for the owner"
+  ],
+  "gains": [
+   "Better room occupancy",
+   "Quicker guest service",
+   "All charges captured",
+   "Lower admin cost"
+  ],
+  "who": [
+   "Hotels",
+   "Resorts",
+   "Guest houses",
+   "Serviced apartments"
+  ]
+ },
+ {
+  "id": "restaurant",
+  "name": "Restaurant Management Software",
+  "what": "Connects tables, kitchen, billing and stock.",
+  "parts": [
+   "Table and order management",
+   "Kitchen orders",
+   "Billing",
+   "Recipe and stock control",
+   "Sales reports"
+  ],
+  "fixes": [
+   "Wrong or delayed orders",
+   "Food waste",
+   "Stock theft",
+   "No view of dish profit"
+  ],
+  "gains": [
+   "Faster table turnover",
+   "Lower food cost",
+   "Fewer order errors",
+   "Clear daily profit"
+  ],
+  "who": [
+   "Restaurants and chains",
+   "Cafes",
+   "Cloud kitchens",
+   "Hotel restaurants"
+  ]
+ },
+ {
+  "id": "ai-camera",
+  "name": "AI Camera Monitoring",
+  "what": "Uses cameras to show how a restaurant is performing, and helps managers check service and customer mood.",
+  "parts": [
+   "Service time tracking",
+   "Customer satisfaction signals",
+   "Table status",
+   "Staff activity",
+   "Alerts and reports"
+  ],
+  "fixes": [
+   "Tables a manager cannot watch",
+   "Late service noticed too late",
+   "Unhappy customers who leave silently",
+   "Branches judged by guesswork"
+  ],
+  "gains": [
+   "Quicker service recovery",
+   "Better customer experience",
+   "More productive staff",
+   "Fair branch comparison"
+  ],
+  "who": [
+   "Restaurant chains",
+   "Cafes and food courts",
+   "Hotels",
+   "Retail stores"
+  ]
+ },
+ {
+  "id": "pharmaos",
+  "name": "PharmaOS",
+  "what": "Pharmacy software from counter to accounts.",
+  "parts": [
+   "Fast billing",
+   "Live stock by shelf",
+   "Expiry and dead-stock alerts",
+   "Smart reorder",
+   "Refill reminders",
+   "VAT reports"
+  ],
+  "fixes": [
+   "Medicine that expires on the shelf",
+   "Stock-outs of fast sellers",
+   "Reordering from memory",
+   "Sales and VAT kept by hand"
+  ],
+  "gains": [
+   "Less expiry loss",
+   "Right stock, less cash tied up",
+   "More repeat customers",
+   "Sales and profit dashboard"
+  ],
+  "who": [
+   "Retail pharmacies",
+   "Pharmacy chains",
+   "Hospital pharmacies"
+  ]
+ },
+ {
+  "id": "hospital",
+  "name": "Hospital Management System",
+  "what": "Runs patients, doctors, billing and pharmacy from one system, including outpatients, inpatients, lab and accounts.",
+  "parts": [
+   "Patient registration",
+   "Outpatients and appointments",
+   "Inpatients and beds",
+   "Lab and diagnostics",
+   "Pharmacy",
+   "Billing and reports"
+  ],
+  "fixes": [
+   "Long queues at registration",
+   "Lost or scattered patient records",
+   "Charges missed in billing",
+   "No clear view of beds and revenue"
+  ],
+  "gains": [
+   "Faster patient service",
+   "One record per patient",
+   "Fewer billing leaks",
+   "Clear daily view for management"
+  ],
+  "who": [
+   "Hospitals",
+   "Clinics",
+   "Diagnostic centres",
+   "Nursing homes"
+  ]
+ },
+ {
+  "id": "onubot",
+  "name": "Onubot, AI Healthcare Companion",
+  "what": "An AI health companion in Bangla and English. It guides patients and does not replace a doctor.",
+  "parts": [
+   "Symptom explanation",
+   "Lab report explanation",
+   "Prescription explanation",
+   "Doctor-type guidance"
+  ],
+  "fixes": [
+   "Reports that are hard to understand",
+   "Not knowing which doctor to see",
+   "Little time for questions",
+   "Few Bangla health tools"
+  ],
+  "gains": [
+   "Better informed patients",
+   "Patients reach the right doctor",
+   "Less routine load on clinics",
+   "Digital patient engagement"
+  ],
+  "who": [
+   "Patients and families",
+   "Hospitals and clinics",
+   "Diagnostic centres",
+   "Health insurers"
+  ]
+ },
+ {
+  "id": "brand-os",
+  "name": "Brand OS",
+  "what": "Complete brand and social media management, from brand setup to content, ads and reports.",
+  "parts": [
+   "Brand voice setup",
+   "Content planning and design",
+   "Comment and message replies",
+   "Meta ads",
+   "SEO and AI search",
+   "Leads and weekly reports"
+  ],
+  "fixes": [
+   "Irregular posting",
+   "Off-brand content",
+   "Slow replies that lose leads",
+   "Many tools and agencies",
+   "Unclear results"
+  ],
+  "gains": [
+   "Consistent professional brand",
+   "Lower content cost",
+   "More leads from social media",
+   "One weekly results page"
+  ],
+  "who": [
+   "SMEs and consumer brands",
+   "Marketing agencies",
+   "Corporate marketing teams"
+  ]
+ },
+ {
+  "id": "eduflow",
+  "name": "EduFlow",
+  "what": "A CRM for student consultancies and study-abroad companies.",
+  "parts": [
+   "Lead capture",
+   "One file per student",
+   "Application tracking",
+   "Partner agent portal",
+   "Student portal",
+   "Counsellor reports"
+  ],
+  "fixes": [
+   "Student enquiries that get lost",
+   "Missing documents that delay applications",
+   "Partner agents asking for status",
+   "Unclear counsellor results"
+  ],
+  "gains": [
+   "More enquiries become students",
+   "Fewer missed deadlines",
+   "Stronger agent network",
+   "Management sees every case"
+  ],
+  "who": [
+   "Study-abroad consultancies",
+   "Student recruitment agencies",
+   "Language and test centres"
+  ]
+ },
+ {
+  "id": "event-os",
+  "name": "Event OS",
+  "what": "Runs an event from client brief to event day, and brings stakeholders, suppliers and team together.",
+  "parts": [
+   "Floor plan and 3D view",
+   "Client pitch and approval",
+   "Vendor quotes and booking",
+   "Budget",
+   "Guest invitations",
+   "Event-day board"
+  ],
+  "fixes": [
+   "Plans spread over chats and files",
+   "Supplier delays",
+   "Budget overruns",
+   "Slow client approvals",
+   "Event-day confusion"
+  ],
+  "gains": [
+   "More events with the same team",
+   "Better budget control",
+   "Faster client approval",
+   "Smoother event delivery"
+  ],
+  "who": [
+   "Event management companies",
+   "Marketing agencies",
+   "Venues and convention halls",
+   "Corporate event teams"
+  ]
+ },
+ {
+  "id": "legalos",
+  "name": "LegalOS",
+  "what": "Keeps company legal documents, deadlines and cases in order, with guidance in Bangla and English.",
+  "parts": [
+   "Applicable law finder",
+   "Deadline calendar",
+   "Contract risk check",
+   "Regulator updates",
+   "Returns and cases"
+  ],
+  "fixes": [
+   "Missed licence and filing dates",
+   "Risky contract terms signed",
+   "Scattered documents",
+   "No in-house lawyer"
+  ],
+  "gains": [
+   "Fewer penalties",
+   "Safer contracts",
+   "Lower routine legal cost",
+   "One legal record"
+  ],
+  "who": [
+   "SMEs without a legal team",
+   "Corporate legal and compliance teams",
+   "Company secretaries"
+  ]
+ },
+ {
+  "id": "anchorbook",
+  "name": "AnchorBook, AI Bookkeeping",
+  "what": "A business workspace for finance and operations, with AI.",
+  "parts": [
+   "Invoicing",
+   "Reporting",
+   "Payroll",
+   "Multi-warehouse inventory",
+   "POS and vendor bills"
+  ],
+  "fixes": [
+   "Separate tools for each function",
+   "Late reports",
+   "Manual bookkeeping",
+   "Payroll errors"
+  ],
+  "gains": [
+   "One view of the business",
+   "Quicker reports",
+   "Less admin work",
+   "Better cash control"
+  ],
+  "who": [
+   "SMEs",
+   "Trading companies",
+   "Growing multi-branch businesses"
+  ]
+ },
+ {
+  "id": "omnizen",
+  "name": "Omnizen, AI App Bundle",
+  "what": "One subscription for selected AI apps, and one managed gateway for developers.",
+  "parts": [
+   "AI app bundle",
+   "Developer gateway",
+   "Central access"
+  ],
+  "fixes": [
+   "Too many AI subscriptions",
+   "AI spending that is hard to control",
+   "Separate integration for each AI model"
+  ],
+  "gains": [
+   "Simpler AI cost",
+   "Quicker AI adoption",
+   "One connection for developers"
+  ],
+  "who": [
+   "Professionals and teams",
+   "Software companies",
+   "SMEs adopting AI"
+  ]
+ },
+ {
+  "id": "voice-agent",
+  "name": "AI Voice Calling Agent",
+  "what": "An AI agent that makes and answers calls in Bangla and English, and passes difficult calls to a person.",
+  "parts": [
+   "Reminder and follow-up calls",
+   "Lead qualification",
+   "Inbound enquiries",
+   "Payment follow-up",
+   "Result log for every call"
+  ],
+  "fixes": [
+   "More customers than staff can call",
+   "Calls missed after hours",
+   "Uneven follow-up",
+   "Call results not recorded"
+  ],
+  "gains": [
+   "More customers reached",
+   "Answers day and night",
+   "Better renewals and collections",
+   "Growth without adding call seats"
+  ],
+  "who": [
+   "Insurers",
+   "Contact centres",
+   "Tour operators",
+   "Hospitals and education providers"
+  ]
+ },
+ {
+  "id": "omnichannel",
+  "name": "Omnichannel Messaging Platform",
+  "what": "One inbox for all customer messages. It can connect with a CRM.",
+  "parts": [
+   "WhatsApp, Messenger and Instagram",
+   "SMS and email",
+   "Shared team inbox",
+   "Automated replies",
+   "Campaigns and reports"
+  ],
+  "fixes": [
+   "Messages spread across apps",
+   "Slow or duplicate replies",
+   "No customer history",
+   "A team that is hard to measure"
+  ],
+  "gains": [
+   "Faster response",
+   "More leads converted",
+   "Full customer history",
+   "Fewer support staff hours"
+  ],
+  "who": [
+   "Banks and insurers",
+   "E-commerce and retail",
+   "Travel companies",
+   "Service businesses"
+  ]
+ },
+ {
+  "id": "hrms",
+  "name": "HRMS",
+  "what": "One platform for the employee lifecycle, attendance, payroll and compliance.",
+  "parts": [
+   "Employee database and onboarding",
+   "Attendance, shift and leave",
+   "Payroll and tax calculation",
+   "Performance appraisal and KPIs",
+   "Recruitment and expense claims"
+  ],
+  "fixes": [
+   "Payroll and overtime errors",
+   "Biometric attendance that is not connected",
+   "Slow leave and approval steps",
+   "Difficult compliance and audits"
+  ],
+  "gains": [
+   "Faster, accurate payroll",
+   "Employee self-service",
+   "Clear labour cost view",
+   "Audit-ready HR records"
+  ],
+  "who": [
+   "SMEs and corporates",
+   "Garment and manufacturing factories",
+   "Banks, NGOs and service companies"
+  ]
+ },
+ {
+  "id": "insurance",
+  "name": "Insurance Management System",
+  "what": "One platform to manage policies, premiums, claims and renewals from end to end.",
+  "parts": [
+   "Policy issuance and underwriting",
+   "Claims processing and settlement",
+   "Premium billing and renewals",
+   "Agent and commission tracking",
+   "Reinsurance management"
+  ],
+  "fixes": [
+   "Slow manual policy issuance",
+   "Delays and disputes in claims",
+   "Fragmented customer and agent records",
+   "Missed renewal follow-ups"
+  ],
+  "gains": [
+   "Faster policy turnaround",
+   "Quicker, transparent claims settlement",
+   "Higher renewal rates",
+   "Accurate agent payout tracking"
+  ],
+  "who": [
+   "Life and non-life insurers",
+   "Microinsurance providers",
+   "Insurance brokers and agencies"
+  ]
+ },
+ {
+  "id": "rmg",
+  "name": "RMG Management System",
+  "what": "A complete ERP for order-to-shipment operations in garment and textile units.",
+  "parts": [
+   "Merchandising and costing",
+   "Yarn and fabric inventory",
+   "Production planning and floor tracking",
+   "LC, export, import and commercial documents",
+   "Quality control and buyer compliance"
+  ],
+  "fixes": [
+   "Cost overruns and inaccurate FOB costing",
+   "Yarn and fabric wastage",
+   "Line bottlenecks seen late",
+   "Missed shipment deadlines"
+  ],
+  "gains": [
+   "Accurate order profitability",
+   "Better material control, less waste",
+   "Higher line efficiency, fewer defects",
+   "On-time delivery"
+  ],
+  "who": [
+   "Garment factories and buying houses",
+   "Composite textile mills",
+   "Knit, woven and sweater units"
+  ]
+ },
+ {
+  "id": "gym",
+  "name": "Gym Management System",
+  "what": "All-in-one software for memberships, billing, classes, trainers and access control.",
+  "parts": [
+   "Member registration and profiles",
+   "Subscription billing and auto-renewal",
+   "Biometric, QR and RFID access",
+   "Class and trainer scheduling",
+   "POS for supplements and merchandise"
+  ],
+  "fixes": [
+   "Missed renewals and lost revenue",
+   "Expired members who still get in",
+   "Class and trainer booking clashes",
+   "Member retention not tracked"
+  ],
+  "gains": [
+   "Predictable recurring revenue",
+   "Automated entry and check-in",
+   "Better member retention",
+   "Clear revenue report by branch"
+  ],
+  "who": [
+   "Gyms and fitness chains",
+   "Boutique studios",
+   "Sports clubs and wellness centres"
+  ]
+ }
+]

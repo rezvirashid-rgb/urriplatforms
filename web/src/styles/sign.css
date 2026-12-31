@@ -7,7 +7,7 @@
 .stage.folded::before { opacity: .45 !important; }
 
 .panel { --acc: #ffb27d; --deep: #7a3a00; --face: var(--display); --ts: clamp(58px, 5.6vw, 96px); --r: 16px; --glass: 24 14 52;
-  position: absolute; z-index: 5; top: 98px; bottom: 20px; right: clamp(18px, 3vw, 44px); width: 404px; display: flex; flex-direction: column; justify-content: flex-start; pointer-events: none; perspective-origin: 0 50%; transform-origin: 0 40%; will-change: transform; user-select: text; -webkit-user-select: text; }
+  position: absolute; z-index: 5; top: 16px; bottom: 20px; right: clamp(18px, 3vw, 44px); width: 404px; display: flex; flex-direction: column; justify-content: flex-start; pointer-events: none; perspective-origin: 0 50%; transform-origin: 0 40%; will-change: transform; user-select: text; -webkit-user-select: text; }
 .panel > * { pointer-events: auto; }
 .head { pointer-events: none !important; } .head .close { pointer-events: auto; }
 .close { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-left: -4px; padding: 0 14px 0 6px; border: 0; border-radius: 12px; background: rgb(var(--glass) / .62); color: #fff; font-size: 14px; font-weight: 500; cursor: pointer; }
@@ -114,7 +114,7 @@
 .dyes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px !important; } .dyes legend { grid-column: 1 / -1; } .dye span { display: grid; align-items: end; min-height: 58px; padding: 6px 8px; border-radius: 12px; color: #1c1230; font-size: 14px; font-weight: 600; border: 3px solid transparent; } .dye em { font-style: normal; } .d0 span { background: #f97171 !important; } .d1 span { background: #b39bff !important; } .d2 span { background: #ffc83d !important; } .d3 span { background: #4fd0bd !important; } .dye input:checked + span { border-color: #fff; box-shadow: 0 0 0 2px #1c1230 inset; }
 .panel .field input { min-height: 50px; padding: 0 14px; border: 2px solid rgb(255 255 255 / .6); border-radius: 12px; background: rgb(12 6 30 / .5); color: #fff; font-weight: 400; } .panel .field input:focus { border-color: var(--acc); outline: 3px solid var(--sun); outline-offset: 1px; } .panel .field input[aria-invalid=true] { border-color: #ff9d90; } .panel .field input::placeholder { color: #cfc3ec; } .panel .err { color: #ffc0b8; }
 
-@media (max-height: 860px) and (min-aspect-ratio: 19/20) { .panel { top: 86px; bottom: 14px; --ts: clamp(40px, 7.4vh, 60px); } .s-retail, .s-fitness { --ts: clamp(52px, 9.4vh, 76px); } .ptitle { margin-top: 6px; } .panel .lead { display: none; } .tabs { margin-top: 10px; } .body { padding: 11px 16px 12px; } .s-garments .body { padding: 16px 18px; } .dye span { min-height: 44px; } .slider { margin: 4px 0 6px; } .slider input { height: 28px; } .row { margin: 6px 0 10px; } .cities span { padding-block: 7px; } .verdict { padding: 8px 12px; } .task { font-size: 15px; line-height: 1.4; } .steps { margin: 8px 0 10px; } .cities.below { margin-top: 10px; } }
+@media (max-height: 860px) and (min-aspect-ratio: 19/20) { .panel { top: 10px; bottom: 10px; --ts: clamp(40px, 7.4vh, 60px); } .s-retail, .s-fitness { --ts: clamp(52px, 9.4vh, 76px); } .ptitle { margin-top: 6px; } .panel .lead { display: none; } .tabs { margin-top: 10px; } .body { padding: 11px 16px 12px; } .s-garments .body { padding: 16px 18px; } .dye span { min-height: 44px; } .slider { margin: 4px 0 6px; } .slider input { height: 28px; } .row { margin: 6px 0 10px; } .cities span { padding-block: 7px; } .verdict { padding: 8px 12px; } .task { font-size: 15px; line-height: 1.4; } .steps { margin: 8px 0 10px; } .cities.below { margin-top: 10px; } }
 @media (max-width: 760px) and (min-aspect-ratio: 19/20) { .panel { width: min(360px, 54vw); --ts: 34px; } .stage { --panel: min(376px, 56vw); } }
 /* tall screens: the sign stands at the foot of the building, and the city stays in view above and behind it */
 @media (max-aspect-ratio: 19/20) {
@@ -127,3 +127,8 @@
 /* the main button of a step stays in reach when the glass scrolls */
 .body .step > .btn.full { position: sticky; bottom: -2px; z-index: 1; box-shadow: 0 0 0 6px rgb(var(--glass) / .5); }
 .tabs > [data-tab]:first-child:nth-last-child(2) { display: none; }
+
+/* an industry with two buildings: one click between them */
+.pair { display: inline-flex; gap: 4px; margin-left: 8px; padding: 3px; border-radius: 14px; background: rgb(var(--glass) / .62); vertical-align: top; pointer-events: auto; }
+.pair a { display: flex; align-items: center; min-height: 38px; padding: 0 12px; border-radius: 11px; color: #e9e0ff; font-size: 14px; font-weight: 500; text-decoration: none; }
+.pair [aria-current] { background: #fff; color: var(--purple); }

@@ -3,6 +3,7 @@ import Fastify, { LogController, type FastifyReply, type FastifyRequest } from '
 import formbody from '@fastify/formbody';
 import rateLimit from '@fastify/rate-limit';
 import { check } from '../../shared/enquiry.ts';
+import { EVENTS, PAGES } from '../../shared/pages.ts';
 import type { Config } from './config.ts';
 import { openStore } from './store.ts';
 import { courier } from './hubspot.ts';
@@ -44,6 +45,15 @@ export async function makeApp(cfg: Config, quiet = false) {
   });
 
   app.get('/api/health', async () => ({ ok: store.ok() }));
+
+  /** Visit counts: a page and a thing that happened, added to the day's total. Nothing about the visitor is read or kept. */
+  app.post('/api/seen', { config: { rateLimit: { max: 120, timeWindow: '10 minutes', keyGenerator: visitor } } }, async (req, reply) => {
+    const { e, p } = (req.body && typeof req.body === 'object' ? req.body : {}) as { e?: unknown; p?: unknown };
+    const ours = req.headers['sec-fetch-site'] ? req.headers['sec-fetch-site'] === 'same-origin' : req.headers.origin === cfg.origin;
+    const asked = req.headers.dnt === '1' || req.headers['sec-gpc'] === '1';
+    if (ours && !asked && (EVENTS as readonly unknown[]).includes(e) && (PAGES as readonly unknown[]).includes(p)) store.count(p as string, e as string);
+    return reply.code(204).send();
+  });
 
   app.post('/api/enquiry', { config: { rateLimit: { max: cfg.perVisitor, timeWindow: '10 minutes', keyGenerator: visitor } } }, async (req, reply) => {
     // Only our own pages may post here.

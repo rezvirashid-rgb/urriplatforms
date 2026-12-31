@@ -11,23 +11,29 @@ import '@fontsource/limelight/latin-400.css';
 import '@fontsource/bungee-inline/latin-400.css';
 import '@fontsource/nunito/latin-800.css';
 import '@fontsource/dm-serif-display/latin-400.css';
+import anton from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
+import poppins from '@fontsource/poppins/files/poppins-latin-400-normal.woff2?url';
 import '../styles/site.css';
 import '../styles/sign.css';
-import { EMAIL, PHONE } from '../data/places';
-interface Props { title: string; description: string; path: string; schema?: object; hidden?: boolean }
-const { title, description, path, schema, hidden } = Astro.props;
-const url = new URL(path, Astro.site).href;
-const org = { '@type': 'Organization', '@id': 'https://urriplatforms.com/#org', name: 'Urri Platforms', url: 'https://urriplatforms.com/', logo: 'https://urriplatforms.com/favicon.svg', email: EMAIL, telephone: PHONE.dial, contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: PHONE.dial, email: EMAIL, availableLanguage: ['en', 'bn'] } };
-const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [org, { '@type': 'WebPage', url, name: title, description, publisher: { '@id': org['@id'] } }, ...(schema ? [schema] : [])] }).replace(/</g, '\\u003c');
+import { SITE } from '../data/site';
+import { organisation, website, ORG } from '../data/schema';
+interface Props { title: string; description: string; path: string; image?: string; schema?: object[]; hidden?: boolean }
+const { title, description, path, image = '/og.jpg', schema = [], hidden } = Astro.props;
+const url = new URL(path, Astro.site).href, share = new URL(image, Astro.site).href;
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [organisation(), website(), { '@type': 'WebPage', url, name: title, description, publisher: { '@id': ORG } }, ...schema] }).replace(/</g, '\\u003c');
 ---
 <!doctype html>
-<html lang="en">
+<html lang={SITE.lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    {SITE.verify.google && <meta name="google-site-verification" content={SITE.verify.google} />}
+    {SITE.verify.bing && <meta name="msvalidate.01" content={SITE.verify.bing} />}
+    <link rel="preload" href={anton} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={poppins} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#1b1038" />
     <meta property="og:type" content="website" />
@@ -35,7 +41,9 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [org, { 
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
-    <meta property="og:image" content="https://urriplatforms.com/og.jpg" />
+    <meta property="og:image" content={share} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" is:inline set:html={ld} />
   </head>

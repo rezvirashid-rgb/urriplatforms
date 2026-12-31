@@ -1,0 +1,23 @@
+---
+import { INDUSTRIES } from '../data/industries';
+import { PRODUCTS } from '../data/products';
+interface Props { view: string }
+const { view } = Astro.props;
+---
+<section class="band light" id="solutions" data-home-only hidden={view !== 'home'}>
+  <div class="wrap">
+    <h2 class="big">Step inside your industry</h2>
+    <p class="intro">Each industry is a part of our city. Open one to see its solutions, or try them in 3D.</p>
+    <ul class="cards">
+      {INDUSTRIES.map((i) => (
+        <li>
+          <a class="card-pic" href={`/${i.id}/`} data-go={i.places[0]} tabindex="-1" aria-hidden="true">
+            <picture><source type="image/avif" srcset={`/cards/${i.id}-400.avif 400w, /cards/${i.id}-800.avif 800w`} sizes="(max-width: 700px) 92vw, 400px" /><img src={`/cards/${i.id}-800.webp`} srcset={`/cards/${i.id}-400.webp 400w, /cards/${i.id}-800.webp 800w`} sizes="(max-width: 700px) 92vw, 400px" alt="" width="800" height="500" loading="lazy" decoding="async" /></picture>
+          </a>
+          <h3><a href={`/${i.id}/`}>{i.name}</a></h3>
+          <ul class="card-list">{PRODUCTS.filter((g) => i.places.includes(g.place)).map((g) => <li><a href={`/products/${g.id}/`}>{g.name}</a></li>)}</ul>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

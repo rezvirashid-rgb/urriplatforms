@@ -15,5 +15,5 @@ else if (what === 'retry') console.log(`${store.retry()} waiting.`);
 else if (what === 'copy' && arg) { store.copy(arg); console.log(store.all().length); }
 else if (what === 'forget' && arg) console.log(`${store.forget(arg)} deleted here. Delete the contact in HubSpot as well.`);
 else if (what) { console.error('Unknown command. Use release, retry, forget or copy, or nothing for the list.'); process.exitCode = 1; }
-else console.table(store.all().map((r) => ({ number: r.id, when: new Date(r.created_at).toISOString().slice(0, 16), name: r.name, email: r.email, industry: r.industry, state: r.spam ? `held: ${r.spam}` : r.sent_at ? 'in HubSpot' : r.last_error ? `waiting: ${r.last_error}` : 'waiting' })));
+else console.table(store.all().map((r) => ({ number: r.id, when: new Date(r.created_at).toISOString().slice(0, 16), name: r.name, email: r.email, asks: r.topic, product: r.product, industry: r.industry, state: r.spam ? `held: ${r.spam}` : r.sent_at ? 'in HubSpot' : r.last_error ? `waiting: ${r.last_error}` : 'waiting' })));
 store.close();

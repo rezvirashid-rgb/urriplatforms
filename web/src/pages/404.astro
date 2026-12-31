@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import { INDUSTRIES } from '../data/industries';
 ---
 <Base title="Page not found | Urri Platforms" description="This page does not exist." path="/404/">
-  <body class="lost"><main><h1>No building at this address</h1><p>The page may have moved. The city is still where it was.</p><a class="btn" href="/">Go to the city</a></main></body>
+  <body class="lost"><main><h1>No building at this address</h1><p>The page may have moved. Pick an industry, or go back to the city.</p><ul class="lost-list">{INDUSTRIES.map((i) => <li><a href={`/${i.id}/`}>{i.name}</a></li>)}</ul><a class="btn" href="/">Go to the city</a></main></body>
 </Base>

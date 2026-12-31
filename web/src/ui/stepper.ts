@@ -31,7 +31,6 @@ export function stepper(id: string, calm: () => boolean, enter: (step: number) =
   panel.querySelectorAll('[data-again]').forEach((b) => b.addEventListener('click', () => me.set(0)));
   return me;
 }
-export const bdt = (n: number) => `BDT ${new Intl.NumberFormat('en-IN').format(Math.round(n))}`;
 /** Table rows built from text, never from markup. */
 export const rows = (lines: [string, string][]) => lines.map(([name, value]) => {
   const tr = document.createElement('tr'), th = document.createElement('th'), td = document.createElement('td');

@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import City from '../components/City.astro';
+import Below from '../components/Below.astro';
+import { INDUSTRIES } from '../data/industries';
+import { at } from '../data/products';
+import { crumbs, serviceOf } from '../data/schema';
+export const getStaticPaths = () => INDUSTRIES.map((i) => ({ params: { industry: i.id }, props: { industry: i } }));
+const { industry } = Astro.props;
+const path = `/${industry.id}/`;
+const schema = [crumbs([['Home', '/'], [industry.name, path]]), serviceOf(industry.name, industry.answer, path, industry.places.flatMap((p) => at(p)))];
+---
+<Base title={`${industry.title} | Urri Platforms`} description={industry.description} path={path} image={`/share/${industry.id}.jpg`} schema={schema}>
+  <body data-home="/">
+    <a class="skip" href="#content">Skip to the text</a>
+    <City view={industry.id} />
+    <Below view={industry.id} />
+    <script>import '../ui/main';</script>
+  </body>
+</Base>

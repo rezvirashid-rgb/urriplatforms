@@ -1,0 +1,21 @@
+---
+import { INDUSTRIES } from '../data/industries';
+import { PRODUCTS } from '../data/products';
+interface Props { level?: 'h2' | 'h1' }
+const { level: H = 'h2' } = Astro.props;
+---
+<section class="band pale" id="industries">
+  <div class="wrap">
+    <H class="big">Find what you need</H>
+    <p class="intro">{PRODUCTS.length} solutions for {INDUSTRIES.length} industries. Type a problem or a kind of business, or pick an industry.</p>
+    <div class="find" id="find" hidden><label for="search">What slows you down?</label><input id="search" type="search" autocomplete="off" placeholder="For example: late, dues, WhatsApp" /><p id="found" role="status"></p></div>
+    <div class="index" id="index">
+      {INDUSTRIES.map((i) => (
+        <section>
+          <h3><a href={`/${i.id}/`}>{i.name}</a></h3>
+          <ul>{PRODUCTS.filter((g) => i.places.includes(g.place)).map((g) => <li data-words={[g.name, g.short, g.benefit, g.what, ...g.top, ...g.parts, ...g.fixes, ...g.gains, ...g.who, i.name].join(' ').toLowerCase()}><a href={`/products/${g.id}/`}>{g.name}</a></li>)}</ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,9 +1,6 @@
 /** Every building in the city. `open` buildings have something to try and their own page. */
 export interface Place { id: string; name: string; full: string; open?: boolean; line: string; title: string; heading: string; intro: string }
 
-export const EMAIL = 'info@urriplatforms.com';
-export const PHONE = { show: '+880 1719-923635', dial: '+8801719923635' };
-
 export const PLACES: Place[] = [
   { id: 'travel', name: 'Travel', full: 'Travel & Aviation', open: true, title: 'Travel agency, airline and airport software', line: 'Booking platforms, CRM and accounting for travel companies, airlines and airports.',
     heading: 'Software for travel and aviation', intro: 'Sell to agents and travellers, run the trip, and keep the accounts straight. Take one system, or let them work together.' },
@@ -29,8 +26,8 @@ export const PLACES: Place[] = [
 ];
 
 export const TRIPS = [
-  { id: 'kathmandu', city: 'Kathmandu', code: 'KTM', nights: 4, cost: { flight: 31500, hotel: 14000, transfer: 3200, visa: 1500 } },
-  { id: 'bangkok', city: 'Bangkok', code: 'BKK', nights: 4, cost: { flight: 38000, hotel: 19500, transfer: 4200, visa: 7500 } },
-  { id: 'dubai', city: 'Dubai', code: 'DXB', nights: 5, cost: { flight: 62000, hotel: 42000, transfer: 6500, visa: 13500 } },
-  { id: 'male', city: 'Malé', code: 'MLE', nights: 3, cost: { flight: 54000, hotel: 48500, transfer: 9800, visa: 1500 } },
+  { id: 'kathmandu', city: 'Kathmandu', code: 'KTM', nights: 4, cost: { flight: 260, hotel: 120, transfer: 30, visa: 20 } },
+  { id: 'bangkok', city: 'Bangkok', code: 'BKK', nights: 4, cost: { flight: 320, hotel: 160, transfer: 40, visa: 60 } },
+  { id: 'dubai', city: 'Dubai', code: 'DXB', nights: 5, cost: { flight: 520, hotel: 350, transfer: 55, visa: 110 } },
+  { id: 'male', city: 'Malé', code: 'MLE', nights: 3, cost: { flight: 450, hotel: 400, transfer: 80, visa: 15 } },
 ] as const;

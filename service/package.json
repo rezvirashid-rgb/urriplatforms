@@ -10,7 +10,8 @@
     "start": "node --disable-warning=ExperimentalWarning src/main.ts",
     "check": "tsc --noEmit",
     "test": "tsc --noEmit && node --disable-warning=ExperimentalWarning --test tests/service.test.ts",
-    "enquiries": "node --disable-warning=ExperimentalWarning src/enquiries.ts"
+    "enquiries": "node --disable-warning=ExperimentalWarning src/enquiries.ts",
+    "visits": "node --disable-warning=ExperimentalWarning src/visits.ts"
   },
   "dependencies": {
     "@fastify/formbody": "^9.0.2",

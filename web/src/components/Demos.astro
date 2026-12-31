@@ -1,15 +1,71 @@
 ---
 import Panel from './Panel.astro';
+import { TRIPS } from '../data/places';
+import { money } from '../data/site';
 import { ITEMS, CLAIMS, COVER, SLOTS, WARDS, GOODS_ONLINE, SPEEDS, IMPORTS, SHIPDATES, ROOMS, DISHES, SHIRTS, MEMBERS, CLASSES, CHANNELS } from '../data/demos';
-interface Props { view: string }
-const { view } = Astro.props;
+/** `part` is which signs to print: the ones of the page's own industry, or the ones kept aside until the visitor walks there. */
+interface Props { view: string; part: 'here' | 'away' }
+const { view, part } = Astro.props;
 ---
-<Panel id="retail" lead="You are at the till. Scan what the customer brings." steps={['Till', 'Receipt', 'Shelves', 'Delivery']} view={view}>
+  <Panel id="travel" lead="You run a travel agency for a minute. A customer has just asked for a trip." steps={['Enquiry', 'Quote', 'Booking', 'Take-off']} view={view} part={part}>
+    <div class="step" data-step="0">
+      <fieldset class="cities">
+        <legend>Where do they want to go?</legend>
+        {TRIPS.map((t, i) => (
+          <label><input type="radio" name="city" id={`city-${t.id}`} value={t.id} checked={i === 0} /><span><b>{t.city}</b><small>{t.nights} nights</small></span></label>
+        ))}
+      </fieldset>
+      <div class="row">
+        <span id="paxl">Travellers</span>
+        <div class="count" role="group" aria-labelledby="paxl">
+          <button type="button" data-pax="-1" aria-label="One fewer traveller">−</button><output id="pax">2</output><button type="button" data-pax="1" aria-label="One more traveller">+</button>
+        </div>
+      </div>
+      <button type="button" class="btn full" data-next>Prepare the quote</button>
+    </div>
+
+    <div class="step" data-step="1" hidden>
+      <table class="quote">
+        <caption>Quote for <span id="qfor"></span></caption>
+        <tbody id="qlines"></tbody>
+        <tfoot>
+          <tr><th scope="row">Your profit</th><td id="qprofit"></td></tr>
+          <tr class="total"><th scope="row">Customer pays</th><td id="qtotal"></td></tr>
+        </tfoot>
+      </table>
+      <label class="slider" for="margin"><span>Your margin</span><output id="marginv" for="margin">12%</output>
+        <input type="range" id="margin" min="0" max="25" value="12" /></label>
+      <button type="button" class="btn full" data-next>Send it to the customer</button>
+      <p class="note">Sample prices, for this demo only.</p>
+    </div>
+
+    <div class="step" data-step="2" hidden>
+      <p class="say">The customer said yes. The booking looks after the rest.</p>
+      <ul class="ticks" id="ticks">
+        <li>Quote accepted</li><li>Payment received, receipt sent</li><li>Hotel and transfers confirmed</li><li>Seats held for <span data-paxword></span></li><li>Sale posted to the accounts</li>
+      </ul>
+      <button type="button" class="btn full" data-next id="issue" disabled>Issue the tickets</button>
+    </div>
+
+    <div class="step" data-step="3" hidden>
+      <div class="pass">
+        <div class="passmain">
+          <p class="route"><b>SIN</b><svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12h30M26 6l7 6-7 6" /></svg><b id="pcode"></b></p>
+          <dl><div><dt>Passenger</dt><dd>Nadia Rahman</dd></div><div><dt>Going to</dt><dd id="pcity"></dd></div><div><dt>Gate</dt><dd>3</dd></div><div><dt>Tickets</dt><dd id="ppax"></dd></div></dl>
+        </div>
+        <div class="bars" aria-hidden="true"></div>
+      </div>
+      <p class="say" id="fly">Tickets issued. Watch the runway.</p>
+      <div class="two"><a class="btn" href="#contact" data-enquire="travel">Talk to us</a><button type="button" class="btn ghost" data-again>Plan another trip</button></div>
+      <p class="note">Sample passenger and flight.</p>
+    </div>
+  </Panel>
+<Panel id="retail" lead="You are at the till. Scan what the customer brings." steps={['Till', 'Receipt', 'Shelves', 'Delivery']} view={view} part={part}>
   <div class="step" data-step="0">
     <div class="goods" role="group" aria-label="Scan an item">
       {ITEMS.map((it) => <button type="button" data-scan><svg viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="5" fill={it.tone} stroke="none" /></svg><b>{it.name}</b><small></small><i></i></button>)}
     </div>
-    <p class="sum"><span id="tcount">0 items</span><b id="ttotal">BDT 0</b></p>
+    <p class="sum"><span id="tcount">0 items</span><b id="ttotal">USD 0</b></p>
     <button type="button" class="btn full" id="tpay" data-next disabled>Take cash</button>
   </div>
   <div class="step" data-step="1" hidden>
@@ -30,13 +86,13 @@ const { view } = Astro.props;
   </div>
 </Panel>
 
-<Panel id="insurance" lead="A customer needs help today. File the claim and follow it to a decision." steps={['Claim', 'Checks', 'Decision', 'Payout']} view={view}>
+<Panel id="insurance" lead="A customer needs help today. File the claim and follow it to a decision." steps={['Claim', 'Checks', 'Decision', 'Payout']} view={view} part={part}>
   <div class="step" data-step="0">
     <fieldset class="cities"><legend>What happened?</legend>
-      {CLAIMS.map((c, i) => <label><input type="radio" name="claim" value={i} checked={i === 0} /><span><b>{c.name}</b><small>Own share {c.share.toLocaleString('en-IN')}</small></span></label>)}
+      {CLAIMS.map((c, i) => <label><input type="radio" name="claim" value={i} checked={i === 0} /><span><b>{c.name}</b><small>Own share {money(c.share)}</small></span></label>)}
     </fieldset>
-    <label class="slider" for="camount"><span>The bill</span><output id="cval" for="camount"></output><input type="range" id="camount" min="10000" max="300000" step="2000" value={CLAIMS[0].bill} /></label>
-    <p class="note up">The sample policy covers up to BDT {COVER.toLocaleString('en-IN')}. Try a bill above it.</p>
+    <label class="slider" for="camount"><span>The bill</span><output id="cval" for="camount"></output><input type="range" id="camount" min="250" max="7500" step="50" value={CLAIMS[0].bill} /></label>
+    <p class="note up">The sample policy covers up to {money(COVER)}. Try a bill above it.</p>
     <button type="button" class="btn full" data-next>File the claim</button>
   </div>
   <div class="step" data-step="1" hidden>
@@ -56,7 +112,7 @@ const { view } = Astro.props;
   </div>
 </Panel>
 
-<Panel id="healthcare" lead="Book a doctor for someone in the family, then see what comes next." steps={['Doctor', 'Visit', 'Compare', 'Journey']} view={view}>
+<Panel id="healthcare" lead="Book a doctor for someone in the family, then see what comes next." steps={['Doctor', 'Visit', 'Compare', 'Journey']} view={view} part={part}>
   <div class="step" data-step="0">
     <fieldset class="cities four"><legend>Who do they need to see?</legend>
       {WARDS.map((w, i) => <label><input type="radio" name="ward" value={i} checked={i === 0} /><span><b>{w.name}</b></span></label>)}
@@ -85,13 +141,13 @@ const { view } = Astro.props;
   </div>
 </Panel>
 
-<Panel id="logistics" lead="Order something and ride along with the parcel." steps={['Order', 'Pack', 'Track', 'Door']} view={view}>
+<Panel id="logistics" lead="Order something and ride along with the parcel." steps={['Order', 'Pack', 'Track', 'Door']} view={view} part={part}>
   <div class="step" data-step="0">
     <fieldset class="cities"><legend>What are you buying?</legend>
-      {GOODS_ONLINE.map((g, i) => <label><input type="radio" name="good" value={i} checked={i === 0} /><span><b>{g.name}</b><small>BDT {g.price.toLocaleString('en-IN')}</small></span></label>)}
+      {GOODS_ONLINE.map((g, i) => <label><input type="radio" name="good" value={i} checked={i === 0} /><span><b>{g.name}</b><small>{money(g.price)}</small></span></label>)}
     </fieldset>
     <fieldset class="cities below"><legend>When should it arrive?</legend>
-      {SPEEDS.map((d, i) => <label><input type="radio" name="speed" value={i} checked={i === 0} /><span><b>{d.name}</b><small>Delivery BDT {d.fee}</small></span></label>)}
+      {SPEEDS.map((d, i) => <label><input type="radio" name="speed" value={i} checked={i === 0} /><span><b>{d.name}</b><small>Delivery {money(d.fee)}</small></span></label>)}
     </fieldset>
     <p class="sum"><span>Total</span><b id="ototal"></b></p>
     <button type="button" class="btn full" data-next>Place the order</button>
@@ -113,7 +169,7 @@ const { view } = Astro.props;
   </div>
 </Panel>
 
-<Panel id="yours" lead="This lot is empty. Tell us what you run and see it on the map." steps={['Name it', 'Built']} view={view}>
+<Panel id="yours" lead="This lot is empty. Tell us what you run and see it on the map." steps={['Name it', 'Built']} view={view} part={part}>
   <div class="step" data-step="0">
     <form id="yform" novalidate>
       <label class="field" for="trade">What do you run?<input id="trade" type="text" maxlength="24" autocomplete="off" placeholder="For example, a bakery" aria-describedby="yerr" /></label>
@@ -131,7 +187,7 @@ const { view } = Astro.props;
   </div>
 </Panel>
 
-<Panel id="banking" lead="A garment factory asks the bank to open a letter of credit. Prepare the file, then let an officer decide." steps={['File', 'Checks', 'Officer']} view={view}>
+<Panel id="banking" lead="A garment factory asks the bank to open a letter of credit. Prepare the file, then let an officer decide." steps={['File', 'Checks', 'Officer']} view={view} part={part}>
   <div class="step" data-step="0">
     <fieldset class="cities"><legend>What is being imported?</legend>
       {IMPORTS.map((c, i) => <label><input type="radio" name="import" value={i} checked={i === 0} /><span><b>{c.name}</b><small>USD {c.usd.toLocaleString('en-US')}</small></span></label>)}
@@ -156,10 +212,10 @@ const { view } = Astro.props;
   </div>
 </Panel>
 
-<Panel id="hospitality" lead="You are at the front desk on a busy evening. A guest has just walked in." steps={['Room', 'Key', 'Dinner', 'Bill']} view={view}>
+<Panel id="hospitality" lead="You are at the front desk on a busy evening. A guest has just walked in." steps={['Room', 'Key', 'Dinner', 'Bill']} view={view} part={part}>
   <div class="step" data-step="0">
     <fieldset class="cities three"><legend>Which room?</legend>
-      {ROOMS.map((r, i) => <label><input type="radio" name="room" value={i} checked={i === 0} /><span><b>{r.name}</b><small>{r.price.toLocaleString('en-IN')}</small></span></label>)}
+      {ROOMS.map((r, i) => <label><input type="radio" name="room" value={i} checked={i === 0} /><span><b>{r.name}</b><small>{money(r.price)}</small></span></label>)}
     </fieldset>
     <div class="row"><span id="nightl">Nights</span><div class="count" role="group" aria-labelledby="nightl"><button type="button" data-night="-1" aria-label="One night fewer">−</button><output id="nights">2</output><button type="button" data-night="1" aria-label="One night more">+</button></div></div>
     <button type="button" class="btn full" data-next>Check the guest in</button>
@@ -170,8 +226,8 @@ const { view } = Astro.props;
     <button type="button" class="btn full" id="todinner" data-next disabled>Take a dinner order</button>
   </div>
   <div class="step" data-step="2" hidden>
-    <div class="goods" role="group" aria-label="Add to the order">{DISHES.map((d) => <button type="button" data-dish><b>{d.name}</b><small>BDT {d.price}</small><i></i></button>)}</div>
-    <p class="sum"><span id="dcount">Nothing yet</span><b id="dtotal">BDT 0</b></p>
+    <div class="goods" role="group" aria-label="Add to the order">{DISHES.map((d) => <button type="button" data-dish><b>{d.name}</b><small>{money(d.price)}</small><i></i></button>)}</div>
+    <p class="sum"><span id="dcount">Nothing yet</span><b id="dtotal">USD 0</b></p>
     <button type="button" class="btn full" id="tokitchen" data-next disabled>Send to the kitchen</button>
   </div>
   <div class="step" data-step="3" hidden>
@@ -182,7 +238,7 @@ const { view } = Astro.props;
   </div>
 </Panel>
 
-<Panel id="garments" lead="A buyer wants T-shirts in 10 days. Plan the line, sew them and ship on time." steps={['Order', 'Line', 'Ship']} view={view}>
+<Panel id="garments" lead="A buyer wants T-shirts in 10 days. Plan the line, sew them and ship on time." steps={['Order', 'Line', 'Ship']} view={view} part={part}>
   <div class="step" data-step="0">
     <fieldset class="dyes"><legend>Colour</legend>{SHIRTS.map((c, i) => <label class={`dye d${i}`}><input type="radio" name="dye" value={i} checked={i === 0} /><span><em>{c}</em></span></label>)}</fieldset>
     <label class="slider" for="pieces"><span>Pieces</span><output id="piecesv" for="pieces"></output><input type="range" id="pieces" min="2000" max="30000" step="1000" value="12000" /></label>
@@ -202,7 +258,7 @@ const { view } = Astro.props;
   </div>
 </Panel>
 
-<Panel id="fitness" lead="It is 6 pm and the door is busy. Let members in, then start a class." steps={['Door', 'Class', 'Tonight']} view={view}>
+<Panel id="fitness" lead="It is 6 pm and the door is busy. Let members in, then start a class." steps={['Door', 'Class', 'Tonight']} view={view} part={part}>
   <div class="step" data-step="0">
     <div class="offers people" role="group" aria-label="Who is at the door?">{MEMBERS.map((m, i) => <button type="button" data-member={i}><b>{m.name}</b><small>{m.note}</small><em></em></button>)}</div>
     <p class="say gap" id="doornote">Tap a member to scan their card.</p>
@@ -221,7 +277,7 @@ const { view } = Astro.props;
   </div>
 </Panel>
 
-<Panel id="business" lead="Messages arrive from everywhere. Let one inbox and an AI agent answer them." steps={['Message', 'Answer', 'Record']} view={view}>
+<Panel id="business" lead="Messages arrive from everywhere. Let one inbox and an AI agent answer them." steps={['Message', 'Answer', 'Record']} view={view} part={part}>
   <div class="step" data-step="0">
     <fieldset class="offers"><legend>Who is writing?</legend>{CHANNELS.map((c, i) => <label><input type="radio" name="channel" value={i} checked={i === 0} /><span><b>{c.name}</b><small lang={c.lang}>{c.ask}</small></span></label>)}</fieldset>
     <button type="button" class="btn full gap" data-next>Let the agent answer</button>

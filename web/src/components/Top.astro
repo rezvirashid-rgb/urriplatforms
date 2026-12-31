@@ -1,0 +1,32 @@
+---
+import Logo from './Logo.astro';
+import { INDUSTRIES } from '../data/industries';
+import { PRODUCTS } from '../data/products';
+interface Props { city?: boolean }
+const { city } = Astro.props;
+---
+<header class="top" id="top">
+  <a class="brand" href="/" data-go={city ? 'home' : undefined} aria-label="Urri Platforms, home"><Logo /><span>Urri<br />Platforms</span></a>
+  <nav aria-label="Main" id="menu-body">
+    <details class="solutions">
+      <summary>Solutions</summary>
+      <div class="mega">
+        {INDUSTRIES.map((i) => (
+          <div>
+            <a class="mega-head" href={`/${i.id}/`}>{i.name}</a>
+            <ul>{PRODUCTS.filter((g) => i.places.includes(g.place)).map((g) => <li><a href={`/products/${g.id}/`}>{g.name}</a></li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </details>
+    {city && <div class="times" role="group" aria-label="Time of day">
+      <button type="button" data-time="day" aria-pressed="false" aria-label="Day" title="Day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7" /></svg></button>
+      <button type="button" data-time="dusk" aria-pressed="true" aria-label="Sunset" title="Sunset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16.5a5 5 0 0 1 10 0M2.5 16.5h2M19.5 16.5h2M12 6v2.6M4.9 9.4l1.8 1.8M19.1 9.4l-1.8 1.8M6 20.5h12" /></svg></button>
+      <button type="button" data-time="night" aria-pressed="false" aria-label="Night" title="Night"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2Z" /></svg></button>
+    </div>}
+    {city && <button type="button" class="sound" id="sound" title="Turn sound on (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5Z" /><path class="on" d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.7 7.7 0 0 1 0 10.8" /><path class="off" d="m16 9.5 5 5M21 9.5l-5 5" /></svg><span>Sound off</span></button>}
+    <a class="sales" href="#contact" data-topic="sales">Contact Sales</a>
+  </nav>
+  <a class="btn small demo" href="#contact" data-topic="demo">Request a Demo</a>
+  <a class="menu-btn" href="#industries" id="menu" role="button" aria-expanded="false" aria-controls="menu-body"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg><span class="sr">Menu</span></a>
+</header>

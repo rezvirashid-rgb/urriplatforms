@@ -1,5 +1,6 @@
 import { ITEMS, REORDER, CLAIMS, COVER, OFFICER_LIMIT, WARDS, GOODS_ONLINE, SPEEDS, IMPORTS, SHIPDATES, ROOMS, DISHES, SHIRTS, LINE_A_DAY, DEADLINE, FOB, MAKING, FABRIC_KG, PER_CARTON, MEMBERS, RENEWAL, CLASSES, CHANNELS } from '../data/demos';
-import { stepper, bdt, rows, type Demo } from './stepper';
+import { stepper, rows, type Demo } from './stepper';
+import { money } from '../data/site';
 import type { City } from '../city/city';
 
 type Get = () => City | null;
@@ -21,9 +22,9 @@ const retail: Setup = (getCity, calm, say) => {
     if (n === 1) {
       const sold = ITEMS.map((it, i) => ({ it, q: basket[i] })).filter(({ q }) => q);
       const total = sold.reduce((t, { it, q }) => t + it.price * q, 0), given = Math.ceil(total / 500) * 500;
-      s.find('#rlines').replaceChildren(...rows(sold.map(({ it, q }) => [`${it.name} × ${q}`, bdt(it.price * q)])));
-      s.find('#rtotal').textContent = bdt(total); s.find('#rgiven').textContent = bdt(given); s.find('#rchange').textContent = bdt(given - total);
-      city()?.receipt(left()); say(`Sold. Total ${bdt(total)}.`);
+      s.find('#rlines').replaceChildren(...rows(sold.map(({ it, q }) => [`${it.name} × ${q}`, money(it.price * q)])));
+      s.find('#rtotal').textContent = money(total); s.find('#rgiven').textContent = money(given); s.find('#rchange').textContent = money(given - total);
+      city()?.receipt(left()); say(`Sold. Total ${money(total)}.`);
     }
     if (n === 2) { shelves('#slevels', left()); const low = left().filter((q) => q <= REORDER).length; s.find('#snote').textContent = low ? `${low === 1 ? 'One shelf is' : `${low} shelves are`} at the reorder level, so an order to the supplier is ready to send.` : 'Nothing has reached its reorder level yet. You can still top the shelves up.'; city()?.shelves(left()); say(s.find('#snote').textContent!); }
     if (n === 3) {
@@ -40,8 +41,8 @@ const retail: Setup = (getCity, calm, say) => {
   }
   function draw() {
     const count = basket.reduce((a, b) => a + b, 0), total = basket.reduce((t, q, i) => t + q * ITEMS[i].price, 0);
-    s.panel.querySelectorAll<HTMLButtonElement>('[data-scan]').forEach((b, i) => { b.querySelector('small')!.textContent = `${bdt(ITEMS[i].price)}, ${left()[i]} left`; b.querySelector('i')!.textContent = basket[i] ? String(basket[i]) : ''; b.disabled = left()[i] === 0; });
-    s.find('#tcount').textContent = count === 1 ? '1 item' : `${count} items`; s.find('#ttotal').textContent = bdt(total); s.find<HTMLButtonElement>('#tpay').disabled = !count;
+    s.panel.querySelectorAll<HTMLButtonElement>('[data-scan]').forEach((b, i) => { b.querySelector('small')!.textContent = `${money(ITEMS[i].price)}, ${left()[i]} left`; b.querySelector('i')!.textContent = basket[i] ? String(basket[i]) : ''; b.disabled = left()[i] === 0; });
+    s.find('#tcount').textContent = count === 1 ? '1 item' : `${count} items`; s.find('#ttotal').textContent = money(total); s.find<HTMLButtonElement>('#tpay').disabled = !count;
   }
   s.panel.querySelectorAll<HTMLButtonElement>('[data-scan]').forEach((b, i) => b.addEventListener('click', () => { if (!left()[i]) return; basket[i]++; city()?.scan(i); draw(); say(`${ITEMS[i].name} scanned.`); }));
   draw();
@@ -57,24 +58,24 @@ const insurance: Setup = (getCity, calm, say) => {
     const { c, bill, covered, pay, over, manager } = work();
     if (n === 0) city()?.reset();
     if (n === 1) {
-      const lines = ['The policy was active on the day', `${c.what} is covered`, over ? `Bill is above the ${bdt(COVER)} limit, so it is capped` : `Bill is within the ${bdt(COVER)} limit`, 'No matching claim was paid before'];
+      const lines = ['The policy was active on the day', `${c.what} is covered`, over ? `Bill is above the ${money(COVER)} limit, so it is capped` : `Bill is within the ${money(COVER)} limit`, 'No matching claim was paid before'];
       s.panel.querySelectorAll('#checks li').forEach((li, i) => { li.textContent = lines[i]; li.classList.toggle('ask', i === 2 && over); });
       const b = s.find<HTMLButtonElement>('#toperson'); b.disabled = true; b.textContent = manager ? 'Send to a claims manager' : 'Send to a claims officer';
       city()?.file(); s.after(1500, () => s.tick('#checks', 800, (i) => city()?.check(i, !(i === 2 && over)), () => { b.disabled = false; say('All rules checked.'); }));
     }
     if (n === 2) {
       s.find('#dwho').textContent = manager ? 'Approved by the claims manager' : 'Approved by the claims officer';
-      s.find('#dwhy').textContent = manager ? `Payouts above ${bdt(OFFICER_LIMIT)} need a manager.` : `An officer may approve up to ${bdt(OFFICER_LIMIT)}.`;
-      s.find('#dlines').replaceChildren(...rows([['Bill', bdt(bill)], ...(over ? [['Above the limit', `− ${bdt(bill - covered)}`] as [string, string]] : []), ['Customer’s share', `− ${bdt(c.share)}`]]));
-      s.find('#dpay').textContent = bdt(pay); city()?.decide(); say(`Approved. ${bdt(pay)} to pay.`);
+      s.find('#dwhy').textContent = manager ? `Payouts above ${money(OFFICER_LIMIT)} need a manager.` : `An officer may approve up to ${money(OFFICER_LIMIT)}.`;
+      s.find('#dlines').replaceChildren(...rows([['Bill', money(bill)], ...(over ? [['Above the limit', `− ${money(bill - covered)}`] as [string, string]] : []), ['Customer’s share', `− ${money(c.share)}`]]));
+      s.find('#dpay').textContent = money(pay); city()?.decide(); say(`Approved. ${money(pay)} to pay.`);
     }
     if (n === 3) {
-      s.find('#paid').textContent = bdt(pay); s.find('#pnote').textContent = 'A second person has released the payment.';
+      s.find('#paid').textContent = money(pay); s.find('#pnote').textContent = 'A second person has released the payment.';
       const done = () => { const m = 'Paid. The bill, the rules and both approvals stay on record, so anyone can see why.'; s.find('#pnote').textContent = m; say(m); };
       const k = city(); if (k) k.pay(done); else done();
     }
   });
-  const show = () => { s.find('#cval').textContent = bdt(amount()); };
+  const show = () => { s.find('#cval').textContent = money(amount()); };
   s.find('#camount').addEventListener('input', show); show();
   onPick('claim', () => { s.find<HTMLInputElement>('#camount').value = String(CLAIMS[picked('claim')].bill); show(); });
   return quiet(s, (on) => { muted = on; });
@@ -90,7 +91,7 @@ const healthcare: Setup = (getCity, calm, say) => {
     s.find('#quotes').replaceChildren(...order.map((i, at) => {
       const l = document.createElement('label'), r = document.createElement('input'), box = document.createElement('span'), b = document.createElement('b'), small = document.createElement('small'), cost = document.createElement('em');
       r.type = 'radio'; r.name = 'quote'; r.value = String(i); r.checked = was ? was === String(i) : at === 0;
-      b.textContent = q[i].place; small.textContent = `${q[i].nights} nights, flights and stay included`; cost.textContent = bdt(q[i].cost); box.append(b, cost, small); l.append(r, box); return l;
+      b.textContent = q[i].place; small.textContent = `${q[i].nights} nights, flights and stay included`; cost.textContent = money(q[i].cost); box.append(b, cost, small); l.append(r, box); return l;
     }));
   }
   const s = stepper('healthcare', calm, (n) => {
@@ -103,7 +104,7 @@ const healthcare: Setup = (getCity, calm, say) => {
     }
     if (n === 2) { s.find('#cfor').textContent = w.treatment; sort(); city()?.compare(picked('quote')); say('Three quotes to compare.'); }
     if (n === 3) {
-      const q = w.quotes[picked('quote')]; s.find('#jplace').textContent = q.place; s.find('#jcost').textContent = bdt(q.cost); s.find('#jnights').textContent = String(q.nights); s.find('#jfor').textContent = w.name;
+      const q = w.quotes[picked('quote')]; s.find('#jplace').textContent = q.place; s.find('#jcost').textContent = money(q.cost); s.find('#jnights').textContent = String(q.nights); s.find('#jfor').textContent = w.name;
       s.find('#jnote').textContent = 'Everything is arranged. Watch the helipad.';
       const done = () => { const m = `On the way to ${q.place}. Your own doctor sees you again when you are home.`; s.find('#jnote').textContent = m; say(m); };
       const c = city(); if (c) c.fly(picked('quote'), done); else done();
@@ -119,7 +120,7 @@ const logistics: Setup = (getCity, calm, say) => {
   let muted = false;
   const city = () => (muted ? null : getCity()?.demo.logistics);
   const sum = () => { const g = GOODS_ONLINE[picked('good')], d = SPEEDS[picked('speed')]; return { g, d, total: g.price + d.fee }; };
-  const show = () => { const { total } = sum(); s.find('#ototal').textContent = bdt(total); };
+  const show = () => { const { total } = sum(); s.find('#ototal').textContent = money(total); };
   const s = stepper('logistics', calm, (n) => {
     const { g, d, total } = sum(), i = picked('good');
     if (n === 0) city()?.choose(i);
@@ -129,7 +130,7 @@ const logistics: Setup = (getCity, calm, say) => {
       const done = () => { items.forEach((li) => li.classList.add('done')); b.disabled = false; say('Delivered to the door.'); }, c = city();
       if (c) { c.fly(i, done); [3200, 7600].forEach((ms, k) => s.after(ms, () => items[k + 1].classList.add('done'))); } else done();
     }
-    if (n === 3) { s.find('#fwhat').textContent = g.name; s.find('#fspeed').textContent = d.name; s.find('#ftotal').textContent = bdt(total); say('Order complete.'); }
+    if (n === 3) { s.find('#fwhat').textContent = g.name; s.find('#fspeed').textContent = d.name; s.find('#ftotal').textContent = money(total); say('Order complete.'); }
   });
   onPick('good', () => { show(); city()?.choose(picked('good')); }); onPick('speed', show); show();
   return quiet(s, (on) => { muted = on; });
@@ -152,7 +153,7 @@ const yours: Setup = (getCity, calm, say) => {
   return quiet(s, (on) => { muted = on; });
 };
 
-const usd = (n: number) => `USD ${new Intl.NumberFormat('en-US').format(Math.round(n))}`, num = (n: number) => new Intl.NumberFormat('en-IN').format(n);
+const num = (n: number) => new Intl.NumberFormat('en-US').format(n);
 
 const banking: Setup = (getCity, calm, say) => {
   let muted = false;
@@ -168,7 +169,7 @@ const banking: Setup = (getCity, calm, say) => {
     if (n === 2) {
       s.find('#lcwho').textContent = late ? 'Sent back by the officer' : 'Approved by the officer';
       s.find('#lcwhy').textContent = late ? `An LC that expires on 10 April cannot cover a shipment on ${date}.` : 'The AI prepared the file. A person decided.';
-      s.find('#lclines').replaceChildren(...rows([['Goods', c.name], ['Amount', usd(c.usd)], ['Latest shipment', date], ['Expiry', '10 April']]));
+      s.find('#lclines').replaceChildren(...rows([['Goods', c.name], ['Amount', money(c.usd)], ['Latest shipment', date], ['Expiry', '10 April']]));
       const end = late ? 'Nothing left the bank. The importer already knows which date to change.' : 'The MT700 is on its way to the other bank, and every step is on record.';
       s.find('#lcnote').textContent = late ? end : 'The vault is opening.';
       const done = () => { s.find('#lcnote').textContent = end; say(end); }, k = city(); if (k) k.decide(!late, done); else done();
@@ -182,7 +183,7 @@ const hospitality: Setup = (getCity, calm, say) => {
   const city = () => (muted ? null : getCity()?.demo.hospitality), room = () => ROOMS[picked('room')], food = () => order.reduce((t, q, i) => t + q * DISHES[i].price, 0);
   function draw() {
     const n = order.reduce((a, b) => a + b, 0); s.panel.querySelectorAll('[data-dish] i').forEach((e, i) => { e.textContent = order[i] ? String(order[i]) : ''; });
-    s.find('#dcount').textContent = n ? `${n} ${n === 1 ? 'dish' : 'dishes'}` : 'Nothing yet'; s.find('#dtotal').textContent = bdt(food()); s.find<HTMLButtonElement>('#tokitchen').disabled = !n;
+    s.find('#dcount').textContent = n ? `${n} ${n === 1 ? 'dish' : 'dishes'}` : 'Nothing yet'; s.find('#dtotal').textContent = money(food()); s.find<HTMLButtonElement>('#tokitchen').disabled = !n;
   }
   const s = stepper('hospitality', calm, (n) => {
     if (n === 0) city()?.reset();
@@ -192,8 +193,8 @@ const hospitality: Setup = (getCity, calm, say) => {
     }
     if (n === 2) { order = DISHES.map(() => 0); draw(); }
     if (n === 3) {
-      s.find('#hlines').replaceChildren(...rows([[`${room().name} room, ${nights} ${nights === 1 ? 'night' : 'nights'}`, bdt(room().price * nights)], ...DISHES.flatMap((d, i) => (order[i] ? [[`${d.name} × ${order[i]}`, bdt(d.price * order[i])] as [string, string]] : []))]));
-      s.find('#htotal').textContent = bdt(room().price * nights + food()); s.find('#hnote').textContent = 'Dinner is on its way from the kitchen.';
+      s.find('#hlines').replaceChildren(...rows([[`${room().name} room, ${nights} ${nights === 1 ? 'night' : 'nights'}`, money(room().price * nights)], ...DISHES.flatMap((d, i) => (order[i] ? [[`${d.name} × ${order[i]}`, money(d.price * order[i])] as [string, string]] : []))]));
+      s.find('#htotal').textContent = money(room().price * nights + food()); s.find('#hnote').textContent = 'Dinner is on its way from the kitchen.';
       const done = () => { const m = 'Served. Room and dinner are on one bill, and the kitchen stock is already updated.'; s.find('#hnote').textContent = m; say(m); }, k = city(); if (k) k.dinner(done); else done();
     }
   });
@@ -215,7 +216,7 @@ const garments: Setup = (getCity, calm, say) => {
     if (n === 0) { city()?.reset(); plan(); }
     if (n === 1) { const b = s.find<HTMLButtonElement>('#toship'); b.disabled = true; s.find('#cloth').textContent = `${num(Math.round(q * FABRIC_KG))} kg`; s.find('#cartons').textContent = num(Math.ceil(q / PER_CARTON)); city()?.line(picked('dye')); s.tick('#sew', 1100, () => {}, () => { b.disabled = false; say('Packed and ready to load.'); }); }
     if (n === 2) {
-      s.find('#shipday').textContent = late ? `${d - DEADLINE} ${d - DEADLINE === 1 ? 'day' : 'days'} late` : `Ready on day ${d}`; s.find('#spieces').textContent = `${num(q)}, ${c.toLowerCase()}`; s.find('#svalue').textContent = usd(q * FOB); s.find('#scost').textContent = usd(q * MAKING); s.find('#sleft').textContent = usd(q * (FOB - MAKING)); s.find('#shipnote').textContent = 'Loading the containers.';
+      s.find('#shipday').textContent = late ? `${d - DEADLINE} ${d - DEADLINE === 1 ? 'day' : 'days'} late` : `Ready on day ${d}`; s.find('#spieces').textContent = `${num(q)}, ${c.toLowerCase()}`; s.find('#svalue').textContent = money(q * FOB); s.find('#scost').textContent = money(q * MAKING); s.find('#sleft').textContent = money(q * (FOB - MAKING)); s.find('#shipnote').textContent = 'Loading the containers.';
       const done = () => { const m = late ? 'This order missed its ship and waits for the next one. The plan showed it before a single shirt was cut.' : 'On board and on time. The packing list and the export papers went with it.'; s.find('#shipnote').textContent = m; say(m); }, k = city(); if (k) k.ship(done); else done();
     }
   });
@@ -228,7 +229,7 @@ const fitness: Setup = (getCity, calm, say) => {
   let muted = false, inside = new Set<number>(), stopped = 0, renewed = false;
   const city = () => (muted ? null : getCity()?.demo.fitness), buttons = () => [...s.panel.querySelectorAll<HTMLButtonElement>('[data-member]')];
   function draw() {
-    buttons().forEach((b, i) => { b.disabled = inside.has(i); b.querySelector('em')!.textContent = inside.has(i) ? 'Inside' : i === 1 && stopped ? `Renew, ${bdt(RENEWAL)}` : ''; });
+    buttons().forEach((b, i) => { b.disabled = inside.has(i); b.querySelector('em')!.textContent = inside.has(i) ? 'Inside' : i === 1 && stopped ? `Renew, ${money(RENEWAL)}` : ''; });
     s.find<HTMLButtonElement>('#toclass').disabled = !inside.size && !stopped;
   }
   const s = stepper('fitness', calm, (n) => {
@@ -236,7 +237,7 @@ const fitness: Setup = (getCity, calm, say) => {
     if (n === 0) { inside = new Set(); stopped = 0; renewed = false; s.find('#doornote').textContent = 'Tap a member to scan their card.'; draw(); city()?.reset(); }
     if (n === 1) join();
     if (n === 2) {
-      s.find('#gclass').textContent = `${c.name} class`; s.find('#gin').textContent = String(inside.size); s.find('#gout').textContent = String(stopped); s.find('#gmoney').textContent = renewed ? bdt(RENEWAL) : 'Nobody'; s.find('#gseats').textContent = `${full ? c.taken : c.taken + 1} of ${c.seats}`;
+      s.find('#gclass').textContent = `${c.name} class`; s.find('#gin').textContent = String(inside.size); s.find('#gout').textContent = String(stopped); s.find('#gmoney').textContent = renewed ? money(RENEWAL) : 'Nobody'; s.find('#gseats').textContent = `${full ? c.taken : c.taken + 1} of ${c.seats}`;
       const m = 'Entry, classes and money agree, and nobody wrote anything down.'; s.find('#gnote').textContent = m; say(m);
     }
   });

@@ -1,4 +1,4 @@
-import { INDUSTRIES } from '../../shared/enquiry.ts';
+import { INDUSTRIES, TOPICS } from '../../shared/enquiry.ts';
 import type { Config } from './config.ts';
 import type { Row, Store } from './store.ts';
 
@@ -13,6 +13,9 @@ export class HubSpotError extends Error {
 const html = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const splitName = (name: string) => { const at = name.indexOf(' '); return at < 0 ? [name, ''] : [name.slice(0, at), name.slice(at + 1)]; };
 const refLine = (row: Row) => `Website reference: ${row.ref}`;
+// Enquiries saved before the six industries, or before a topic was asked for, still read well.
+const industry = (row: Row) => INDUSTRIES[row.industry] ?? row.industry;
+const topic = (row: Row) => TOPICS[row.topic] ?? '';
 
 type Obj = { id: string; properties: Record<string, string | null> };
 
@@ -43,7 +46,7 @@ export function hubspot(cfg: Config['hubspot']) {
       return found.id;
     }
     const [firstname, lastname] = splitName(row.name);
-    const properties = { email: row.email, firstname, lastname, phone: row.phone, company: row.business, industry: INDUSTRIES[row.industry], message: row.message, lifecyclestage: 'lead', hs_lead_status: 'NEW', ...owner };
+    const properties = { email: row.email, firstname, lastname, phone: row.phone, company: row.business, industry: industry(row), message: row.message, lifecyclestage: 'lead', hs_lead_status: 'NEW', ...owner };
     try { return (await call<Obj>('POST', '/crm/v3/objects/contacts', { properties })).id; }
     catch (e) {
       const id = e instanceof HubSpotError && e.status === 409 ? /Existing ID:\s*(\d+)/.exec(e.message)?.[1] : undefined;
@@ -61,12 +64,12 @@ export function hubspot(cfg: Config['hubspot']) {
   async function deal(row: Row, contactId: string) {
     const old = row.tries > 0 ? await earlierDeal(row, contactId) : null;
     if (old) return old;
-    const description = ['Enquiry from urriplatforms.com', `Industry: ${INDUSTRIES[row.industry]}`, row.business && `Business: ${row.business}`, refLine(row)].filter(Boolean).join('\n');
-    const properties = { dealname: `Urri Platforms, ${INDUSTRIES[row.industry]}: ${row.business || row.name}`, pipeline: cfg.pipeline, dealstage: cfg.stage, dealtype: 'newbusiness', description, ...owner };
+    const description = ['Enquiry from urriplatforms.com', topic(row) && `Asks for: ${topic(row)}`, row.product && `Product: ${row.product}`, `Industry: ${industry(row)}`, row.business && `Business: ${row.business}`, refLine(row)].filter(Boolean).join('\n');
+    const properties = { dealname: `Urri Platforms, ${row.product || industry(row)}: ${row.business || row.name}`, pipeline: cfg.pipeline, dealstage: cfg.stage, dealtype: 'newbusiness', description, ...owner };
     return (await call<Obj>('POST', '/crm/v3/objects/deals', { properties, associations: [link(contactId, DEAL_TO_CONTACT)] })).id;
   }
   async function note(row: Row, contactId: string, dealId: string) {
-    const facts = [['Name', row.name], ['Email', row.email], ['Phone', row.phone], ['Business', row.business], ['Industry', INDUSTRIES[row.industry]]].filter(([, v]) => v).map(([k, v]) => `<strong>${k}:</strong> ${html(v!)}`);
+    const facts = [['Name', row.name], ['Email', row.email], ['Phone', row.phone], ['Business', row.business], ['Industry', industry(row)], ['Asks for', topic(row)], ['Product', row.product]].filter(([, v]) => v).map(([k, v]) => `<strong>${k}:</strong> ${html(v!)}`);
     const hs_note_body = `<p><strong>Enquiry from urriplatforms.com</strong></p><p>${facts.join('<br>')}</p><p>${html(row.message).replace(/\n/g, '<br>')}</p>`;
     return (await call<Obj>('POST', '/crm/v3/objects/notes', { properties: { hs_timestamp: new Date(row.created_at).toISOString(), hs_note_body, ...owner }, associations: [link(contactId, NOTE_TO_CONTACT), link(dealId, NOTE_TO_DEAL)] })).id;
   }

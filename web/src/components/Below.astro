@@ -1,46 +1,20 @@
 ---
-import Logo from './Logo.astro';
 import Contact from './Contact.astro';
-import { PLACES, EMAIL, PHONE } from '../data/places';
-import { PRODUCTS, at } from '../data/products';
+import Cards from './Cards.astro';
+import Index from './Index.astro';
+import Foot from './Foot.astro';
+import IndustryText from './IndustryText.astro';
+import { INDUSTRIES } from '../data/industries';
 interface Props { view: string }
 const { view } = Astro.props;
-const open = PLACES.filter((p) => p.open);
+const own = INDUSTRIES.find((i) => i.id === view);
 ---
 <main id="content">
-  {open.map((p) => (
-    <article data-content={p.id} class={`band light w-${p.id}`} hidden={view !== p.id}>
-      <div class="wrap">
-        <h2 class="big">{p.heading}</h2>
-        <p class="intro">{p.intro}</p>
-        {at(p.id).map((g) => (
-          <section class="good" id={g.id} data-good>
-            <div class="what"><h3 tabindex="-1">{g.name}</h3><p>{g.what}</p><a href="#contact" data-enquire={p.id} data-about={g.name}>Ask about {g.name}</a></div>
-            <div><h4>What is inside</h4><ul class="parts">{g.parts.map((x) => <li>{x}</li>)}</ul></div>
-            <div class="swap"><div><h4>What it ends</h4><ul>{g.fixes.map((x) => <li>{x}</li>)}</ul></div><div class="after"><h4>What you get</h4><ul>{g.gains.map((x) => <li>{x}</li>)}</ul></div></div>
-            <p class="for"><b>Made for</b> {g.who.join(', ')}</p>
-          </section>
-        ))}
-      </div>
-    </article>
-  ))}
-
-  <section class="band pale" id="industries">
-    <div class="wrap">
-      <h2 class="big">Find what you need</h2>
-      <p class="intro">{PRODUCTS.length} products for {open.length} industries. Type a problem or a kind of business, or pick a building.</p>
-      <div class="find" id="find" hidden><label for="search">What slows you down?</label><input id="search" type="search" autocomplete="off" placeholder="For example: late, dues, WhatsApp" /><p id="found" role="status"></p></div>
-      <div class="index" id="index">
-        {open.map((p) => (
-          <section class={`w-${p.id}`}>
-            <h3><a href={`/${p.id}/`} data-go={p.id}>{p.full}</a></h3>
-            <ul>{at(p.id).map((g) => <li data-words={[g.name, g.what, ...g.parts, ...g.fixes, ...g.gains, ...g.who, p.full].join(' ').toLowerCase()}><a href={`/${p.id}/#${g.id}`} data-go={p.id} data-more={g.id}>{g.name}</a></li>)}</ul>
-          </section>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <Contact view={view} />
+  <div id="texts">{own && <IndustryText industry={own} level="h1" />}</div>
+  <!-- The words of the other industries wait here until the visitor walks to their building. -->
+  <template id="tpl-texts">{INDUSTRIES.filter((i) => i !== own).map((i) => <IndustryText industry={i} />)}</template>
+  <Cards view={own?.id ?? 'home'} />
+  <Index />
+  <Contact view={own?.id ?? 'home'} />
 </main>
-<footer class="foot"><div class="wrap"><span class="brand"><Logo size={28} /><span>Urri<br />Platforms</span></span><p><a href={`tel:${PHONE.dial}`}>{PHONE.show}</a><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p><a href="/privacy/">Privacy</a></div></footer>
+<Foot about={own?.name} />

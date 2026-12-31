@@ -1,0 +1,35 @@
+---
+import { PLACES } from '../data/places';
+import { at } from '../data/products';
+import { wa } from '../data/site';
+import type { Industry } from '../data/industries';
+interface Props { industry: Industry; level?: 'h1' | 'h2' }
+const { industry, level: H = 'h2' } = Astro.props;
+const S = H === 'h1' ? 'h2' : 'h3', G = H === 'h1' ? 'h3' : 'h4';
+---
+<article data-content={industry.id} class="band light">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">{industry.name}</li></ol></nav>
+    <H class="big">{industry.heading}</H>
+    <p class="intro">{industry.answer}</p>
+    <p class="cta"><a class="btn" href="#contact" data-topic="demo" data-enquire={industry.places[0]}>Request a Demo</a><a class="btn ghost" href={wa(industry.name)} data-event="whatsapp">WhatsApp us</a></p>
+    {industry.places.map((pl) => {
+      const place = PLACES.find((p) => p.id === pl)!;
+      return (
+        <section class="district" id={`about-${pl}`}>
+          {industry.places.length > 1 && <S class="district-head">{place.heading}</S>}
+          <p class="district-intro">{place.intro}</p>
+          {at(pl).map((g) => (
+            <section class="good" id={g.id} data-good data-place={pl}>
+              <div class="what"><G class="gname" tabindex="-1"><a href={`/products/${g.id}/`}>{g.name}</a></G><p class="lede">{g.short}</p><p>{g.what}</p><p class="benefit">{g.benefit}</p>
+                <a href={`/products/${g.id}/`}>Full details</a> <a href="#contact" data-topic="demo" data-enquire={pl} data-about={g.name}>Ask about {g.name}</a></div>
+              <div><p class="sub">What is inside</p><ul class="parts">{g.parts.map((x) => <li>{x}</li>)}</ul></div>
+              <div class="swap"><div><p class="sub">What it ends</p><ul>{g.fixes.map((x) => <li>{x}</li>)}</ul></div><div class="after"><p class="sub">What you get</p><ul>{g.gains.map((x) => <li>{x}</li>)}</ul></div></div>
+              <p class="for"><b>Made for</b> {g.who.join(', ')}</p>
+            </section>
+          ))}
+        </section>
+      );
+    })}
+  </div>
+</article>

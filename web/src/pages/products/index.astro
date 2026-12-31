@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import Top from '../../components/Top.astro';
+import Index from '../../components/Index.astro';
+import Contact from '../../components/Contact.astro';
+import Foot from '../../components/Foot.astro';
+import { PRODUCTS } from '../../data/products';
+import { crumbs } from '../../data/schema';
+---
+<Base title="All solutions by industry | Urri Platforms" description={`${PRODUCTS.length} technology solutions for travel, finance, retail, hospitality, healthcare, business, education, manufacturing and wellness.`} path="/products/" schema={[crumbs([['Home', '/'], ['All solutions', '/products/']])]}>
+  <body class="page">
+    <a class="skip" href="#content">Skip to the text</a>
+    <Top />
+    <main id="content">
+      <Index level="h1" />
+      <Contact view="other" />
+    </main>
+    <Foot />
+    <script>import '../../ui/page';</script>
+  </body>
+</Base>
