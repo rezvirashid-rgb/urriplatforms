@@ -69,7 +69,11 @@ export interface CityOptions {
 /** `x` and `y` are where the building is on the stage, in pixels; `rx`, `ry` where it rests. `turn` is how far the camera has moved around it. */
 export interface Sign { x: number; y: number; rx: number; ry: number; turn: number; tilt: number; zoom: number; seen: boolean }
 
-export function createCity(opt: CityOptions) {
+/** Lets the page answer the visitor between two parts of the build. */
+const breathe = () => new Promise<void>((done) => setTimeout(done, 0));
+
+/** Built a part at a time, so a slow phone never freezes for long. */
+export async function createCity(opt: CityOptions) {
   const { canvas, stage } = opt;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -111,11 +115,17 @@ export function createCity(opt: CityOptions) {
     gsap.to(dial, { s: DIAL[to], duration: 1.4 + Math.abs(DIAL[to] - dial.s) * 1.3, ease: 'sine.inOut', onUpdate: setHour, onComplete: () => { turning = false; warm = 0; } });
   }
 
+  await breathe();
   const tower = makeTower(mats, opt.calm, [[33, 8, 18], ...(['retail', 'insurance', 'healthcare', 'logistics', 'yours', 'fitness'] as PlotId[]).map((id) => [PLOTS[id].x, PLOTS[id].h, PLOTS[id].z])].map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+  await breathe();
   const airport = makeAirport(mats);
+  await breathe();
   const plots = makePlots(mats, opt.calm), NEAR = (Object.keys(PLOTS) as PlotId[]).filter((id): id is Exclude<PlotId, FarId> => !(FAR_IDS as string[]).includes(id));
+  await breathe();
   const blocks = makeBlocks(mats, [...NEAR.map((id) => ({ x: PLOTS[id].x, z: PLOTS[id].z, look: (SHOTS[id].az + (SHOTS[{ retail: 'till', insurance: 'claim', healthcare: 'ward', logistics: 'belt', yours: 'built' }[id]].az)) / 2 })), HOME]);
+  await breathe();
   const islands = makeIslands(mats);
+  await breathe();
   scene.add(tower.group, airport.group, plots.group, blocks.group, islands.group, makeQuays(mats, FAR_IDS.map((id) => PLOTS[id])));
   scene.traverse((o) => { if (o instanceof THREE.Mesh && o.material === mats.glow) o.castShadow = false; });
 
@@ -499,8 +509,14 @@ export function createCity(opt: CityOptions) {
   const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; setRunning(); });
   document.addEventListener('visibilitychange', setRunning);
 
+  await breathe();
   applyTier(tier);
   go('home', 0);
+  // Shaders are made ready off the main thread where the browser can, so the first frame does not stall.
+  if (composer) renderer.setRenderTarget((composer as EffectComposer).renderTarget1);
+  const ready = renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
+  await ready;
   ro.observe(stage); io.observe(stage);
 
   return {
@@ -524,4 +540,4 @@ export function createCity(opt: CityOptions) {
     stats: () => { renderer.setRenderTarget(null); renderer.render(scene, camera); return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; },
   };
 }
-export type City = ReturnType<typeof createCity>;
+export type City = Awaited<ReturnType<typeof createCity>>;

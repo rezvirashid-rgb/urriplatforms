@@ -196,24 +196,26 @@ void document.fonts.ready.then(pin);
 
 // ---- 3D on and off ----
 const toggle = $<HTMLButtonElement>('toggle3d');
+let builds = 0;
 function still(note?: string) {
-  city?.destroy(); city = null; poster(); sign.drop();
+  builds++; city?.destroy(); city = null; poster(); sign.drop();
   stage.classList.remove('live'); stage.dataset.mode = 'still';
   toggle.textContent = 'Turn on 3D'; $('slow').hidden = true;
   pin(); if (note) say(note);
 }
 async function start() {
+  const build = ++builds;
   stage.dataset.mode = 'loading'; toggle.textContent = 'Skip 3D'; pin();
   try {
     const { createCity } = await import('../city/city');
-    if (stage.dataset.mode !== 'loading') return;
+    if (build !== builds) return;
     const old = $<HTMLCanvasElement>('city'), canvas = old.cloneNode() as HTMLCanvasElement;
     old.replaceWith(canvas);
     const labels = new Map([...document.querySelectorAll<HTMLElement>('#labels [data-go]')].map((l) => [l.dataset.go!, l]));
     const quality = new URLSearchParams(location.search).get('quality');
     const coarse = matchMedia('(pointer: coarse)').matches;
-    city = createCity({
-      canvas, stage, labels, calm: reduced.matches, time,
+    const from = time, made = await createCity({
+      canvas, stage, labels, calm: reduced.matches, time: from,
       tier: quality === 'high' || quality === 'medium' || quality === 'low' ? quality : undefined,
       startTier: coarse ? 'medium' : 'high',
       onPick: (id) => { opener = null; open(id); },
@@ -222,6 +224,8 @@ async function start() {
       onSign: sign.move,
       onFrame: (camera, dt) => sound?.frame(camera, dt),
     });
+    if (build !== builds) { made.destroy(); return; }
+    city = made; if (time !== from) city.time(time);
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); still('The 3D view stopped, so a still picture is shown.'); });
     sign.open(view); if (view === 'home') city.intro(); else { city.show(view, true); demo(view)?.rejoin(); }
     stage.dataset.mode = 'live';
@@ -229,6 +233,7 @@ async function start() {
     if (debug) (window as unknown as Record<string, unknown>).__city = city;
   } catch (why) {
     if (debug) console.error(why);
+    if (build !== builds) return;
     still('3D is not available on this device, so a still picture is shown.');
   }
 }
@@ -239,7 +244,9 @@ $('slowOff').addEventListener('click', () => { store.set('off'); still(); });
 demo(view);
 if (!preview && location.hash && fromAddress() !== view) open(fromAddress(), 'first');
 if (!preview && document.getElementById(location.hash.slice(1))?.matches('[data-good]')) more(location.hash.slice(1));
+// Someone saving data gets the still picture, unless they asked for 3D.
+const saving = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 const choice = store.get();
-if (choice === 'off' || (reduced.matches && choice !== 'on')) still();
+if (choice === 'off' || ((reduced.matches || saving) && choice !== 'on')) still();
 else if ('requestIdleCallback' in window) requestIdleCallback(() => void start(), { timeout: 1200 });
 else setTimeout(() => void start(), 200);

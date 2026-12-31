@@ -100,6 +100,10 @@ const tests = {
     assert(!/proof of concept|in development|coming soon|\bplanned\b|\bprototype\b|\bpilot\b|to confirm|not built|not in shops|available now|now live|already live|admin@/i.test(all), 'a status word is on the site');
     assert(!/150\+|99%|12\+ |3×|within 24 hours|Urri Travels|MediTour|testimonial|ISO ?27001|BDT/i.test(all));
   },
+  async 'a visitor saving data gets the still picture, and can still ask for 3D'({ page }) {
+    const p = await page(); await p.addInitScript(() => Object.defineProperty(navigator, 'connection', { get: () => ({ saveData: true }) }));
+    await p.goto(p.site + '/'); assert.equal(await p.getAttribute('#stage', 'data-mode'), 'still'); assert.equal(await p.textContent('#toggle3d'), 'Turn on 3D');
+  },
   async 'nothing is wider than the screen'({ page }) {
     await Promise.all([[360, 740], [390, 844], [768, 1024], [1024, 640], [1280, 720], [1440, 900], [1920, 1080]].flatMap(([w, h]) => ['/', '/travel-aviation/', '/retail-distribution-supply-chain/#logistics', '/products/', '/products/hotel-property-management-system/', '/privacy/'].map(async (u) => {
       const p = await page({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
