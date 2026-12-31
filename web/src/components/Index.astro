@@ -3,6 +3,7 @@ import { INDUSTRIES } from '../data/industries';
 import { PRODUCTS } from '../data/products';
 interface Props { level?: 'h2' | 'h1' }
 const { level: H = 'h2' } = Astro.props;
+const S = H === 'h1' ? 'h2' : 'h3';
 ---
 <section class="band pale" id="industries">
   <div class="wrap">
@@ -12,7 +13,7 @@ const { level: H = 'h2' } = Astro.props;
     <div class="index" id="index">
       {INDUSTRIES.map((i) => (
         <section>
-          <h3><a href={`/${i.id}/`}>{i.name}</a></h3>
+          <S><a href={`/${i.id}/`}>{i.name}</a></S>
           <ul>{PRODUCTS.filter((g) => i.places.includes(g.place)).map((g) => <li data-words={[g.name, g.short, g.benefit, g.what, ...g.top, ...g.parts, ...g.fixes, ...g.gains, ...g.who, i.name].join(' ').toLowerCase()}><a href={`/products/${g.id}/`}>{g.name}</a></li>)}</ul>
         </section>
       ))}

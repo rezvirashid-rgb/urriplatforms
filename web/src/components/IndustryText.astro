@@ -5,7 +5,7 @@ import { wa } from '../data/site';
 import type { Industry } from '../data/industries';
 interface Props { industry: Industry; level?: 'h1' | 'h2' }
 const { industry, level: H = 'h2' } = Astro.props;
-const S = H === 'h1' ? 'h2' : 'h3', G = H === 'h1' ? 'h3' : 'h4';
+const S = H === 'h1' ? 'h2' : 'h3', G = industry.places.length === 1 ? S : H === 'h1' ? 'h3' : 'h4';
 ---
 <article data-content={industry.id} class="band light">
   <div class="wrap">

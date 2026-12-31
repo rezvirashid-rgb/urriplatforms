@@ -33,7 +33,7 @@ const Headline = home ? 'h1' : 'h2';
     <p class="slow" id="slow" hidden>3D is running slowly on this device. <button type="button" id="slowOff">Show a still picture</button></p>
   </section>
 
-  <div class="under" id="under">
+  <div class="under" id="under" role="region" aria-label="About Urri Platforms and view controls">
     <div class="say-it" id="hero" hidden={!home}>
       <Headline class="hl">{SITE.tagline}</Headline>
       <p>{SITE.promise}</p>
